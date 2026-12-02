@@ -1,16 +1,15 @@
 name: Docker Build
 
 # Builds the multi-arch image via ./build.sh and pushes it to GitHub Container Registry.
+# Started by hand only (Actions -> Docker Build -> Run workflow); pick a tag or a branch:
 #
-#   * push of a tag `vX.Y.Z`  -> ghcr.io/<owner>/<repo>:X.Y.Z  (+ :latest)        — release
-#   * manual run on a branch  -> ghcr.io/<owner>/<repo>:<branch>-<short sha> (+ :<branch>) — preview build
+#   * run on a tag `vX.Y.Z`  -> ghcr.io/<owner>/<repo>:X.Y.Z  (+ :latest)        — release
+#   * run on a branch        -> ghcr.io/<owner>/<repo>:<branch>-<short sha> (+ :<branch>) — preview build
 #
+# Pushing to main, pushing a tag or publishing a release does not start it.
 # The resulting image reference and a link to the package are printed in the job summary.
 
 on:
-  push:
-    tags:
-      - 'v*'
   workflow_dispatch:
 
 concurrency:
