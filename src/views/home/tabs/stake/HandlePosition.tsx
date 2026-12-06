@@ -720,9 +720,22 @@ export default function HandlePosition({ editMode = false, positionData = null }
       <Grid container spacing={3}>
         <Grid size={{ xs: 12, md: 7 }}>
           <CardHeader title={intl.formatMessage({ id: 'stake.stakingProcess' })}></CardHeader>
-          <Card sx={{ borderRadius: '20px' }}>
-            <Box sx={{ p: 3 }}>
-              <Stepper activeStep={activeStep} aria-label={intl.formatMessage({ id: 'stake.stepsAriaLabel' })}>
+          <Card>
+            <Box sx={{ p: { xs: 2, sm: 3 } }}>
+              <Stepper
+                activeStep={activeStep}
+                aria-label={intl.formatMessage({ id: 'stake.stepsAriaLabel' })}
+                sx={{
+                  flexWrap: 'wrap',
+                  rowGap: 1,
+                  '& .MuiStepConnector-line': { border: 0 },
+                  '& .MuiStepIcon-root': { color: 'var(--faint)' },
+                  '& .MuiStepIcon-root.Mui-active': { color: 'var(--accent-bg)', borderRadius: '50%', boxShadow: 'inset 0 0 0 1px var(--accent-border)' },
+                  '& .MuiStepIcon-root.Mui-active .MuiStepIcon-text': { fill: 'var(--accent)' },
+                  '& .MuiStepIcon-root.Mui-completed': { color: 'var(--green)' },
+                  '& .MuiStepLabel-label.Mui-disabled': { opacity: 0.5 }
+                }}
+              >
                 {steps.map((label, index) => (
                   <Step key={label}>
                     <StepLabel aria-current={activeStep === index ? 'step' : undefined}>{label}</StepLabel>

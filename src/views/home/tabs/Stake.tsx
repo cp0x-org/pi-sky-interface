@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import { Typography, Alert } from '@mui/material';
+import Typography from '@mui/material/Typography';
+import { useConnectModal } from '@rainbow-me/rainbowkit';
 import { useAccount } from 'wagmi';
 import HandlePosition from './stake/HandlePosition';
 import Positions from './stake/Positions';
@@ -10,6 +11,7 @@ import { FormattedMessage } from 'react-intl';
 
 export default function StakeTab() {
   const { address } = useAccount();
+  const { openConnectModal } = useConnectModal();
   const [showNewPosition, setShowNewPosition] = useState(false);
   const [editingPosition, setEditingPosition] = useState<StakingPosition | null>(null);
 
@@ -34,17 +36,19 @@ export default function StakeTab() {
         <FormattedMessage id="stake.title" />
       </Typography>
 
-      {!address && (
-        <Alert severity="info" sx={{ mt: 2 }}>
-          <FormattedMessage id="stake.connectWallet" />
-        </Alert>
-      )}
-
       {!showNewPosition ? (
         <>
-          <Box sx={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', mb: 2 }}>
-            <Button variant="contained" color="primary" onClick={handleOpenNewPosition} disabled={!address}>
-              <FormattedMessage id="stake.openNewPosition" />
+          <Box
+            sx={{
+              display: 'flex',
+              justifyContent: 'flex-end',
+              alignItems: 'center',
+              mb: 2,
+              '@media (min-width: 1280px)': { mt: '16px', justifyContent: 'flex-start' }
+            }}
+          >
+            <Button variant="contained" color="primary" onClick={address ? handleOpenNewPosition : () => openConnectModal?.()}>
+              <FormattedMessage id={address ? 'stake.openNewPosition' : 'wallet.connect'} />
             </Button>
           </Box>
           <Positions onEditPosition={handleEditPosition} />

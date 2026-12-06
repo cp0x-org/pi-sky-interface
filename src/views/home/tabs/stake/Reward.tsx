@@ -50,12 +50,8 @@ const Reward: FC<Props> = ({ rewardAddress = '', onChange }) => {
           <Card
             key={token.tokenAddress}
             sx={{
-              borderRadius: '20px',
-              border: '2px solid',
-              borderColor: isSelected ? 'primary.main' : 'transparent',
-              backgroundColor: isSelected ? 'primary.light' : 'background.paper',
-              transition: '0.3s',
-              boxShadow: isSelected ? 4 : 1
+              backgroundColor: isSelected ? 'var(--accent-bg)' : 'var(--surface1)',
+              boxShadow: isSelected ? 'var(--sh-card), inset 0 0 0 1px var(--accent-border)' : 'var(--sh-card)'
             }}
           >
             <CardActionArea

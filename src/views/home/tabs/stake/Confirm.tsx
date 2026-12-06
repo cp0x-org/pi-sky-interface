@@ -33,7 +33,7 @@ const Confirm: FC<ConfirmProps> = ({ stakeData, isApproved, isStaked, originalAm
   const intl = useIntl();
   return (
     <>
-      <Card sx={{ borderRadius: '20px', my: 2 }}>
+      <Card sx={{ my: 2 }}>
         <CardContent>
           <Box
             sx={{
@@ -64,15 +64,15 @@ const Confirm: FC<ConfirmProps> = ({ stakeData, isApproved, isStaked, originalAm
               <Typography color="text.secondary" variant="body2">
                 <FormattedMessage id="stake.stakeEngine" />
               </Typography>
-              <Typography variant="body2" sx={{ fontSize: '0.75rem', opacity: 0.6 }}>
+              <Typography variant="caption" color="text.secondary">
                 {shortenAddress(contractAddress)}
               </Typography>
             </Box>
           </Box>
 
-          <Divider sx={{ my: 2 }} />
+          <Divider sx={{ my: 2, border: 0 }} />
 
-          <Typography variant="h6" gutterBottom>
+          <Typography variant="overline" color="text.secondary" gutterBottom>
             <FormattedMessage id="stake.positionSummary" />
           </Typography>
 
@@ -81,7 +81,7 @@ const Confirm: FC<ConfirmProps> = ({ stakeData, isApproved, isStaked, originalAm
               <FormattedMessage id="stake.amountToStake" />
             </Typography>
             <Box sx={{ display: 'flex', alignItems: 'center', flexDirection: 'column' }}>
-              <Typography>{formatUSDS(stakeData.amount)} SKY</Typography>
+              <Typography variant="h6" sx={{ fontVariantNumeric: 'tabular-nums' }}>{formatUSDS(stakeData.amount)} SKY</Typography>
             </Box>
           </Box>
 
@@ -130,13 +130,13 @@ const Confirm: FC<ConfirmProps> = ({ stakeData, isApproved, isStaked, originalAm
             </Box>
           )}
 
-          <Divider sx={{ my: 2 }} />
+          <Divider sx={{ my: 2, border: 0 }} />
 
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <Typography color="text.secondary">
               <FormattedMessage id="stake.transactionStatus" />
             </Typography>
-            <Box>
+            <Box sx={{ '& .MuiChip-root': { borderRadius: 'var(--r-tag)' } }}>
               <Box sx={{ mb: 2 }}>
                 {isApproved ? (
                   <Chip label={intl.formatMessage({ id: 'stake.tokensApproved' })} color="success" size="small" sx={{ mr: 1 }} />
@@ -157,13 +157,13 @@ const Confirm: FC<ConfirmProps> = ({ stakeData, isApproved, isStaked, originalAm
       </Card>
 
       {!isApproved && (
-        <Alert severity="info" sx={{ mb: 2 }}>
+        <Alert severity="warning" sx={{ mb: 2 }}>
           <FormattedMessage id="stake.approveFirst" />
         </Alert>
       )}
 
       {isApproved && !isStaked && stakeData.amount != '' && stakeData.amount != '0' && (
-        <Alert severity="info">
+        <Alert severity="success">
           <FormattedMessage id="stake.canConfirmPosition" />
         </Alert>
       )}

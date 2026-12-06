@@ -2,22 +2,26 @@ import { useState } from 'react';
 import Box from '@mui/material/Box';
 import Tabs from '@mui/material/Tabs';
 import Tab from '@mui/material/Tab';
-import Grid from '@mui/material/Grid';
+import Card from '@mui/material/Card';
+import CardContent from '@mui/material/CardContent';
 import TabPanel, { a11yTabProps } from 'ui-component/TabPanel';
 import Info from './components/Info';
 import Stake from './components/Stake';
 import Withdraw from './components/Withdraw';
-import { useAccount, useReadContract } from 'wagmi';
+import { useAccount, useReadContract, useReadContracts } from 'wagmi';
 import Typography from '@mui/material/Typography';
 import Button from '@mui/material/Button';
 import { useNavigate } from 'react-router-dom';
 import { formatEther } from 'viem';
+import { farmApr } from 'utils/rates';
 import { formatUSDS } from 'utils/sky';
 import { useConfigChainId } from 'hooks/useConfigChainId';
+import { useFarmPeriodTime } from 'hooks/useFarmPeriodTime';
+import { useSpkPriceUsd } from 'hooks/useSpkPriceUsd';
 import CardHeader from '@mui/material/CardHeader';
-import { Alert } from '@mui/material';
 import { usdsSpkRewardContractConfig } from 'config/abi/UsdsSpkReward';
 import { FormattedMessage, useIntl } from 'react-intl';
+import { ActionSummaryLayout } from 'components/ActionSummaryLayout';
 
 export default function USDSSpkTab() {
   const [operationType, setOperationType] = useState(0);
@@ -65,11 +69,24 @@ export default function USDSSpkTab() {
     }
   });
 
-  const { data: totalSupply } = useReadContract({
-    ...usdsSpkRewardContractConfig,
-    address: skyConfig.contracts.UsdsSpkRewards,
-    functionName: 'totalSupply'
+  const spkFarm = { ...usdsSpkRewardContractConfig, address: skyConfig.contracts.UsdsSpkRewards };
+  const { data: farmReads, refetch } = useReadContracts({
+    contracts: [
+      { ...spkFarm, functionName: 'totalSupply' },
+      { ...spkFarm, functionName: 'periodFinish' },
+      { ...spkFarm, functionName: 'rewardRate' }
+    ],
+    query: { refetchInterval: 60_000 }
   });
+  const totalSupply = farmReads?.[0].result;
+  const periodFinish = farmReads?.[1].result;
+  const rewardRate = farmReads?.[2].result;
+  const nowSeconds = useFarmPeriodTime([periodFinish], () => void refetch());
+  const spkPrice = useSpkPriceUsd();
+  const apr =
+    rewardRate !== undefined && totalSupply !== undefined && periodFinish !== undefined
+      ? farmApr(rewardRate, totalSupply, periodFinish, nowSeconds, spkPrice)
+      : null;
 
   return (
     <Box sx={{ width: '100%' }}>
@@ -82,15 +99,14 @@ export default function USDSSpkTab() {
       <Typography variant="h4" component="p" gutterBottom sx={{ mb: 2 }} color="text.secondary">
         <FormattedMessage id="rewards.usdsSpk.description" />
       </Typography>
-      {!address && (
-        <Alert severity="info" sx={{ mt: 2 }}>
-          <FormattedMessage id="common.connectWallet" />
-        </Alert>
-      )}
-      <Grid container spacing={3}>
-        <Grid size={{ xs: 12, md: 7 }}>
-          <CardHeader title={intl.formatMessage({ id: 'common.useStaking' })}></CardHeader>
-          <Box sx={{ width: '100%', borderRadius: '20px' }}>
+      <ActionSummaryLayout>
+        <Card data-ui="action-card">
+          <CardHeader
+            title={intl.formatMessage({ id: 'common.useStaking' })}
+            titleTypographyProps={{ variant: 'h5', component: 'h2' }}
+            sx={{ p: { xs: 2, sm: 3 } }}
+          />
+          <CardContent sx={{ pt: 0, px: { xs: 2, sm: 3 } }}>
             <Tabs
               value={operationType}
               onChange={handleOperationChange}
@@ -115,18 +131,15 @@ export default function USDSSpkTab() {
                 tokenSymbol={'SPK'}
               />
             </TabPanel>
-          </Box>
-        </Grid>
-        <Grid size={{ xs: 12, md: 5 }}>
-          <Box sx={{ width: '100%', display: 'flex' }}>
-            <Info
-              contractAddress={skyConfig.contracts.UsdsSpkRewards}
-              balance={stakedBalance ? formatUSDS(formatEther(stakedBalance)) : '0'}
-              tvl={totalSupply ? formatUSDS(formatEther(totalSupply)) + ' USDS' : '$0.00'}
-            />
-          </Box>
-        </Grid>
-      </Grid>
+          </CardContent>
+        </Card>
+        <Info
+          contractAddress={skyConfig.contracts.UsdsSpkRewards}
+          rate={apr}
+          balance={stakedBalance ? formatUSDS(formatEther(stakedBalance)) : '0'}
+          tvl={totalSupply ? formatUSDS(formatEther(totalSupply)) + ' USDS' : '$0.00'}
+        />
+      </ActionSummaryLayout>
     </Box>
   );
 }

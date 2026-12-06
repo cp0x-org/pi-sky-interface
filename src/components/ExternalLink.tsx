@@ -32,7 +32,8 @@ export const ExternalLink: FC<ExternalLinkProps> = ({ href, children, label, ico
         alignItems: 'center',
         gap: 0.5,
         textDecoration: 'none',
-        color: 'inherit',
+        color: 'var(--muted)',
+        '&:hover': { color: 'var(--ink)' },
         ...sx
       }}
     >

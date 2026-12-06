@@ -497,21 +497,35 @@ const UpgradeAssets: FC<Props> = ({ daiUserBalance, mkrUserBalance }) => {
 
   return (
     <StyledCard>
-      <Box p={0}>
-        <Typography variant="body2" sx={{ mb: 2 }}>
+      <Box
+        p={0}
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: 'minmax(0, max-content)',
+          alignItems: 'center',
+          gap: 1,
+          '@container sky-page (min-width: 500px)': { gridTemplateColumns: 'max-content max-content' }
+        }}
+      >
+        <Typography variant="body2" sx={{ gridColumn: '1 / -1', mb: 1, typography: 'overline', color: 'text.secondary' }}>
           {intl.formatMessage({ id: tokenValue === TOKEN_MKR ? 'upgrade.enterAmountMkr' : 'upgrade.enterAmountDai' })}
         </Typography>
         {tokenValue === TOKEN_MKR && isRateLoading && (
-          <Typography variant="body2" sx={{ mb: 2 }} role="status" aria-live="polite">
+          <Typography variant="body2" sx={{ gridColumn: '1 / -1', mb: 1 }} role="status" aria-live="polite">
             {intl.formatMessage({ id: 'upgrade.loadingRate' })}
           </Typography>
         )}
         {tokenValue === TOKEN_MKR && amount && amount !== '0' && !isRateLoading && (
-          <Typography variant="body2" sx={{ mb: 2, color: 'success.main' }} role="status" aria-live="polite">
+          <Typography
+            variant="body2"
+            sx={{ gridColumn: '1 / -1', mb: 1, contain: 'inline-size', color: 'warning.main', overflowWrap: 'anywhere' }}
+            role="status"
+            aria-live="polite"
+          >
             {intl.formatMessage({ id: 'upgrade.expectedOutput' }, { amount: expectedOutput })}
           </Typography>
         )}
-        <Box sx={{ display: 'flex', alignItems: 'center', borderBottom: 1, borderColor: 'divider', py: 2, gap: 2 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           <StyledTextField
             slotProps={{
               htmlInput: {
@@ -527,14 +541,14 @@ const UpgradeAssets: FC<Props> = ({ daiUserBalance, mkrUserBalance }) => {
             value={amount}
             onChange={handleAmountChange}
             disabled={isInputDisabled}
-            sx={{ '& .MuiOutlinedInput-notchedOutline': { border: 'none' } }}
           />
 
           <Box
             sx={{
               display: 'flex',
               gap: 1,
-              alignItems: 'center'
+              alignItems: 'center',
+              flexShrink: 0
             }}
           >
             <FormControl fullWidth>
@@ -565,21 +579,18 @@ const UpgradeAssets: FC<Props> = ({ daiUserBalance, mkrUserBalance }) => {
             </FormControl>
           </Box>
         </Box>
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mt: 2 }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <Typography variant="body2" color="textPrimary" id="upgrade-balance">
+        <Box sx={{ display: 'contents' }}>
+          <Box sx={{ gridColumn: '1 / -1', order: 1, mt: 1, contain: 'inline-size' }}>
+            <Typography
+              variant="body2"
+              color="textPrimary"
+              sx={{ color: 'text.secondary', overflowWrap: 'anywhere' }}
+              id="upgrade-balance"
+            >
               {getCurrentBalance()} {tokenValue.toUpperCase()}
             </Typography>
           </Box>
-          <Box
-            sx={{
-              display: {
-                xs: 'none',
-                sm: 'flex'
-              },
-              gap: 1
-            }}
-          >
+          <Box sx={{ display: 'flex', gap: 1, justifySelf: 'start' }}>
             <PercentButton
               onClick={() => handlePercentClick(25)}
               disabled={isInputDisabled}

@@ -159,7 +159,7 @@ export default function AuthResetPassword({ ...others }) {
                       sx={{
                         width: 85,
                         height: 8,
-                        borderRadius: '7px',
+                        borderRadius: 'var(--r-pill)',
                         bgcolor: level?.color
                       }}
                     />

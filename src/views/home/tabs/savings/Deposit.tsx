@@ -336,20 +336,24 @@ const Deposit: FC<Props> = ({ userBalance = '0' }) => {
 
   return (
     <StyledCard>
-      <Box p={0}>
-        <Typography variant="body2" sx={{ mb: 2 }}>
+      <Box
+        p={0}
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: 'minmax(0, max-content)',
+          alignItems: 'center',
+          gap: 1,
+          '@container sky-page (min-width: 500px)': { gridTemplateColumns: 'max-content max-content' }
+        }}
+      >
+        <Typography variant="body2" sx={{ gridColumn: '1 / -1', mb: 1, typography: 'overline', color: 'text.secondary' }}>
           <FormattedMessage id="form.howMuchUsdsSupply" />
         </Typography>
         <Box
           sx={{
             display: 'flex',
             alignItems: 'center',
-            borderBottom: 1,
-            borderColor: 'divider',
-            py: 2,
-            px: { xs: 0, sm: 2 },
-            gap: { xs: 0.5, sm: 2 },
-            width: '100%'
+            gap: 1
           }}
         >
           <StyledTextField
@@ -373,28 +377,26 @@ const Deposit: FC<Props> = ({ userBalance = '0' }) => {
             sx={{
               display: 'flex',
               gap: 1,
-              alignItems: 'center'
+              alignItems: 'center',
+              flexShrink: 0
             }}
           >
             <UsdsLogo width="24" height="24" aria-hidden />
             <Typography>USDS</Typography>
           </Box>
         </Box>
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mt: 2 }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <Typography variant="body2" color="textPrimary" id="savings-deposit-balance">
+        <Box sx={{ display: 'contents' }}>
+          <Box sx={{ gridColumn: '1 / -1', order: 1, mt: 1, contain: 'inline-size' }}>
+            <Typography
+              variant="body2"
+              color="textPrimary"
+              sx={{ color: 'text.secondary', overflowWrap: 'anywhere' }}
+              id="savings-deposit-balance"
+            >
               {userBalance} USDS
             </Typography>
           </Box>
-          <Box
-            sx={{
-              display: {
-                xs: 'none',
-                sm: 'flex'
-              },
-              gap: 1
-            }}
-          >
+          <Box sx={{ display: 'flex', gap: 1, justifySelf: 'start' }}>
             <PercentButton
               onClick={() => handlePercentClick(25)}
               disabled={isInputDisabled}

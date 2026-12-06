@@ -24,12 +24,12 @@ interface avatarProps extends AvatarProps {
 }
 
 export default function Avatar({ className, color, outline, size, sx, ...others }: avatarProps) {
-  const colorSX = color && !outline && { color: 'background.paper', bgcolor: `${color}.main` };
+  const tone = color === 'primary' || color === 'secondary' ? undefined : color;
+  const colorSX = tone && !outline && { color: `${tone}.main`, bgcolor: `${tone}.light` };
   const outlineSX = outline && {
-    color: color ? `${color}.main` : `primary.main`,
-    bgcolor: 'background.paper',
-    border: '2px solid',
-    borderColor: color ? `${color}.main` : `primary.main`
+    color: tone ? `${tone}.main` : 'var(--ink2)',
+    bgcolor: 'var(--surface3)',
+    boxShadow: 'var(--sh-button)'
   };
   let sizeSX = {};
 

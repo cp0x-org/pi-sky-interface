@@ -6,11 +6,12 @@ import CardHeader from '@mui/material/CardHeader';
 import { formatUSDS } from 'utils/sky';
 import { formatEther } from 'viem';
 import ExternalLink from 'components/ExternalLink';
-import KeyValueRow from 'components/KeyValueRow';
+import { SummaryRate } from 'components/SummaryRate';
+import { SummaryRow } from 'components/SummaryRow';
+import { useStUsdsRate } from 'hooks/useStUsdsRate';
 import { useIntl } from 'react-intl';
 
 interface InfoProps {
-  rate?: number;
   usdsBalance?: string;
   stUsdsBalance?: string;
   tvl?: bigint;
@@ -20,15 +21,18 @@ interface InfoProps {
 
 const Info: FC<InfoProps> = ({ usdsBalance = '0', stUsdsBalance = '0', tvl = 0n, cap = 0n, contractAddress = '' }) => {
   const intl = useIntl();
+  const rate = useStUsdsRate();
 
   return (
     <Card
+      data-ui="summary-card"
       sx={{
-        borderRadius: '20px',
-        height: '100%',
         width: '100%',
         display: 'flex',
-        flexDirection: 'column'
+        flexDirection: 'column',
+        '@media (min-width: 1280px)': {
+          '& > .MuiCardHeader-root, & > .MuiCardContent-root': { pr: 'var(--value-card-pad-right)' }
+        }
       }}
     >
       <CardHeader
@@ -40,15 +44,16 @@ const Info: FC<InfoProps> = ({ usdsBalance = '0', stUsdsBalance = '0', tvl = 0n,
           flex: 1,
           display: 'flex',
           flexDirection: 'column',
-          justifyContent: 'space-between',
-          p: 3
+          p: 3,
+          pt: 0
         }}
       >
+        <SummaryRate label={intl.formatMessage({ id: 'expert.info.rate' })} rate={rate} />
         <Box
           sx={{
             display: 'flex',
             flexDirection: 'column',
-            width: '100%',
+            maxWidth: 640,
             gap: 4
           }}
         >
@@ -60,13 +65,11 @@ const Info: FC<InfoProps> = ({ usdsBalance = '0', stUsdsBalance = '0', tvl = 0n,
             {intl.formatMessage({ id: 'common.viewContract' })}
           </ExternalLink>
 
-          <KeyValueRow label={intl.formatMessage({ id: 'expert.info.yourBalanceUsds' })}>{usdsBalance}</KeyValueRow>
-          <KeyValueRow label={intl.formatMessage({ id: 'expert.info.yourBalanceStUsds' })}>{stUsdsBalance}</KeyValueRow>
-          <KeyValueRow label={intl.formatMessage({ id: 'expert.info.capacity' })}>{formatUSDS(formatEther(cap))}</KeyValueRow>
-          <KeyValueRow label={intl.formatMessage({ id: 'expert.info.tvl' })}>{formatUSDS(formatEther(tvl))}</KeyValueRow>
-          <KeyValueRow label={intl.formatMessage({ id: 'expert.info.remainingCapacity' })}>
-            {formatUSDS(formatEther(cap - tvl))}
-          </KeyValueRow>
+          <SummaryRow label={intl.formatMessage({ id: 'expert.info.yourBalanceUsds' })} value={usdsBalance} />
+          <SummaryRow label={intl.formatMessage({ id: 'expert.info.yourBalanceStUsds' })} value={stUsdsBalance} />
+          <SummaryRow label={intl.formatMessage({ id: 'expert.info.capacity' })} value={formatUSDS(formatEther(cap))} />
+          <SummaryRow label={intl.formatMessage({ id: 'expert.info.tvl' })} value={formatUSDS(formatEther(tvl))} />
+          <SummaryRow label={intl.formatMessage({ id: 'expert.info.remainingCapacity' })} value={formatUSDS(formatEther(cap - tvl))} />
         </Box>
       </CardContent>
     </Card>

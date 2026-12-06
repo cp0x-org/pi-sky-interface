@@ -50,15 +50,16 @@ const ComingSoonCard = styled(Card)({
   justifyContent: 'center'
 });
 
-const TimeBlock = styled('div')(({ theme }) => ({
-  background: theme.palette.mode === ThemeMode.DARK ? theme.palette.dark.main : theme.palette.secondary.light,
-  color: theme.palette.mode === ThemeMode.DARK ? theme.palette.dark.light : theme.palette.secondary.main,
-  borderRadius: '12px',
+const TimeBlock = styled('div')({
+  background: 'var(--surface3)',
+  color: 'var(--ink)',
+  borderRadius: 'var(--r-card)',
   padding: '24px 0',
   textAlign: 'center',
-  fontWeight: 700,
-  fontSize: '3rem'
-}));
+  fontWeight: 'var(--t-hero-weight)',
+  fontSize: 'var(--t-hero-size)',
+  letterSpacing: 'var(--t-hero-tracking)'
+});
 
 const CardMediaBlock = styled('img')({
   position: 'absolute',

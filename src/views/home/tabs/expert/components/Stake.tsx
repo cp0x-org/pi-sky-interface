@@ -269,12 +269,12 @@ const Stake: FC<Props> = ({ userBalance = 0n, rewardAddress = '' }) => {
   return (
     <StyledCard>
       <Box p={0}>
-        <Typography variant="body2" sx={{ mb: 2 }}>
+        <Typography variant="body2" sx={{ mb: 2, typography: 'overline', color: 'text.secondary' }}>
           <FormattedMessage id="form.howMuchUsdsSupply" />
         </Typography>
 
         {/* Amount input field */}
-        <Box sx={{ display: 'flex', alignItems: 'center', borderBottom: 1, borderColor: 'divider', py: 2, gap: 2 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           <StyledTextField
             slotProps={{
               htmlInput: {
@@ -301,7 +301,7 @@ const Stake: FC<Props> = ({ userBalance = 0n, rewardAddress = '' }) => {
         {/* Balance and percentage buttons */}
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mt: 2 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <Typography variant="body2" color="textPrimary" id="expert-stake-balance">
+            <Typography variant="body2" color="textPrimary" sx={{ color: 'text.secondary' }} id="expert-stake-balance">
               {userBalance ? formatUSDS(formatEther(userBalance)) : '0'} USDS
             </Typography>
           </Box>

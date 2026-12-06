@@ -1,9 +1,9 @@
 import '@mui/material/styles';
-import { customShadows } from 'themes/shadows';
+import type { CustomShadowProps } from '../default-theme';
 
 declare module '@mui/material/styles' {
   export interface ThemeOptions {
-    customShadows?: customShadows;
+    customShadows?: CustomShadowProps;
     customization?: TypographyOptions | ((palette: Palette) => TypographyOptions);
     darkTextSecondary?: string;
     textDark?: string;
@@ -11,7 +11,7 @@ declare module '@mui/material/styles' {
     grey500?: string;
   }
   interface Theme {
-    customShadows: customShadows;
+    customShadows: CustomShadowProps;
     customization: Typography;
     darkTextSecondary: string;
     textDark: string;

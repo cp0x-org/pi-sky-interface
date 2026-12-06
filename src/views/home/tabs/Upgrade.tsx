@@ -2,7 +2,8 @@ import { useState } from 'react';
 import Box from '@mui/material/Box';
 import Tabs from '@mui/material/Tabs';
 import Tab from '@mui/material/Tab';
-import Grid from '@mui/material/Grid';
+import Card from '@mui/material/Card';
+import CardContent from '@mui/material/CardContent';
 import TabPanel, { a11yTabProps } from 'ui-component/TabPanel';
 import Typography from '@mui/material/Typography';
 import UpgradeAssets from './upgrade/UpgradeAssets';
@@ -14,8 +15,8 @@ import { daiContractConfig } from 'config/abi/Dai';
 import { mkrContractConfig } from 'config/abi/Mkr';
 import Info from './upgrade/Info';
 import CardHeader from '@mui/material/CardHeader';
-import { Alert } from '@mui/material';
 import { FormattedMessage, useIntl } from 'react-intl';
+import { ActionSummaryLayout } from 'components/ActionSummaryLayout';
 
 export default function UpgradeTab() {
   const [operationType, setOperationType] = useState(0);
@@ -66,15 +67,14 @@ export default function UpgradeTab() {
       <Typography variant="h4" component="p" gutterBottom sx={{ mb: 2 }} color="text.secondary">
         <FormattedMessage id="upgrade.description" />
       </Typography>
-      {!address && (
-        <Alert severity="info" sx={{ mt: 2 }}>
-          <FormattedMessage id="common.connectWallet" />
-        </Alert>
-      )}
-      <Grid container spacing={3}>
-        <Grid size={{ xs: 12, md: 7 }}>
-          <CardHeader title={intl.formatMessage({ id: 'upgrade.useCard' })}></CardHeader>
-          <Box sx={{ width: '100%', borderRadius: '20px' }}>
+      <ActionSummaryLayout>
+        <Card data-ui="action-card">
+          <CardHeader
+            title={intl.formatMessage({ id: 'upgrade.useCard' })}
+            titleTypographyProps={{ variant: 'h5', component: 'h2' }}
+            sx={{ p: { xs: 2, sm: 3 } }}
+          />
+          <CardContent sx={{ pt: 0, px: { xs: 2, sm: 3 } }}>
             <Tabs
               value={operationType}
               onChange={handleOperationChange}
@@ -90,14 +90,10 @@ export default function UpgradeTab() {
             <TabPanel value={operationType} index={1} idPrefix="upgrade">
               <RevertAssets usdsUserBalance={usdsUserBalance} />
             </TabPanel>
-          </Box>
-        </Grid>
-        <Grid size={{ xs: 12, md: 5 }}>
-          <Box sx={{ width: '100%', display: 'flex' }}>
-            <Info />
-          </Box>
-        </Grid>
-      </Grid>
+          </CardContent>
+        </Card>
+        <Info />
+      </ActionSummaryLayout>
     </Box>
   );
 }

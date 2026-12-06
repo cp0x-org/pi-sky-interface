@@ -7,7 +7,6 @@ import Box from '@mui/material/Box';
 
 // project imports
 import { PostImage } from 'types/user-profile';
-import useConfig from 'hooks/useConfig';
 import { getImageUrl, ImagePath } from 'utils/getImageUrl';
 
 // set image width & height radio
@@ -23,8 +22,6 @@ interface ImageListProps {
 }
 
 export default function ImageList({ itemData }: ImageListProps) {
-  const { borderRadius } = useConfig();
-
   return (
     <MImageList
       sx={{
@@ -40,7 +37,7 @@ export default function ImageList({ itemData }: ImageListProps) {
         const rows = item.featured ? 2 : 1;
 
         return (
-          <ImageListItem key={item.img} cols={cols} rows={rows} sx={{ overflow: 'hidden', borderRadius: `${borderRadius}px` }}>
+          <ImageListItem key={item.img} cols={cols} rows={rows} sx={{ overflow: 'hidden', borderRadius: 'var(--r-card)' }}>
             <Box sx={{ height: item.featured ? 320 : 220, maxWidth: '100%' }}>
               <CardMedia
                 component="img"
@@ -52,7 +49,7 @@ export default function ImageList({ itemData }: ImageListProps) {
             </Box>
             <ImageListItemBar
               sx={{
-                background: 'linear-gradient(to bottom, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.3) 70%, rgba(0,0,0,0) 100%)'
+                background: 'linear-gradient(to bottom, var(--backdrop), transparent)'
               }}
               title={item.title}
               position="top"

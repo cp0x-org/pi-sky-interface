@@ -1,0 +1,4 @@
+Source: cp0x pi-ui (to be published as cp0x-org/pi-ui), commit e1e9792 (26.11.2026).
+Built with `vite build && tsc -p tsconfig.build.json` from a clean working tree at that commit; vendored so the interface
+builds and runs from this repository alone (no dependency on a cp0x registry, repo or path outside the project).
+License: Apache-2.0 (LICENSE, NOTICE); fonts Cp0xGrotesk under OFL (dist/OFL.txt).

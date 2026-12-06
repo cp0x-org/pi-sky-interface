@@ -1,14 +1,13 @@
-import { Button, darken, styled } from '@mui/material';
+import { Button, styled } from '@mui/material';
 
-export const PercentButton = styled(Button)(({ theme }) => ({
-  height: 24,
-  padding: '5px 8px 3px',
-  borderRadius: 32,
-  fontSize: 13,
-  fontWeight: 'normal',
-  backgroundColor: theme.palette.primary.light,
-  color: theme.palette.text.primary,
-  '&:hover': {
-    backgroundColor: darken(theme.palette.primary.light, 0.7)
-  }
-}));
+export const PercentButton = styled(Button)({
+  minWidth: 0,
+  minHeight: 30,
+  padding: '4px 8px',
+  borderRadius: 'var(--r-chip)',
+  fontSize: 'var(--t-meta-size)',
+  color: 'var(--ink2)',
+  backgroundColor: 'var(--surface3)',
+  '&:hover': { backgroundColor: 'var(--menu-hover)' },
+  '&.Mui-disabled': { backgroundColor: 'var(--surface3)' }
+});

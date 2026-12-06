@@ -60,7 +60,7 @@ const StakeAndBorrow: FC<Props> = ({ userBalance = 0n, stakedAmount = '0', onCha
   return (
     <StyledCard>
       <Box p={0}>
-        <Typography variant="body2" sx={{ mb: 2 }}>
+        <Typography variant="overline" color="text.secondary" sx={{ mb: 2, display: 'block' }}>
           {editMode && originalAmount
             ? intl.formatMessage({ id: 'stake.howMuchSkyInPosition' }, { current: originalAmount })
             : intl.formatMessage({ id: 'stake.howMuchSkyStake' })}
@@ -71,10 +71,8 @@ const StakeAndBorrow: FC<Props> = ({ userBalance = 0n, stakedAmount = '0', onCha
             sx={{
               p: 2,
               mb: 2,
-              bgcolor: 'background.paper',
-              borderRadius: 1,
-              border: '1px solid',
-              borderColor: 'divider'
+              bgcolor: 'var(--surface3)',
+              borderRadius: 'var(--r-control)'
             }}
           >
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
@@ -90,7 +88,7 @@ const StakeAndBorrow: FC<Props> = ({ userBalance = 0n, stakedAmount = '0', onCha
             </Box>
           </Box>
         )}
-        <Box sx={{ display: 'flex', alignItems: 'center', borderBottom: 1, borderColor: error ? 'error.main' : 'divider', py: 2, gap: 2 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           <StyledTextField
             slotProps={{
               htmlInput: {
@@ -108,7 +106,6 @@ const StakeAndBorrow: FC<Props> = ({ userBalance = 0n, stakedAmount = '0', onCha
             onChange={(e) => handleAmountChange(e.target.value)}
             error={!!error}
             sx={{
-              '& .MuiOutlinedInput-notchedOutline': { border: 'none' },
               '& input::-webkit-outer-spin-button, & input::-webkit-inner-spin-button': {
                 '-webkit-appearance': 'none',
                 margin: 0
@@ -139,7 +136,7 @@ const StakeAndBorrow: FC<Props> = ({ userBalance = 0n, stakedAmount = '0', onCha
 
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mt: 2 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <Typography variant="body2" color="textPrimary" id="stake-amount-balance">
+            <Typography variant="body2" color="text.secondary" id="stake-amount-balance">
               {userBalance ? formatUSDS(formatEther(userBalance)) : '0'} SKY
             </Typography>
           </Box>

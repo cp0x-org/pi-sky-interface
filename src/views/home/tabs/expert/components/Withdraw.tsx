@@ -165,10 +165,10 @@ const Withdraw: FC<Props> = ({ maxWithdrawBalance = '0', maxWithdrawBalanceRaw =
   return (
     <StyledCard>
       <Box p={0}>
-        <Typography variant="body2" sx={{ mb: 2 }}>
+        <Typography variant="body2" sx={{ mb: 2, typography: 'overline', color: 'text.secondary' }}>
           <FormattedMessage id="form.howMuchUsdsWithdraw" />
         </Typography>
-        <Box sx={{ display: 'flex', alignItems: 'center', borderBottom: 1, borderColor: 'divider', py: 2, gap: 2 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           <StyledTextField
             slotProps={{
               htmlInput: {
@@ -198,7 +198,7 @@ const Withdraw: FC<Props> = ({ maxWithdrawBalance = '0', maxWithdrawBalanceRaw =
         )}
 
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mt: 2 }}>
-          <Typography variant="body2" color="textPrimary" id="expert-withdraw-balance">
+          <Typography variant="body2" color="textPrimary" sx={{ color: 'text.secondary' }} id="expert-withdraw-balance">
             {maxWithdrawBalance} USDS
           </Typography>
           <Box sx={{ display: { xs: 'none', sm: 'flex' }, gap: 1 }}>

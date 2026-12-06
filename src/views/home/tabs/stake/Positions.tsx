@@ -28,6 +28,7 @@ import { useDelegateStake } from 'hooks/useDelegateStake';
 import { VoteDelegate } from 'config/abi/VoteDelegate';
 import { usdsContractConfig } from 'config/abi/Usds';
 import { FormattedMessage, useIntl } from 'react-intl';
+import { STICKY_TOP } from 'layout/wideLayout';
 
 interface PositionsProps {
   stakeData?: {
@@ -44,8 +45,6 @@ import { SelectChangeEvent } from '@mui/material/Select';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 
 const PositionCard = styled(Card)(({ theme }) => ({
-  ...theme.typography.body2,
-  borderRadius: 2,
   height: '100%',
   padding: theme.spacing(1),
   color: theme.palette.text.primary,
@@ -53,7 +52,7 @@ const PositionCard = styled(Card)(({ theme }) => ({
   transition: 'transform 0.2s, box-shadow 0.2s',
   '&:hover': {
     transform: 'translateY(-4px)',
-    boxShadow: theme.shadows[4]
+    backgroundColor: 'var(--surface3)'
   }
 }));
 
@@ -373,12 +372,48 @@ const Positions: FC<PositionsProps> = ({ onEditPosition }) => {
   }, 0);
 
   return (
-    <Box sx={{ width: '100%', mt: 4 }}>
-      <Paper elevation={3} sx={{ p: 3, mb: 4, borderRadius: 2, bgcolor: 'background.paper' }}>
-        <Typography variant="h6" component="h2" gutterBottom>
+    <Box
+      sx={{
+        width: '100%',
+        mt: 4,
+        '@media (min-width: 1280px)': {
+          display: 'grid',
+          gridTemplateColumns: 'minmax(var(--stake-summary-w), max-content) minmax(0, 1fr)',
+          // The right column has up to four sections, with a flexible row below them for the summary.
+          gridTemplateRows: 'repeat(4, max-content) 1fr',
+          columnGap: 'var(--stake-gap)',
+          rowGap: 0,
+          alignItems: 'start',
+          '& > :not(:first-child)': { gridColumn: 2, minWidth: 0, my: 0 },
+          '& > :nth-child(n+3)': { mt: '16px' }
+        }
+      }}
+    >
+      <Paper
+        elevation={3}
+        sx={{
+          width: 'fit-content',
+          maxWidth: 'min(100%, 560px)',
+          p: { xs: 2, sm: 3 },
+          mb: 3,
+          '& > div': { gap: 2, '& > p:last-child': { textAlign: 'end', overflowWrap: 'anywhere' } },
+          '@media (min-width: 1280px)': {
+            gridColumn: 1,
+            gridRow: '1 / -1',
+            position: 'sticky',
+            top: `${STICKY_TOP}px`,
+            width: '100%',
+            maxWidth: 'none',
+            minWidth: 0,
+            mb: 0,
+            pr: 'var(--value-card-pad-right)'
+          }
+        }}
+      >
+        <Typography variant="h6" component="h2" gutterBottom sx={{ typography: 'overline', color: 'text.secondary' }}>
           <FormattedMessage id="stake.stakingSummary" />
         </Typography>
-        <Divider sx={{ mb: 2 }} />
+        <Divider sx={{ mb: 2, border: 0 }} />
 
         {skyPrice !== null && (
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -394,7 +429,7 @@ const Positions: FC<PositionsProps> = ({ onEditPosition }) => {
               <Typography variant="body1">:</Typography>
             </Box>
 
-            <Typography variant="h6" component="p" color="primary">
+            <Typography variant="h6" component="p" color="primary" sx={{ color: 'text.primary', fontVariantNumeric: 'tabular-nums' }}>
               ~{formatSkyPrice(skyPrice)} USD
             </Typography>
           </Box>
@@ -405,7 +440,7 @@ const Positions: FC<PositionsProps> = ({ onEditPosition }) => {
             <Typography variant="body1">
               <FormattedMessage id="stake.currentAprSkyColon" />
             </Typography>
-            <Typography variant="h6" component="p" color="primary">
+            <Typography variant="h6" component="p" color="primary" sx={{ color: 'text.primary', fontVariantNumeric: 'tabular-nums' }}>
               ~{apr.toFixed(2)}%
             </Typography>
           </Box>
@@ -425,7 +460,7 @@ const Positions: FC<PositionsProps> = ({ onEditPosition }) => {
             <Typography variant="body1">
               <FormattedMessage id="stake.totalUniqueSuppliersColon" />
             </Typography>
-            <Typography variant="h6" component="p" color="primary">
+            <Typography variant="h6" component="p" color="primary" sx={{ color: 'text.primary', fontVariantNumeric: 'tabular-nums' }}>
               {totalDelegators}
             </Typography>
           </Box>
@@ -436,7 +471,7 @@ const Positions: FC<PositionsProps> = ({ onEditPosition }) => {
             <Typography variant="body1">
               <FormattedMessage id="stake.totalStakingPositionsColon" />
             </Typography>
-            <Typography variant="h6" component="p" color="primary">
+            <Typography variant="h6" component="p" color="primary" sx={{ color: 'text.primary', fontVariantNumeric: 'tabular-nums' }}>
               {totalPositions}
             </Typography>
           </Box>
@@ -447,7 +482,7 @@ const Positions: FC<PositionsProps> = ({ onEditPosition }) => {
             <Typography variant="body1">
               <FormattedMessage id="stake.totalSkyStakedColon" />
             </Typography>
-            <Typography variant="h6" component="p" color="primary">
+            <Typography variant="h6" component="p" color="primary" sx={{ color: 'text.primary', fontVariantNumeric: 'tabular-nums' }}>
               {formatShortUSDS(totalSky)}
             </Typography>
           </Box>
@@ -458,7 +493,7 @@ const Positions: FC<PositionsProps> = ({ onEditPosition }) => {
             <Typography variant="body1">
               <FormattedMessage id="stake.tvlColon" />
             </Typography>
-            <Typography variant="h6" component="p" color="primary">
+            <Typography variant="h6" component="p" color="primary" sx={{ color: 'text.primary', fontVariantNumeric: 'tabular-nums' }}>
               {formatShortUSDS(tvl)} USDS
             </Typography>
           </Box>
@@ -468,7 +503,7 @@ const Positions: FC<PositionsProps> = ({ onEditPosition }) => {
           <Typography variant="body1">
             <FormattedMessage id="stake.yourTotalStakedColon" />
           </Typography>
-          <Typography variant="h6" component="p" color="primary">
+          <Typography variant="h6" component="p" color="primary" sx={{ color: 'text.primary', fontVariantNumeric: 'tabular-nums' }}>
             {formatUSDS(totalStaked)} SKY
           </Typography>
         </Box>
@@ -476,7 +511,7 @@ const Positions: FC<PositionsProps> = ({ onEditPosition }) => {
           <Typography variant="body1">
             <FormattedMessage id="stake.yourNumberOfPositionsColon" />
           </Typography>
-          <Typography variant="h6" component="p" color="primary">
+          <Typography variant="h6" component="p" color="primary" sx={{ color: 'text.primary', fontVariantNumeric: 'tabular-nums' }}>
             {positions.length}
           </Typography>
         </Box>
@@ -485,7 +520,7 @@ const Positions: FC<PositionsProps> = ({ onEditPosition }) => {
           <Typography variant="body1">
             <FormattedMessage id="stake.yourSkyBalanceColon" />
           </Typography>
-          <Typography variant="h6" component="p" color="primary">
+          <Typography variant="h6" component="p" color="primary" sx={{ color: 'text.primary', fontVariantNumeric: 'tabular-nums' }}>
             {userBalance ? formatUSDS(formatEther(userBalance)) : '0'}
           </Typography>
         </Box>
@@ -498,7 +533,19 @@ const Positions: FC<PositionsProps> = ({ onEditPosition }) => {
       )}
 
       {!address && (
-        <Typography variant="h6" component="p" sx={{ mt: 2 }}>
+        <Typography
+          variant="h6"
+          component="p"
+          sx={{
+            mt: 2,
+            bgcolor: 'var(--surface1)',
+            borderRadius: 'var(--r-card)',
+            boxShadow: 'var(--sh-card)',
+            p: '24px',
+            typography: 'body1',
+            color: 'var(--muted)'
+          }}
+        >
           <FormattedMessage id="stake.connectWalletPositions" />
         </Typography>
       )}
@@ -521,24 +568,24 @@ const Positions: FC<PositionsProps> = ({ onEditPosition }) => {
 
           {isDelegate && (
             <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 3 }}>
-              <Box key="-" sx={{ width: { xs: '100%', md: 'calc(50% - 12px)' } }}>
+              <Box key="-" sx={{ flex: '1 1 400px', minWidth: 0, maxWidth: 640 }}>
                 <PositionCard>
                   <CardContent>
                     <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
                       <Typography variant="h6">
                         <FormattedMessage id="stake.delegatePosition" />
                       </Typography>
-                      <Chip label={intl.formatMessage({ id: 'stake.active' })} color="success" size="small" />
+                      <Chip label={intl.formatMessage({ id: 'stake.active' })} color="success" size="small" sx={{ borderRadius: 'var(--r-tag)' }} />
                     </Box>
 
-                    <Divider sx={{ my: 2 }} />
+                    <Divider sx={{ my: 2, border: 0 }} />
                     <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 2 }}>
                       <Typography color="text.secondary">
                         <FormattedMessage id="stake.lockedAmount" />
                       </Typography>
                       <Box sx={{ display: 'flex', alignItems: 'center' }}>
                         <SkyLogo width="16" height="16" style={{ marginRight: '8px' }} aria-hidden />
-                        <Typography>{formatUSDS(formatEther(BigInt(delegateStakeAmount)))} SKY</Typography>
+                        <Typography sx={{ typography: 'h6', fontVariantNumeric: 'tabular-nums' }}>{formatUSDS(formatEther(BigInt(delegateStakeAmount)))} SKY</Typography>
                       </Box>
                     </Box>
 
@@ -575,11 +622,11 @@ const Positions: FC<PositionsProps> = ({ onEditPosition }) => {
                             { id: 'stake.viewDelegateOnEtherscan' },
                             { address: shortenAddress(delegateAddress as `0x${string}`) }
                           )}
-                          sx={{ ml: 1, color: 'primary.main' }}
+                          sx={{ ml: 1 }}
                         />
                       </Box>
                     </Box>
-                    <Divider sx={{ my: 2 }} />
+                    <Divider sx={{ my: 2, border: 0 }} />
 
                     <Box sx={{ mt: 2, display: 'flex', flexDirection: 'column', gap: 2 }}>
                       <Button
@@ -603,35 +650,57 @@ const Positions: FC<PositionsProps> = ({ onEditPosition }) => {
           )}
 
           {positions.length > 0 && (
-            <Box>
+            <Box sx={{ mt: isDelegate ? 3 : 0 }}>
               <Typography variant="h5" gutterBottom>
                 <FormattedMessage id="stake.yourStakingPositions" />
               </Typography>
             </Box>
           )}
 
-          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 3 }}>
+          <Box
+            sx={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              gap: 3,
+              width: 'fit-content',
+              maxWidth: '100%',
+              p: { xs: 2, sm: 3 },
+              bgcolor: 'var(--surface1)',
+              borderRadius: 'var(--r-card)',
+              boxShadow: 'var(--sh-card)',
+              '&:empty': { display: 'none' },
+              '@media (min-width: 1280px)': {
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fill, minmax(360px, 400px))',
+                gap: '16px',
+                width: '100%',
+                p: 0,
+                bgcolor: 'transparent',
+                boxShadow: 'none'
+              }
+            }}
+          >
             {positions.length > 0 &&
               Object.keys(positionRewards).length > 0 &&
               positions.map((position) => (
-                <Box key={position.indexPosition} sx={{ width: { xs: '100%', md: 'calc(50% - 12px)' } }}>
+                <Box key={position.indexPosition} sx={{ flex: '1 1 400px', minWidth: 0, maxWidth: 640 }}>
                   <PositionCard>
                     <CardContent>
                       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
                         <Typography variant="h6">
                           <FormattedMessage id="stake.positionNumber" values={{ number: Number(position.indexPosition) + 1 }} />
                         </Typography>
-                        <Chip label={intl.formatMessage({ id: 'stake.active' })} color="success" size="small" />
+                        <Chip label={intl.formatMessage({ id: 'stake.active' })} color="success" size="small" sx={{ borderRadius: 'var(--r-tag)' }} />
                       </Box>
 
-                      <Divider sx={{ my: 2 }} />
+                      <Divider sx={{ my: 2, border: 0 }} />
                       <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 2 }}>
                         <Typography color="text.secondary">
                           <FormattedMessage id="stake.lockedAmount" />
                         </Typography>
                         <Box sx={{ display: 'flex', alignItems: 'center' }}>
                           <SkyLogo width="16" height="16" style={{ marginRight: '8px' }} aria-hidden />
-                          <Typography>{formatUSDS(formatEther(BigInt(position.wad)))} SKY</Typography>
+                          <Typography sx={{ typography: 'h6', fontVariantNumeric: 'tabular-nums' }}>{formatUSDS(formatEther(BigInt(position.wad)))} SKY</Typography>
                         </Box>
                       </Box>
 
@@ -670,7 +739,7 @@ const Positions: FC<PositionsProps> = ({ onEditPosition }) => {
                               iconOnly
                               iconSize={16}
                               label={`View delegate address ${shortenAddress(position.delegateID)} on Etherscan`}
-                              sx={{ ml: 1, color: 'primary.main' }}
+                              sx={{ ml: 1 }}
                             />
                           )}
                         </Box>
@@ -699,7 +768,7 @@ const Positions: FC<PositionsProps> = ({ onEditPosition }) => {
                                 { id: 'stake.viewTransactionOnEtherscan' },
                                 { hash: shortenAddress(position.transactions.lockHash) }
                               )}
-                              sx={{ ml: 1, color: 'primary.main' }}
+                              sx={{ ml: 1 }}
                             />
                           </Box>
                         </Box>
@@ -749,7 +818,7 @@ const Positions: FC<PositionsProps> = ({ onEditPosition }) => {
                               <IconButton
                                 size="small"
                                 aria-label={intl.formatMessage({ id: 'stake.usdsDeprecatedLabel' })}
-                                sx={{ color: 'orangered' }}
+                                sx={{ color: 'warning.main' }}
                               >
                                 <InfoOutlinedIcon fontSize="small" />
                               </IconButton>
@@ -758,7 +827,7 @@ const Positions: FC<PositionsProps> = ({ onEditPosition }) => {
                         </Box>
                       </Box>
 
-                      <Divider sx={{ my: 2 }} />
+                      <Divider sx={{ my: 2, border: 0 }} />
 
                       <Box sx={{ mt: 2, display: 'flex', flexDirection: 'column', gap: 2 }}>
                         {onEditPosition && (

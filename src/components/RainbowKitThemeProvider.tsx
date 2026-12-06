@@ -1,22 +1,14 @@
 import { ReactNode } from 'react';
 import { RainbowKitProvider } from '@rainbow-me/rainbowkit';
-import useConfig from 'hooks/useConfig';
-import { getRainbowKitTheme } from 'themes/rainbowkit-theme';
+import { piRainbowTheme } from '@cp0x/pi-ui/rainbowkit';
 
 interface RainbowKitThemeProviderProps {
   children: ReactNode;
 }
 
 const RainbowKitThemeProvider = ({ children }: RainbowKitThemeProviderProps) => {
-  const { mode } = useConfig();
-  
-  const customTheme = getRainbowKitTheme(mode);
-
   return (
-    <RainbowKitProvider 
-      theme={customTheme}
-      modalSize="compact"
-    >
+    <RainbowKitProvider theme={piRainbowTheme} modalSize="compact">
       {children}
     </RainbowKitProvider>
   );

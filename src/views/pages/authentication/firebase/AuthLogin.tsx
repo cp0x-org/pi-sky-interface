@@ -2,7 +2,7 @@ import { SyntheticEvent, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 
 // material-ui
-import { alpha, useTheme } from '@mui/material/styles';
+import { useTheme } from '@mui/material/styles';
 import Button from '@mui/material/Button';
 import Checkbox from '@mui/material/Checkbox';
 import Divider from '@mui/material/Divider';
@@ -24,9 +24,7 @@ import { Formik } from 'formik';
 
 // project imports
 import FirebaseSocial from './FirebaseSocial';
-import { ThemeMode } from 'config';
 import useAuth from 'hooks/useAuth';
-import useConfig from 'hooks/useConfig';
 import useScriptRef from 'hooks/useScriptRef';
 import AnimateButton from 'ui-component/extended/AnimateButton';
 
@@ -39,8 +37,6 @@ import VisibilityOff from '@mui/icons-material/VisibilityOff';
 export default function FirebaseLogin({ ...others }) {
   const theme = useTheme();
   const scriptedRef = useScriptRef();
-
-  const { borderRadius } = useConfig();
 
   const [checked, setChecked] = useState(true);
 
@@ -80,13 +76,7 @@ export default function FirebaseLogin({ ...others }) {
                 m: 2,
                 py: 0.5,
                 px: 7,
-                borderColor:
-                  theme.palette.mode === ThemeMode.DARK
-                    ? `${alpha(theme.palette.dark.light, 0.2)} !important`
-                    : `${theme.palette.grey[100]} !important`,
-                color: `${theme.palette.grey[900]}!important`,
-                fontWeight: 500,
-                borderRadius: `${borderRadius}px`
+                fontWeight: 500
               }}
               disableRipple
               disabled

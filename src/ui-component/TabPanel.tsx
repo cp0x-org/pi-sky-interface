@@ -25,7 +25,7 @@ export default function TabPanel(props: TabPanelProps) {
       tabIndex={isActive ? 0 : undefined}
       {...other}
     >
-      {isActive && <Box sx={{ p: 3 }}>{children}</Box>}
+      {isActive && <Box sx={{ pt: 2 }}>{children}</Box>}
     </div>
   );
 }

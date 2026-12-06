@@ -4,12 +4,7 @@ import { CSSProperties, ReactNode, Ref } from 'react';
 import Card, { CardProps } from '@mui/material/Card';
 import CardContent, { CardContentProps } from '@mui/material/CardContent';
 import CardHeader, { CardHeaderProps } from '@mui/material/CardHeader';
-import Divider from '@mui/material/Divider';
 import Typography from '@mui/material/Typography';
-
-// project imports
-import { ThemeMode } from 'config';
-import useConfig from 'hooks/useConfig';
 
 // constant
 const headerStyle = {
@@ -38,7 +33,7 @@ export interface MainCardProps {
 }
 
 export default function MainCard({
-  border = false,
+  border: _border,
   boxShadow,
   children,
   content = true,
@@ -53,30 +48,17 @@ export default function MainCard({
   ref,
   ...others
 }: MainCardProps) {
-  const { mode } = useConfig();
-  const defaultShadow = mode === ThemeMode.DARK ? '0 2px 14px 0 rgb(33 150 243 / 10%)' : '0 2px 14px 0 rgb(32 40 45 / 8%)';
-
   return (
     <Card
       ref={ref}
       {...others}
-      sx={(theme) => ({
-        border: border ? '1px solid' : 'none',
-        borderColor: 'divider',
-        ':hover': {
-          boxShadow: boxShadow ? shadow || defaultShadow : 'inherit'
-        },
-        ...(typeof sx === 'function' ? sx(theme) : sx || {})
-      })}
+      sx={[Boolean(boxShadow) && { '&:hover': { boxShadow: shadow ?? 'var(--sh-card)' } }, ...(Array.isArray(sx) ? sx : [sx])]}
     >
       {/* card header and action */}
       {!darkTitle && title && <CardHeader sx={{ ...headerStyle, ...headerSX }} title={title} action={secondary} />}
       {darkTitle && title && (
         <CardHeader sx={{ ...headerStyle, ...headerSX }} title={<Typography variant="h3">{title}</Typography>} action={secondary} />
       )}
-
-      {/* content & header divider */}
-      {title && <Divider />}
 
       {/* card content */}
       {content && (

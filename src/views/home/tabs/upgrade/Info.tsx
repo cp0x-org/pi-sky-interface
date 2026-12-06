@@ -7,7 +7,8 @@ import { useReadContract } from 'wagmi';
 import { mkrSkyConverterConfig } from 'config/abi/MkrSkyConverter';
 import { useConfigChainId } from 'hooks/useConfigChainId';
 import CardHeader from '@mui/material/CardHeader';
-import KeyValueRow from 'components/KeyValueRow';
+// SummaryRow keeps values on one line with whiteSpace: 'nowrap' and fits the font to the value column.
+import { SummaryRow } from 'components/SummaryRow';
 import { useIntl } from 'react-intl';
 
 export default function Info() {
@@ -24,46 +25,39 @@ export default function Info() {
 
   return (
     <Card
+      data-ui="summary-card"
       sx={{
-        borderRadius: '20px',
-        height: '100%',
-        width: '100%',
-        display: 'flex',
-        flexDirection: 'column'
+        '@media (min-width: 1280px)': {
+          '& > .MuiCardHeader-root, & > .MuiCardContent-root': { pr: 'var(--value-card-pad-right)' }
+        }
       }}
     >
       <CardHeader
         title={intl.formatMessage({ id: 'common.summary' })}
         titleTypographyProps={{ variant: 'h5', component: 'h2' }}
-      ></CardHeader>
-      <CardContent
-        sx={{
-          flex: 1,
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'space-between',
-          p: 3
-        }}
-      >
+        sx={{ p: { xs: 2, sm: 3 } }}
+      />
+      <CardContent sx={{ pt: 0, px: { xs: 2, sm: 3 } }}>
         <Box
           sx={{
             display: 'flex',
             flexDirection: 'column',
-            width: '100%',
             gap: 4
           }}
         >
-          <KeyValueRow label={intl.formatMessage({ id: 'upgrade.info.mkrTotalUpgraded' })}>
-            {formatTokenAmount(mkrTotal, 4) || 'MKR'}
-          </KeyValueRow>
-          <KeyValueRow label={intl.formatMessage({ id: 'upgrade.info.skyTotalUpgraded' })}>
-            {!isRateLoading && mkrTotal !== undefined && mkrToSkyRate !== undefined
-              ? formatTokenAmount((BigInt(mkrTotal) * BigInt(mkrToSkyRate)).toString(), 2)
-              : 'SKY'}
-          </KeyValueRow>
-          <KeyValueRow label={intl.formatMessage({ id: 'upgrade.info.daiTotalUpgraded' })}>
-            {formatTokenAmount(daiTotal, 2) || '0 DAI'}
-          </KeyValueRow>
+          <SummaryRow label={intl.formatMessage({ id: 'upgrade.info.mkrTotalUpgraded' })} value={formatTokenAmount(mkrTotal, 4) || 'MKR'} />
+          <SummaryRow
+            label={intl.formatMessage({ id: 'upgrade.info.skyTotalUpgraded' })}
+            value={
+              !isRateLoading && mkrTotal !== undefined && mkrToSkyRate !== undefined
+                ? formatTokenAmount((BigInt(mkrTotal) * BigInt(mkrToSkyRate)).toString(), 2)
+                : 'SKY'
+            }
+          />
+          <SummaryRow
+            label={intl.formatMessage({ id: 'upgrade.info.daiTotalUpgraded' })}
+            value={formatTokenAmount(daiTotal, 2) || '0 DAI'}
+          />
         </Box>
       </CardContent>
     </Card>
