@@ -80,13 +80,14 @@ export default function HandlePosition({ editMode = false, positionData = null }
   const [nextUrnIdx, setNextUrnIdx] = useState<bigint>(0n);
 
   // Get user balance
-  const { data: userBalance } = useReadContract({
+  const { data: userBalance, isError: userBalanceFailed } = useReadContract({
     ...usdsContractConfig,
     address: skyConfig.contracts.SKY,
     functionName: 'balanceOf',
     args: address ? [address] : undefined,
     query: {
-      enabled: !!address
+      enabled: !!address,
+      refetchInterval: 60_000
     }
   });
 
@@ -431,13 +432,8 @@ export default function HandlePosition({ editMode = false, positionData = null }
         return;
       }
 
-      // Validate amount
       if (field === 'amount') {
-        if (!value || isNaN(Number(value))) {
-          return;
-        }
-
-        // Check allowance again when amount changes
+        // An invalid or unfinished entry arrives as '' and clears the amount, so Next waits until it is resolved.
         if (address && value && refetchAllowance) {
           refetchAllowance();
         }
@@ -647,7 +643,15 @@ export default function HandlePosition({ editMode = false, positionData = null }
 
     // First step validation
     if (activeStep === 0) {
-      return !stakeData.amount;
+      if (userBalance === undefined || !stakeData.amount) return true;
+
+      try {
+        const amountInWei = parseEther(stakeData.amount);
+        const knownBalance = userBalanceFailed ? undefined : userBalance;
+        return amountInWei === 0n || knownBalance === undefined || amountInWei > knownBalance;
+      } catch {
+        return true;
+      }
     }
 
     // Second step validation
@@ -680,7 +684,7 @@ export default function HandlePosition({ editMode = false, positionData = null }
       case 0:
         return (
           <StakeAndBorrow
-            userBalance={userBalance}
+            userBalance={userBalanceFailed ? undefined : userBalance}
             stakedAmount={stakeData.amount}
             onChange={(v) => memoizedHandleChange('amount', v)}
             originalAmount={positionData?.wad ? formatEther(BigInt(positionData.wad)) : undefined}
@@ -710,7 +714,18 @@ export default function HandlePosition({ editMode = false, positionData = null }
       default:
         return null;
     }
-  }, [activeStep, userBalance, stakeData, memoizedHandleChange, positionData, originalDelegatorAddress, isApproved, isStaked, editMode]);
+  }, [
+    activeStep,
+    userBalance,
+    userBalanceFailed,
+    stakeData,
+    memoizedHandleChange,
+    positionData,
+    originalDelegatorAddress,
+    isApproved,
+    isStaked,
+    editMode
+  ]);
 
   return (
     <Box sx={{ width: '100%' }}>

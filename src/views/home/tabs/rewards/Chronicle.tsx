@@ -37,23 +37,25 @@ export default function ChronicleTab() {
     navigate('/rewards');
   };
 
-  const { data: userBalance } = useReadContract({
+  const { data: userBalance, isError: userBalanceFailed } = useReadContract({
     ...usdsContractConfig,
     address: skyConfig.contracts.USDS,
     functionName: 'balanceOf',
     args: address ? [address] : undefined,
     query: {
-      enabled: !!address
+      enabled: !!address,
+      refetchInterval: 60_000
     }
   });
 
-  const { data: stakedBalance } = useReadContract({
+  const { data: stakedBalance, isError: stakedBalanceFailed } = useReadContract({
     ...stakingRewardContractConfig,
     address: skyConfig.contracts.ChroniclePoints,
     functionName: 'balanceOf',
     args: address ? [address] : undefined,
     query: {
-      enabled: !!address
+      enabled: !!address,
+      refetchInterval: 60_000
     }
   });
 
@@ -106,11 +108,11 @@ export default function ChronicleTab() {
             </Tabs>
 
             <TabPanel value={operationType} index={0} idPrefix="chronicle">
-              <Stake userBalance={userBalance} rewardAddress={skyConfig.contracts.ChroniclePoints} />
+              <Stake userBalance={userBalanceFailed ? undefined : userBalance} rewardAddress={skyConfig.contracts.ChroniclePoints} />
             </TabPanel>
             <TabPanel value={operationType} index={1} idPrefix="chronicle">
               <Withdraw
-                stakedBalance={stakedBalance ? formatEther(stakedBalance) : '0'}
+                stakedBalance={stakedBalanceFailed ? undefined : stakedBalance}
                 rewardBalance={userRewardBalance}
                 rewardAddress={skyConfig.contracts.ChroniclePoints}
                 tokenSymbol={'CLE'}

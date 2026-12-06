@@ -49,23 +49,25 @@ export default function USDSSpkTab() {
     }
   });
 
-  const { data: userBalance } = useReadContract({
+  const { data: userBalance, isError: userBalanceFailed } = useReadContract({
     ...usdsSpkRewardContractConfig,
     address: skyConfig.contracts.USDS,
     functionName: 'balanceOf',
     args: address ? [address] : undefined,
     query: {
-      enabled: !!address
+      enabled: !!address,
+      refetchInterval: 60_000
     }
   });
 
-  const { data: stakedBalance } = useReadContract({
+  const { data: stakedBalance, isError: stakedBalanceFailed } = useReadContract({
     ...usdsSpkRewardContractConfig,
     address: skyConfig.contracts.UsdsSpkRewards,
     functionName: 'balanceOf',
     args: address ? [address] : undefined,
     query: {
-      enabled: !!address
+      enabled: !!address,
+      refetchInterval: 60_000
     }
   });
 
@@ -121,11 +123,11 @@ export default function USDSSpkTab() {
             </Tabs>
 
             <TabPanel value={operationType} index={0} idPrefix="usdsspk">
-              <Stake userBalance={userBalance} rewardAddress={skyConfig.contracts.UsdsSpkRewards} />
+              <Stake userBalance={userBalanceFailed ? undefined : userBalance} rewardAddress={skyConfig.contracts.UsdsSpkRewards} />
             </TabPanel>
             <TabPanel value={operationType} index={1} idPrefix="usdsspk">
               <Withdraw
-                stakedBalance={stakedBalance ? Number(formatEther(stakedBalance)).toFixed(4) : '0'}
+                stakedBalance={stakedBalanceFailed ? undefined : stakedBalance}
                 rewardBalance={userRewardBalance}
                 rewardAddress={skyConfig.contracts.UsdsSpkRewards}
                 tokenSymbol={'SPK'}

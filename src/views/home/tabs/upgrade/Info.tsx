@@ -3,9 +3,6 @@ import CardContent from '@mui/material/CardContent';
 import Box from '@mui/material/Box';
 import { useTotalUpgraded } from 'hooks/useTotalUpgraded';
 import { formatTokenAmount } from 'utils/formatters';
-import { useReadContract } from 'wagmi';
-import { mkrSkyConverterConfig } from 'config/abi/MkrSkyConverter';
-import { useConfigChainId } from 'hooks/useConfigChainId';
 import CardHeader from '@mui/material/CardHeader';
 // SummaryRow keeps values on one line with whiteSpace: 'nowrap' and fits the font to the value column.
 import { SummaryRow } from 'components/SummaryRow';
@@ -13,15 +10,9 @@ import { useIntl } from 'react-intl';
 
 export default function Info() {
   const intl = useIntl();
-  const { mkrTotal, daiTotal } = useTotalUpgraded();
-
-  const { config: skyConfig } = useConfigChainId();
-
-  const { data: mkrToSkyRate, isLoading: isRateLoading } = useReadContract({
-    ...mkrSkyConverterConfig,
-    address: skyConfig.contracts.MKRSKYConverter,
-    functionName: 'rate'
-  });
+  const { mkrTotal, daiTotal, skyTotal } = useTotalUpgraded();
+  // daiUpgraded is net: DAI upgraded minus USDS reverted through the converter, so the row names the direction.
+  const daiNet = daiTotal === null ? null : BigInt(daiTotal);
 
   return (
     <Card
@@ -45,18 +36,17 @@ export default function Info() {
             gap: 4
           }}
         >
-          <SummaryRow label={intl.formatMessage({ id: 'upgrade.info.mkrTotalUpgraded' })} value={formatTokenAmount(mkrTotal, 4) || 'MKR'} />
           <SummaryRow
-            label={intl.formatMessage({ id: 'upgrade.info.skyTotalUpgraded' })}
-            value={
-              !isRateLoading && mkrTotal !== undefined && mkrToSkyRate !== undefined
-                ? formatTokenAmount((BigInt(mkrTotal) * BigInt(mkrToSkyRate)).toString(), 2)
-                : 'SKY'
-            }
+            label={intl.formatMessage({ id: 'upgrade.info.mkrTotalUpgraded' })}
+            value={mkrTotal === null ? '—' : formatTokenAmount(mkrTotal, 4)}
           />
           <SummaryRow
-            label={intl.formatMessage({ id: 'upgrade.info.daiTotalUpgraded' })}
-            value={formatTokenAmount(daiTotal, 2) || '0 DAI'}
+            label={intl.formatMessage({ id: 'upgrade.info.skyTotalUpgraded' })}
+            value={skyTotal === null ? '—' : formatTokenAmount(skyTotal, 2)}
+          />
+          <SummaryRow
+            label={intl.formatMessage({ id: daiNet !== null && daiNet < 0n ? 'upgrade.info.netUsdsReverted' : 'upgrade.info.netDaiUpgraded' })}
+            value={daiNet === null ? '—' : formatTokenAmount((daiNet < 0n ? -daiNet : daiNet).toString(), 2)}
           />
         </Box>
       </CardContent>

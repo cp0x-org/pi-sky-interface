@@ -3,17 +3,18 @@ import { FC, useState, useCallback } from 'react';
 import { ReactComponent as UsdsLogo } from 'assets/images/sky/usds.svg';
 import { useAccount, useWriteContract, useWaitForTransactionReceipt } from 'wagmi';
 import { savingsUsdsContractConfig } from 'config/abi/SavingsUsds';
-import { parseEther } from 'viem';
+import { formatEther, parseEther } from 'viem';
 import { useConfigChainId } from 'hooks/useConfigChainId';
 import { StyledCard } from 'components/StyledCard';
 import { StyledTextField } from 'components/StyledTextField';
 import { PercentButton } from 'components/PercentButton';
+import { formatBalance, percentOfWei } from 'utils/exactAmount';
 import { dispatchError, dispatchSuccess } from 'utils/snackbar';
 import StatusLive from 'components/StatusLive';
 import { FormattedMessage, useIntl } from 'react-intl';
 
 interface Props {
-  savingsBalance?: string;
+  savingsBalance?: bigint;
 }
 
 // Transaction states
@@ -68,7 +69,7 @@ const useTransaction = () => {
   };
 };
 
-const Withdraw: FC<Props> = ({ savingsBalance = '0' }) => {
+const Withdraw: FC<Props> = ({ savingsBalance }) => {
   const intl = useIntl();
   const [amount, setAmount] = useState<string>('');
   const account = useAccount();
@@ -84,17 +85,9 @@ const Withdraw: FC<Props> = ({ savingsBalance = '0' }) => {
   // Handle percentage button clicks
   const handlePercentClick = useCallback(
     (percent: number) => {
-      if (savingsBalance === '0') return;
+      if (!savingsBalance) return;
 
-      // Convert savingsBalance from string to number
-      const balance = parseFloat(savingsBalance);
-      if (isNaN(balance)) return;
-
-      // Calculate the amount based on the percentage
-      const value = (balance * percent) / 100;
-
-      // Set the amount
-      setAmount(value.toString());
+      setAmount(formatEther(percentOfWei(savingsBalance, percent)));
     },
     [savingsBalance]
   );
@@ -118,13 +111,9 @@ const Withdraw: FC<Props> = ({ savingsBalance = '0' }) => {
   // Handle amount change
   const handleAmountChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
-      const value = e.target.value;
-      if (value === '' || Number(value) >= 0) {
-        setAmount(value);
-        // Reset error states when amount changes
-        if (withdrawTx.txState === 'error') {
-          withdrawTx.resetTx();
-        }
+      setAmount(e.target.value);
+      if (withdrawTx.txState === 'error') {
+        withdrawTx.resetTx();
       }
     },
     [withdrawTx]
@@ -185,12 +174,29 @@ const Withdraw: FC<Props> = ({ savingsBalance = '0' }) => {
   const isButtonDisabled = useCallback(() => {
     if (!amount) return true;
 
+    try {
+      const balance = savingsBalance;
+      if (balance === undefined || parseEther(amount) > balance) return true;
+    } catch {
+      return true;
+    }
+
     // Disable during transaction
     if (withdrawTx.txHash && !withdrawTx.isTxConfirmed) return true;
 
     // Disable when completed
     return isWithdrawed;
-  }, [amount, withdrawTx.txHash, withdrawTx.isTxConfirmed, isWithdrawed]);
+  }, [amount, savingsBalance, withdrawTx.txHash, withdrawTx.isTxConfirmed, isWithdrawed]);
+
+  const getAmountHelperText = () => {
+    if (!amount || savingsBalance === undefined || isWithdrawed) return undefined;
+
+    try {
+      return parseEther(amount) > savingsBalance ? intl.formatMessage({ id: 'form.amountExceedsBalance' }) : undefined;
+    } catch {
+      return undefined;
+    }
+  };
 
   // Determine if input and percentage buttons should be disabled
   const isInputDisabled = isWithdrawed || withdrawTx.txState === 'submitted';
@@ -232,6 +238,8 @@ const Withdraw: FC<Props> = ({ savingsBalance = '0' }) => {
             value={amount}
             disabled={isInputDisabled}
             onChange={handleAmountChange}
+            helperText={getAmountHelperText()}
+            error={Boolean(getAmountHelperText())}
           />
 
           <Box
@@ -254,7 +262,7 @@ const Withdraw: FC<Props> = ({ savingsBalance = '0' }) => {
               sx={{ color: 'text.secondary', overflowWrap: 'anywhere' }}
               id="savings-withdraw-balance"
             >
-              {savingsBalance} USDS
+              {savingsBalance === undefined ? '—' : formatBalance(savingsBalance)} USDS
             </Typography>
           </Box>
           <Box sx={{ display: 'flex', gap: 1, justifySelf: 'start' }}>

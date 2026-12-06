@@ -7,7 +7,7 @@ import { usdsContractConfig } from 'config/abi/Usds';
 import { stakingRewardContractConfig } from 'config/abi/StakingReward';
 import { dispatchSuccess, dispatchError } from 'utils/snackbar';
 import { useConfigChainId } from 'hooks/useConfigChainId';
-import { formatUSDS } from 'utils/sky';
+import { formatBalance, percentOfWei } from 'utils/exactAmount';
 import { StyledCard } from 'components/StyledCard';
 import { StyledTextField } from 'components/StyledTextField';
 import { PercentButton } from 'components/PercentButton';
@@ -21,7 +21,7 @@ interface Props {
   rewardAddress?: string;
 }
 
-const Stake: FC<Props> = ({ userBalance = 0n, rewardAddress = '' }) => {
+const Stake: FC<Props> = ({ userBalance, rewardAddress = '' }) => {
   const intl = useIntl();
   const [amount, setAmount] = useState<string>('');
   // Create a debounced version of amount that updates 500ms after amount changes
@@ -89,9 +89,7 @@ const Stake: FC<Props> = ({ userBalance = 0n, rewardAddress = '' }) => {
     (percent: number) => {
       if (!userBalance) return;
 
-      const value = (userBalance * BigInt(percent)) / BigInt(100);
-
-      setAmount(formatEther(value));
+      setAmount(formatEther(percentOfWei(userBalance, percent)));
 
       if (amount !== debouncedAmount) {
         setAllowanceChecking(true);
@@ -139,23 +137,14 @@ const Stake: FC<Props> = ({ userBalance = 0n, rewardAddress = '' }) => {
   const handleAmountChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
       const value = e.target.value;
-      if (value === '' || Number(value) >= 0) {
-        setAmount(value);
+      setAmount(value);
+      setAllowanceChecking(value !== '' && value !== debouncedAmount);
 
-        // Set allowance checking state if there's a value
-        if (value) {
-          setAllowanceChecking(true);
-        } else {
-          setAllowanceChecking(false);
-        }
-
-        // Reset error states when amount changes
-        if (approveTx.txState === 'error' || stakeTx.txState === 'error') {
-          resetTransactionStates();
-        }
+      if (approveTx.txState === 'error' || stakeTx.txState === 'error') {
+        resetTransactionStates();
       }
     },
-    [approveTx.txState, stakeTx.txState, resetTransactionStates]
+    [approveTx.txState, stakeTx.txState, debouncedAmount, resetTransactionStates]
   );
 
   // Handle main button click
@@ -253,6 +242,13 @@ const Stake: FC<Props> = ({ userBalance = 0n, rewardAddress = '' }) => {
   const isButtonDisabled = useCallback(() => {
     if (!amount) return true;
 
+    try {
+      const balance = userBalance;
+      if (balance === undefined || parseEther(amount) > balance) return true;
+    } catch {
+      return true;
+    }
+
     // Disable during allowance checking (debounce period)
     if (allowanceChecking) return true;
 
@@ -262,7 +258,26 @@ const Stake: FC<Props> = ({ userBalance = 0n, rewardAddress = '' }) => {
 
     // Disable when completed
     return isDeposited;
-  }, [amount, allowanceChecking, approveTx.txHash, approveTx.isTxConfirmed, stakeTx.txHash, stakeTx.isTxConfirmed, isDeposited]);
+  }, [
+    amount,
+    userBalance,
+    allowanceChecking,
+    approveTx.txHash,
+    approveTx.isTxConfirmed,
+    stakeTx.txHash,
+    stakeTx.isTxConfirmed,
+    isDeposited
+  ]);
+
+  const getAmountHelperText = () => {
+    if (!amount || userBalance === undefined || isDeposited) return undefined;
+
+    try {
+      return parseEther(amount) > userBalance ? intl.formatMessage({ id: 'form.amountExceedsBalance' }) : undefined;
+    } catch {
+      return undefined;
+    }
+  };
 
   // Determine if input and percentage buttons should be disabled
   const isInputDisabled = isDeposited || approveTx.txState === 'submitted' || stakeTx.txState === 'submitted';
@@ -291,6 +306,8 @@ const Stake: FC<Props> = ({ userBalance = 0n, rewardAddress = '' }) => {
             value={amount}
             disabled={isInputDisabled}
             onChange={handleAmountChange}
+            helperText={getAmountHelperText()}
+            error={Boolean(getAmountHelperText())}
           />
 
           <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
@@ -303,7 +320,7 @@ const Stake: FC<Props> = ({ userBalance = 0n, rewardAddress = '' }) => {
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mt: 2 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             <Typography variant="body2" color="textPrimary" sx={{ color: 'text.secondary' }} id="rewards-stake-balance">
-              {userBalance ? formatUSDS(formatEther(userBalance)) : '0'} USDS
+              {userBalance === undefined ? '—' : formatBalance(userBalance)} USDS
             </Typography>
           </Box>
 

@@ -1,20 +1,20 @@
 import { Box, Typography, Button } from '@mui/material';
-import { FC, useState, useCallback, useEffect } from 'react';
+import { FC, useState, useCallback, useEffect, useRef } from 'react';
 import { ReactComponent as UsdsLogo } from 'assets/images/sky/usds.svg';
 import { useWriteContract, useWaitForTransactionReceipt } from 'wagmi';
 import { formatEther, parseEther } from 'viem';
 import { stakingRewardContractConfig } from 'config/abi/StakingReward';
 import { StyledCard } from 'components/StyledCard';
 import { StyledTextField } from 'components/StyledTextField';
+import { formatBalance, percentOfWei } from 'utils/exactAmount';
 import { formatTokenAmount } from 'utils/formatters';
 import { dispatchError, dispatchSuccess } from 'utils/snackbar';
 import { PercentButton } from 'components/PercentButton';
-import { formatUSDS } from 'utils/sky';
 import StatusLive from 'components/StatusLive';
 import { FormattedMessage, useIntl } from 'react-intl';
 
 interface Props {
-  stakedBalance?: string;
+  stakedBalance?: bigint;
   rewardBalance?: bigint;
   rewardAddress?: string;
   tokenSymbol: string;
@@ -33,6 +33,7 @@ interface TransactionConfig {
 const useContractTransaction = (rewardAddress: string) => {
   const [isCompleted, setIsCompleted] = useState<boolean>(false);
   const [txState, setTxState] = useState<'idle' | 'processing' | 'success' | 'error'>('idle');
+  const announced = useRef<string | null>(null);
 
   const { writeContract, error: txError, isError: isTxError, isSuccess: isTxSubmitted, data: txHash } = useWriteContract();
 
@@ -89,18 +90,23 @@ const useContractTransaction = (rewardAddress: string) => {
     txHash,
     isTxConfirmed,
     dispatchTxMessages: (config: Pick<TransactionConfig, 'successMessage' | 'errorSubmitMessage' | 'errorConfirmMessage'>) => {
-      if (txState === 'success') {
-        dispatchSuccess(config.successMessage);
-      } else if (isTxError) {
-        dispatchError(config.errorSubmitMessage);
-      } else if (isTxConfirmError) {
-        dispatchError(config.errorConfirmMessage);
+      // Each outcome of a transaction is announced once, however often the form re-renders.
+      const outcome =
+        txState === 'success' ? `success:${txHash}` : isTxError ? 'error:submit' : isTxConfirmError ? `error:confirm:${txHash}` : null;
+      if (outcome === null) {
+        announced.current = null;
+        return;
       }
+      if (outcome === announced.current) return;
+      announced.current = outcome;
+      if (txState === 'success') dispatchSuccess(config.successMessage);
+      else if (isTxError) dispatchError(config.errorSubmitMessage);
+      else dispatchError(config.errorConfirmMessage);
     }
   };
 };
 
-const Withdraw: FC<Props> = ({ stakedBalance = '0', rewardBalance = 0n, rewardAddress = '', tokenSymbol = '' }) => {
+const Withdraw: FC<Props> = ({ stakedBalance, rewardBalance = 0n, rewardAddress = '', tokenSymbol = '' }) => {
   const intl = useIntl();
   const [amount, setAmount] = useState<string>('');
   const [buttonText, setButtonText] = useState<string>(intl.formatMessage({ id: 'btn.enterAmount' }));
@@ -136,19 +142,10 @@ const Withdraw: FC<Props> = ({ stakedBalance = '0', rewardBalance = 0n, rewardAd
   }, [claimTx.txState]);
 
   const handlePercentClick = (percent: number) => {
-    if (stakedBalance === '0') return;
+    if (!stakedBalance) return;
 
-    try {
-      const balanceBigInt = parseEther(stakedBalance); // 18 для токенов с 18 decimals
-
-      const valueBigInt = (balanceBigInt * BigInt(percent)) / BigInt(100);
-
-      setAmount(formatEther(valueBigInt));
-
-      setButtonText(intl.formatMessage({ id: 'btn.withdraw' }));
-    } catch (e) {
-      console.error('Invalid staked balance', e);
-    }
+    setAmount(formatEther(percentOfWei(stakedBalance, percent)));
+    setButtonText(intl.formatMessage({ id: 'btn.withdraw' }));
   };
 
   // Handle amount input change
@@ -195,6 +192,13 @@ const Withdraw: FC<Props> = ({ stakedBalance = '0', rewardBalance = 0n, rewardAd
   const isWithdrawButtonDisabled = useCallback(() => {
     if (!amount) return true;
 
+    try {
+      const balance = stakedBalance;
+      if (balance === undefined || parseEther(amount) > balance) return true;
+    } catch {
+      return true;
+    }
+
     // Disable during processing
     if (withdrawTx.txHash && !withdrawTx.isTxConfirmed) return true;
 
@@ -202,10 +206,20 @@ const Withdraw: FC<Props> = ({ stakedBalance = '0', rewardBalance = 0n, rewardAd
     if (withdrawTx.isCompleted) return true;
 
     // Disable if staked balance is zero
-    if (parseFloat(stakedBalance) <= 0) return true;
+    if ((stakedBalance ?? 0n) <= 0n) return true;
 
     return false;
   }, [amount, withdrawTx.txHash, withdrawTx.isTxConfirmed, withdrawTx.isCompleted, stakedBalance]);
+
+  const getAmountHelperText = () => {
+    if (!amount || stakedBalance === undefined || withdrawTx.isCompleted) return undefined;
+
+    try {
+      return parseEther(amount) > stakedBalance ? intl.formatMessage({ id: 'form.amountExceedsBalance' }) : undefined;
+    } catch {
+      return undefined;
+    }
+  };
 
   // Determine if claim button should be disabled
   const isClaimButtonDisabled = useCallback(() => {
@@ -265,6 +279,8 @@ const Withdraw: FC<Props> = ({ stakedBalance = '0', rewardBalance = 0n, rewardAd
               value={amount}
               onChange={handleAmountChange}
               disabled={withdrawTx.txState === 'processing' || withdrawTx.isCompleted}
+              helperText={getAmountHelperText()}
+              error={Boolean(getAmountHelperText())}
             />
 
             <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
@@ -277,7 +293,7 @@ const Withdraw: FC<Props> = ({ stakedBalance = '0', rewardBalance = 0n, rewardAd
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mt: 2 }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
               <Typography variant="body2" color="textPrimary" sx={{ color: 'text.secondary' }} id="rewards-withdraw-balance">
-                {formatUSDS(stakedBalance)} USDS
+                {stakedBalance === undefined ? '—' : formatBalance(stakedBalance)} USDS
               </Typography>
             </Box>
             <Box

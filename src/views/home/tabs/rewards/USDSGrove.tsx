@@ -46,23 +46,25 @@ export default function USDSGroveTab() {
     }
   });
 
-  const { data: userBalance } = useReadContract({
+  const { data: userBalance, isError: userBalanceFailed } = useReadContract({
     ...groveRewardsConfig,
     address: skyConfig.contracts.USDS,
     functionName: 'balanceOf',
     args: address ? [address] : undefined,
     query: {
-      enabled: !!address
+      enabled: !!address,
+      refetchInterval: 60_000
     }
   });
 
-  const { data: stakedBalance } = useReadContract({
+  const { data: stakedBalance, isError: stakedBalanceFailed } = useReadContract({
     ...groveRewardsConfig,
     address: skyConfig.contracts.GroveRewards,
     functionName: 'balanceOf',
     args: address ? [address] : undefined,
     query: {
-      enabled: !!address
+      enabled: !!address,
+      refetchInterval: 60_000
     }
   });
 
@@ -105,11 +107,11 @@ export default function USDSGroveTab() {
             </Tabs>
 
             <TabPanel value={operationType} index={0} idPrefix="usdsgrove">
-              <Stake userBalance={userBalance} rewardAddress={skyConfig.contracts.GroveRewards} />
+              <Stake userBalance={userBalanceFailed ? undefined : userBalance} rewardAddress={skyConfig.contracts.GroveRewards} />
             </TabPanel>
             <TabPanel value={operationType} index={1} idPrefix="usdsgrove">
               <Withdraw
-                stakedBalance={stakedBalance ? Number(formatEther(stakedBalance)).toFixed(4) : '0'}
+                stakedBalance={stakedBalanceFailed ? undefined : stakedBalance}
                 rewardBalance={userRewardBalance}
                 rewardAddress={skyConfig.contracts.GroveRewards}
                 tokenSymbol={'GROVE'}

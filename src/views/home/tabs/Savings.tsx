@@ -13,7 +13,6 @@ import Info from './savings/Info';
 import Deposit from './savings/Deposit';
 import Withdraw from './savings/Withdraw';
 import Typography from '@mui/material/Typography';
-import { bigintToInputAmount } from 'utils/amountInput';
 import { formatUSDS } from 'utils/sky';
 import { useConfigChainId } from 'hooks/useConfigChainId';
 import CardHeader from '@mui/material/CardHeader';
@@ -32,30 +31,31 @@ export default function SavingsTab() {
     setOperationType(newValue);
   };
 
-  const { data: userBalance } = useReadContract({
+  const { data: userBalance, isError: userBalanceFailed } = useReadContract({
     ...usdsContractConfig,
     address: skyConfig.contracts.USDS,
     functionName: 'balanceOf',
     args: address ? [address] : undefined,
     query: {
-      enabled: !!address
+      enabled: !!address,
+      refetchInterval: 60_000
     }
   });
 
-  const { data: savingBalance } = useReadContract({
+  // sUSDS balanceOf counts shares; the withdraw form and the summary work in USDS assets.
+  const { data: savingsAssets, isError: savingsAssetsFailed } = useReadContract({
     ...savingsUsdsContractConfig,
     address: skyConfig.contracts.SavingsUSDS,
-    functionName: 'balanceOf',
+    functionName: 'maxWithdraw',
     args: address ? [address] : undefined,
-    query: {
-      enabled: !!address
-    }
+    query: { enabled: !!address, refetchInterval: 60_000 }
   });
 
-  const { data: totalSupply } = useReadContract({
+  const { data: totalAssets } = useReadContract({
     ...savingsUsdsContractConfig,
     address: skyConfig.contracts.SavingsUSDS,
-    functionName: 'totalSupply'
+    functionName: 'totalAssets',
+    query: { refetchInterval: 60_000 }
   });
 
   return (
@@ -85,17 +85,17 @@ export default function SavingsTab() {
             </Tabs>
 
             <TabPanel value={operationType} index={0} idPrefix="savings">
-              <Deposit userBalance={bigintToInputAmount(userBalance ?? 0n, 6)} />
+              <Deposit userBalance={userBalanceFailed ? undefined : userBalance} />
             </TabPanel>
             <TabPanel value={operationType} index={1} idPrefix="savings">
-              <Withdraw savingsBalance={bigintToInputAmount(savingBalance ?? 0n, 6)} />
+              <Withdraw savingsBalance={savingsAssetsFailed ? undefined : savingsAssets} />
             </TabPanel>
           </CardContent>
         </Card>
         <Info
           contractAddress={skyConfig.contracts.SavingsUSDS}
-          balance={savingBalance ? formatUSDS(formatEther(savingBalance)) : '0'}
-          tvl={totalSupply ? formatUSDS(formatEther(totalSupply)) + ' USDS' : '$0.00'}
+          balance={savingsAssets ? formatUSDS(formatEther(savingsAssets)) : '0'}
+          tvl={totalAssets ? formatUSDS(formatEther(totalAssets)) + ' USDS' : '$0.00'}
         />
       </ActionSummaryLayout>
     </Box>

@@ -33,6 +33,7 @@
   "common.unknownError": "未知错误",
 
   "form.enterAmountPlaceholder": "请输入金额",
+  "form.amountExceedsBalance": "超过您的余额",
   "form.howMuchUsdsSupply": "您想存入多少 USDS？",
   "form.howMuchUsdsWithdraw": "您想提取多少 USDS？",
   "form.howMuchUsdsRevert": "您想将多少 USDS 兑回 DAI？",
@@ -136,11 +137,15 @@
   "upgrade.info.mkrTotalUpgraded": "MKR 累计升级量",
   "upgrade.info.skyTotalUpgraded": "SKY 累计升级量",
   "upgrade.info.daiTotalUpgraded": "DAI 累计升级量",
+  "upgrade.info.netDaiUpgraded": "净升级为 USDS 的 DAI",
+  "upgrade.info.netUsdsReverted": "净回转为 DAI 的 USDS",
 
   "expert.description": "通过参与以 SKY 为抵押的借贷，获取 USDS 的浮动收益率",
   "expert.operationsAriaLabel": "stUSDS 操作",
   "expert.stakeWarning": "在专家模式下质押即表示您已知悉并理解：存入 stUSDS 模块的 USDS 将用于为以 SKY 为抵押的借贷提供资金；当可用流动性为 0 时，将无法进行提取。",
   "expert.liquidityExhausted": "可用流动性已耗尽，暂时无法提取。",
+  "expert.capacityReached": "stUSDS 已达到存款上限，有空余额度前暂时无法存入。",
+  "expert.exceedsCapacity": "超过 stUSDS 剩余容量：{max} USDS",
   "expert.info.rate": "stUSDS 利率",
   "expert.info.yourBalanceUsds": "您的余额（USDS）",
   "expert.info.yourBalanceStUsds": "您的余额（stUSDS）",

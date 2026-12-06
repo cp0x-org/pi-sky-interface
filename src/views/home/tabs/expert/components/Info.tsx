@@ -69,7 +69,10 @@ const Info: FC<InfoProps> = ({ usdsBalance = '0', stUsdsBalance = '0', tvl = 0n,
           <SummaryRow label={intl.formatMessage({ id: 'expert.info.yourBalanceStUsds' })} value={stUsdsBalance} />
           <SummaryRow label={intl.formatMessage({ id: 'expert.info.capacity' })} value={formatUSDS(formatEther(cap))} />
           <SummaryRow label={intl.formatMessage({ id: 'expert.info.tvl' })} value={formatUSDS(formatEther(tvl))} />
-          <SummaryRow label={intl.formatMessage({ id: 'expert.info.remainingCapacity' })} value={formatUSDS(formatEther(cap - tvl))} />
+          <SummaryRow
+            label={intl.formatMessage({ id: 'expert.info.remainingCapacity' })}
+            value={formatUSDS(formatEther(cap > tvl ? cap - tvl : 0n))}
+          />
         </Box>
       </CardContent>
     </Card>

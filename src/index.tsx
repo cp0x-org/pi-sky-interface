@@ -5,7 +5,7 @@ import { store } from 'store';
 import * as serviceWorker from 'serviceWorker';
 import reportWebVitals from 'reportWebVitals';
 import { ConfigProvider } from 'contexts/ConfigContext';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { WagmiProvider } from 'wagmi';
 import { Buffer } from 'buffer';
 import RainbowKitThemeProvider from 'components/RainbowKitThemeProvider';
@@ -18,7 +18,17 @@ import './index.css';
 import { createWagmiConfig } from './wagmi-config';
 
 globalThis.Buffer = Buffer;
-const queryClient = new QueryClient();
+// A confirmed transaction changes balances, allowances and totals: the first receipt of each transaction refetches
+// every other query once.
+const queryClient: QueryClient = new QueryClient({
+  queryCache: new QueryCache({
+    onSuccess: (_data, query) => {
+      if (query.queryKey[0] === 'waitForTransactionReceipt' && query.state.dataUpdateCount === 1) {
+        void queryClient.invalidateQueries({ predicate: (q) => q.queryKey[0] !== 'waitForTransactionReceipt' });
+      }
+    }
+  })
+});
 
 async function init() {
   try {

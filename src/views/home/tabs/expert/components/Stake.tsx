@@ -7,7 +7,7 @@ import { usdsContractConfig } from 'config/abi/Usds';
 import { stakingRewardContractConfig } from 'config/abi/StakingReward';
 import { dispatchSuccess, dispatchError } from 'utils/snackbar';
 import { useConfigChainId } from 'hooks/useConfigChainId';
-import { formatUSDS } from 'utils/sky';
+import { formatBalance, percentOfWei } from 'utils/exactAmount';
 import { StyledCard } from 'components/StyledCard';
 import { StyledTextField } from 'components/StyledTextField';
 import { PercentButton } from 'components/PercentButton';
@@ -19,10 +19,11 @@ import { FormattedMessage, useIntl } from 'react-intl';
 
 interface Props {
   userBalance?: bigint;
+  depositCapacity?: bigint;
   rewardAddress?: string;
 }
 
-const Stake: FC<Props> = ({ userBalance = 0n, rewardAddress = '' }) => {
+const Stake: FC<Props> = ({ userBalance, depositCapacity, rewardAddress = '' }) => {
   const intl = useIntl();
   const [amount, setAmount] = useState<string>('');
   // Create a debounced version of amount that updates 500ms after amount changes
@@ -89,8 +90,7 @@ const Stake: FC<Props> = ({ userBalance = 0n, rewardAddress = '' }) => {
   const handlePercentClick = useCallback(
     (percent: number) => {
       if (!userBalance) return;
-      const value = (Number(formatEther(BigInt(userBalance))) * percent) / 100;
-      setAmount(value.toString());
+      setAmount(formatEther(percentOfWei(userBalance, percent)));
 
       if (amount !== debouncedAmount) {
         setAllowanceChecking(true);
@@ -138,23 +138,14 @@ const Stake: FC<Props> = ({ userBalance = 0n, rewardAddress = '' }) => {
   const handleAmountChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
       const value = e.target.value;
-      if (value === '' || Number(value) >= 0) {
-        setAmount(value);
+      setAmount(value);
+      setAllowanceChecking(value !== '' && value !== debouncedAmount);
 
-        // Set allowance checking state if there's a value
-        if (value) {
-          setAllowanceChecking(true);
-        } else {
-          setAllowanceChecking(false);
-        }
-
-        // Reset error states when amount changes
-        if (approveTx.txState === 'error' || stakeTx.txState === 'error') {
-          resetTransactionStates();
-        }
+      if (approveTx.txState === 'error' || stakeTx.txState === 'error') {
+        resetTransactionStates();
       }
     },
-    [approveTx.txState, stakeTx.txState, resetTransactionStates]
+    [approveTx.txState, stakeTx.txState, debouncedAmount, resetTransactionStates]
   );
 
   // Handle main button click
@@ -252,6 +243,14 @@ const Stake: FC<Props> = ({ userBalance = 0n, rewardAddress = '' }) => {
   const isButtonDisabled = useCallback(() => {
     if (!amount) return true;
 
+    try {
+      const amountInWei = parseEther(amount);
+      if (userBalance === undefined || amountInWei > userBalance) return true;
+      if (depositCapacity === undefined || depositCapacity === 0n || amountInWei > depositCapacity) return true;
+    } catch {
+      return true;
+    }
+
     // Disable during allowance checking (debounce period)
     if (allowanceChecking) return true;
 
@@ -261,7 +260,35 @@ const Stake: FC<Props> = ({ userBalance = 0n, rewardAddress = '' }) => {
 
     // Disable when completed
     return isDeposited;
-  }, [amount, allowanceChecking, approveTx.txHash, approveTx.isTxConfirmed, stakeTx.txHash, stakeTx.isTxConfirmed, isDeposited]);
+  }, [
+    amount,
+    userBalance,
+    depositCapacity,
+    allowanceChecking,
+    approveTx.txHash,
+    approveTx.isTxConfirmed,
+    stakeTx.txHash,
+    stakeTx.isTxConfirmed,
+    isDeposited
+  ]);
+
+  const getAmountHelperText = () => {
+    if (isDeposited) return undefined;
+    if (depositCapacity === 0n) return intl.formatMessage({ id: 'expert.capacityReached' });
+    if (!amount) return undefined;
+
+    try {
+      const amountInWei = parseEther(amount);
+      if (userBalance !== undefined && amountInWei > userBalance) return intl.formatMessage({ id: 'form.amountExceedsBalance' });
+      if (depositCapacity !== undefined && amountInWei > depositCapacity) {
+        return intl.formatMessage({ id: 'expert.exceedsCapacity' }, { max: formatBalance(depositCapacity) });
+      }
+    } catch {
+      return undefined;
+    }
+
+    return undefined;
+  };
 
   // Determine if input and percentage buttons should be disabled
   const isInputDisabled = isDeposited || approveTx.txState === 'submitted' || stakeTx.txState === 'submitted';
@@ -290,6 +317,8 @@ const Stake: FC<Props> = ({ userBalance = 0n, rewardAddress = '' }) => {
             value={amount}
             disabled={isInputDisabled}
             onChange={handleAmountChange}
+            helperText={getAmountHelperText()}
+            error={Boolean(getAmountHelperText())}
           />
 
           <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
@@ -302,7 +331,7 @@ const Stake: FC<Props> = ({ userBalance = 0n, rewardAddress = '' }) => {
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mt: 2 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             <Typography variant="body2" color="textPrimary" sx={{ color: 'text.secondary' }} id="expert-stake-balance">
-              {userBalance ? formatUSDS(formatEther(userBalance)) : '0'} USDS
+              {userBalance === undefined ? '—' : formatBalance(userBalance)} USDS
             </Typography>
           </Box>
 

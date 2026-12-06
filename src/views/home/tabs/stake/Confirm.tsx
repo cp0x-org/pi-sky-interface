@@ -7,7 +7,9 @@ import { useConfigChainId } from 'hooks/useConfigChainId';
 import { Chip, Divider, Alert } from '@mui/material';
 import { shortenAddress } from 'utils/formatters';
 import ExternalLink from 'components/ExternalLink';
-import { formatUSDS } from 'utils/sky';
+import { parseEther } from 'viem';
+import { bigintToInputAmount } from 'utils/amountInput';
+import { formatExactAmount } from 'utils/exactAmount';
 import { useTheme } from '@mui/material/styles';
 import { FormattedMessage, useIntl } from 'react-intl';
 
@@ -81,7 +83,9 @@ const Confirm: FC<ConfirmProps> = ({ stakeData, isApproved, isStaked, originalAm
               <FormattedMessage id="stake.amountToStake" />
             </Typography>
             <Box sx={{ display: 'flex', alignItems: 'center', flexDirection: 'column' }}>
-              <Typography variant="h6" sx={{ fontVariantNumeric: 'tabular-nums' }}>{formatUSDS(stakeData.amount)} SKY</Typography>
+              <Typography variant="h6" sx={{ fontVariantNumeric: 'tabular-nums', overflowWrap: 'anywhere' }}>
+                {formatExactAmount(stakeData.amount)} SKY
+              </Typography>
             </Box>
           </Box>
 
@@ -90,8 +94,8 @@ const Confirm: FC<ConfirmProps> = ({ stakeData, isApproved, isStaked, originalAm
               <Typography color="text.secondary">
                 <FormattedMessage id="stake.newTotalAmountLabel" />
               </Typography>
-              <Box sx={{ display: 'flex', alignItems: 'center', flexDirection: 'column' }}>
-                {formatUSDS(Number(stakeData.amount) + Number(originalAmount))} SKY
+              <Box sx={{ display: 'flex', alignItems: 'center', flexDirection: 'column', overflowWrap: 'anywhere' }}>
+                {formatExactAmount(bigintToInputAmount(parseEther(stakeData.amount || '0') + parseEther(originalAmount), 18))} SKY
               </Box>
             </Box>
           )}

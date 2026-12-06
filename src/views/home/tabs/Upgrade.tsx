@@ -29,33 +29,36 @@ export default function UpgradeTab() {
     setOperationType(newValue);
   };
 
-  const { data: daiUserBalance } = useReadContract({
+  const { data: daiUserBalance, isError: daiUserBalanceFailed } = useReadContract({
     ...daiContractConfig,
     address: skyConfig.contracts.DAI,
     functionName: 'balanceOf',
     args: address ? [address] : undefined,
     query: {
-      enabled: !!address
+      enabled: !!address,
+      refetchInterval: 60_000
     }
   });
 
-  const { data: mkrUserBalance } = useReadContract({
+  const { data: mkrUserBalance, isError: mkrUserBalanceFailed } = useReadContract({
     ...mkrContractConfig,
     address: skyConfig.contracts.MKR,
     functionName: 'balanceOf',
     args: address ? [address] : undefined,
     query: {
-      enabled: !!address
+      enabled: !!address,
+      refetchInterval: 60_000
     }
   });
 
-  const { data: usdsUserBalance } = useReadContract({
+  const { data: usdsUserBalance, isError: usdsUserBalanceFailed } = useReadContract({
     ...usdsContractConfig,
     address: skyConfig.contracts.USDS,
     functionName: 'balanceOf',
     args: address ? [address] : undefined,
     query: {
-      enabled: !!address
+      enabled: !!address,
+      refetchInterval: 60_000
     }
   });
 
@@ -85,10 +88,13 @@ export default function UpgradeTab() {
             </Tabs>
 
             <TabPanel value={operationType} index={0} idPrefix="upgrade">
-              <UpgradeAssets daiUserBalance={daiUserBalance} mkrUserBalance={mkrUserBalance} />
+              <UpgradeAssets
+                daiUserBalance={daiUserBalanceFailed ? undefined : daiUserBalance}
+                mkrUserBalance={mkrUserBalanceFailed ? undefined : mkrUserBalance}
+              />
             </TabPanel>
             <TabPanel value={operationType} index={1} idPrefix="upgrade">
-              <RevertAssets usdsUserBalance={usdsUserBalance} />
+              <RevertAssets usdsUserBalance={usdsUserBalanceFailed ? undefined : usdsUserBalance} />
             </TabPanel>
           </CardContent>
         </Card>
