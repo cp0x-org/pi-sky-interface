@@ -4,18 +4,19 @@ import { ReactComponent as UsdsLogo } from 'assets/images/sky/usds.svg';
 import { useAccount, useWriteContract, useWaitForTransactionReceipt, useReadContract } from 'wagmi';
 import { usdsContractConfig } from 'config/abi/Usds';
 import { savingsUsdsContractConfig } from 'config/abi/SavingsUsds';
-import { parseEther } from 'viem';
+import { formatEther, parseEther } from 'viem';
 import { useConfigChainId } from 'hooks/useConfigChainId';
 import { StyledCard } from 'components/StyledCard';
 import { StyledTextField } from 'components/StyledTextField';
 import { PercentButton } from 'components/PercentButton';
+import { formatBalance, percentOfWei } from 'utils/exactAmount';
 import { dispatchError, dispatchSuccess } from 'utils/snackbar';
 import { useDebounce } from 'hooks/useDebounce';
 import StatusLive from 'components/StatusLive';
 import { FormattedMessage, useIntl } from 'react-intl';
 
 interface Props {
-  userBalance?: string;
+  userBalance?: bigint;
 }
 
 // Transaction states
@@ -70,7 +71,7 @@ const useTransaction = () => {
   };
 };
 
-const Deposit: FC<Props> = ({ userBalance = '0' }) => {
+const Deposit: FC<Props> = ({ userBalance }) => {
   const intl = useIntl();
   const [amount, setAmount] = useState<string>('');
   // Create a debounced version of amount that updates 500ms after amount changes
@@ -136,17 +137,9 @@ const Deposit: FC<Props> = ({ userBalance = '0' }) => {
   // Handle percentage button clicks
   const handlePercentClick = useCallback(
     (percent: number) => {
-      if (userBalance === '0') return;
+      if (!userBalance) return;
 
-      // Convert userBalance from string to number
-      const balance = parseFloat(userBalance);
-      if (isNaN(balance)) return;
-
-      // Calculate the amount based on the percentage
-      const value = (balance * percent) / 100;
-
-      // Set the amount and indicate allowance is being checked
-      setAmount(value.toString());
+      setAmount(formatEther(percentOfWei(userBalance, percent)));
       if (amount !== debouncedAmount) {
         setAllowanceChecking(true);
       }
@@ -195,23 +188,14 @@ const Deposit: FC<Props> = ({ userBalance = '0' }) => {
   const handleAmountChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
       const value = e.target.value;
-      if (value === '' || Number(value) >= 0) {
-        setAmount(value);
+      setAmount(value);
+      setAllowanceChecking(value !== '' && value !== debouncedAmount);
 
-        // Set allowance checking state if there's a value
-        if (value) {
-          setAllowanceChecking(true);
-        } else {
-          setAllowanceChecking(false);
-        }
-
-        // Reset error states when amount changes
-        if (approveTx.txState === 'error' || depositTx.txState === 'error') {
-          resetTransactionStates();
-        }
+      if (approveTx.txState === 'error' || depositTx.txState === 'error') {
+        resetTransactionStates();
       }
     },
-    [approveTx.txState, depositTx.txState, resetTransactionStates]
+    [approveTx.txState, depositTx.txState, debouncedAmount, resetTransactionStates]
   );
 
   // Handle main button click
@@ -320,6 +304,13 @@ const Deposit: FC<Props> = ({ userBalance = '0' }) => {
   const isButtonDisabled = useCallback(() => {
     if (!amount) return true;
 
+    try {
+      const balance = userBalance;
+      if (balance === undefined || parseEther(amount) > balance) return true;
+    } catch {
+      return true;
+    }
+
     // Disable during allowance checking (debounce period)
     if (allowanceChecking) return true;
 
@@ -329,27 +320,50 @@ const Deposit: FC<Props> = ({ userBalance = '0' }) => {
 
     // Disable when completed
     return isDeposited;
-  }, [amount, allowanceChecking, approveTx.txHash, approveTx.isTxConfirmed, depositTx.txHash, depositTx.isTxConfirmed, isDeposited]);
+  }, [
+    amount,
+    userBalance,
+    allowanceChecking,
+    approveTx.txHash,
+    approveTx.isTxConfirmed,
+    depositTx.txHash,
+    depositTx.isTxConfirmed,
+    isDeposited
+  ]);
+
+  const getAmountHelperText = () => {
+    if (!amount || userBalance === undefined || isDeposited) return undefined;
+
+    try {
+      return parseEther(amount) > userBalance ? intl.formatMessage({ id: 'form.amountExceedsBalance' }) : undefined;
+    } catch {
+      return undefined;
+    }
+  };
 
   // Determine if input and percentage buttons should be disabled
   const isInputDisabled = isDeposited || approveTx.txState === 'submitted' || depositTx.txState === 'submitted';
 
   return (
     <StyledCard>
-      <Box p={0}>
-        <Typography variant="body2" sx={{ mb: 2 }}>
+      <Box
+        p={0}
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: 'minmax(0, max-content)',
+          alignItems: 'center',
+          gap: 1,
+          '@container sky-page (min-width: 500px)': { gridTemplateColumns: 'max-content max-content' }
+        }}
+      >
+        <Typography variant="body2" sx={{ gridColumn: '1 / -1', mb: 1, typography: 'overline', color: 'text.secondary' }}>
           <FormattedMessage id="form.howMuchUsdsSupply" />
         </Typography>
         <Box
           sx={{
             display: 'flex',
             alignItems: 'center',
-            borderBottom: 1,
-            borderColor: 'divider',
-            py: 2,
-            px: { xs: 0, sm: 2 },
-            gap: { xs: 0.5, sm: 2 },
-            width: '100%'
+            gap: 1
           }}
         >
           <StyledTextField
@@ -367,34 +381,34 @@ const Deposit: FC<Props> = ({ userBalance = '0' }) => {
             value={amount}
             disabled={isInputDisabled}
             onChange={handleAmountChange}
+            helperText={getAmountHelperText()}
+            error={Boolean(getAmountHelperText())}
           />
 
           <Box
             sx={{
               display: 'flex',
               gap: 1,
-              alignItems: 'center'
+              alignItems: 'center',
+              flexShrink: 0
             }}
           >
             <UsdsLogo width="24" height="24" aria-hidden />
             <Typography>USDS</Typography>
           </Box>
         </Box>
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mt: 2 }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <Typography variant="body2" color="textPrimary" id="savings-deposit-balance">
-              {userBalance} USDS
+        <Box sx={{ display: 'contents' }}>
+          <Box sx={{ gridColumn: '1 / -1', order: 1, mt: 1, contain: 'inline-size' }}>
+            <Typography
+              variant="body2"
+              color="textPrimary"
+              sx={{ color: 'text.secondary', overflowWrap: 'anywhere' }}
+              id="savings-deposit-balance"
+            >
+              {userBalance === undefined ? '—' : formatBalance(userBalance)} USDS
             </Typography>
           </Box>
-          <Box
-            sx={{
-              display: {
-                xs: 'none',
-                sm: 'flex'
-              },
-              gap: 1
-            }}
-          >
+          <Box sx={{ display: 'flex', gap: 1, justifySelf: 'start' }}>
             <PercentButton
               onClick={() => handlePercentClick(25)}
               disabled={isInputDisabled}

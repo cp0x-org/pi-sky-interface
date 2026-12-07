@@ -6,7 +6,7 @@ import { SxProps, Theme } from '@mui/material/styles';
 interface KeyValueRowProps {
   label: ReactNode;
   children: ReactNode;
-  /** Show a bottom divider (default true). */
+  /** Add space after the row (default true). */
   divider?: boolean;
   sx?: SxProps<Theme>;
 }
@@ -26,18 +26,18 @@ export const KeyValueRow: FC<KeyValueRowProps> = ({ label, children, divider = t
         alignItems: 'center',
         gap: 2,
         m: 0,
-        ...(divider && {
-          borderBottom: '1px solid',
-          borderColor: 'divider',
-          pb: 1
-        }),
+        pb: divider ? 1 : 0,
         ...sx
       }}
     >
-      <Typography component="dt" color="text.secondary" variant="body2" sx={{ m: 0 }}>
+      <Typography component="dt" color="text.secondary" variant="overline" sx={{ m: 0 }}>
         {label}
       </Typography>
-      <Typography component="dd" variant="h6" sx={{ m: 0 }}>
+      <Typography
+        component="dd"
+        variant="h6"
+        sx={{ m: 0, textAlign: 'end', overflowWrap: 'anywhere', fontVariantNumeric: 'tabular-nums' }}
+      >
         {children}
       </Typography>
     </Box>

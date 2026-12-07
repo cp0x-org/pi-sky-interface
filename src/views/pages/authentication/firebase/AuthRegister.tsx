@@ -2,7 +2,7 @@ import { SyntheticEvent, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 // material-ui
-import { alpha, useTheme } from '@mui/material/styles';
+import { useTheme } from '@mui/material/styles';
 import Button from '@mui/material/Button';
 import Checkbox from '@mui/material/Checkbox';
 import Divider from '@mui/material/Divider';
@@ -25,9 +25,7 @@ import { Formik } from 'formik';
 // project imports
 import AnimateButton from 'ui-component/extended/AnimateButton';
 
-import { ThemeMode } from 'config';
 import useAuth from 'hooks/useAuth';
-import useConfig from 'hooks/useConfig';
 import useScriptRef from 'hooks/useScriptRef';
 import { strengthColor, strengthIndicator } from 'utils/password-strength';
 
@@ -46,8 +44,6 @@ export default function FirebaseRegister({ ...others }) {
   const scriptedRef = useScriptRef();
   const [showPassword, setShowPassword] = useState(false);
   const [checked, setChecked] = useState(true);
-
-  const { borderRadius } = useConfig();
 
   const [strength, setStrength] = useState(0);
   const [level, setLevel] = useState<StringColorProps>();
@@ -87,13 +83,7 @@ export default function FirebaseRegister({ ...others }) {
                 m: 2,
                 py: 0.5,
                 px: 7,
-                borderColor:
-                  theme.palette.mode === ThemeMode.DARK
-                    ? `${alpha(theme.palette.dark.light, 0.2)} !important`
-                    : `${theme.palette.grey[100]} !important`,
-                color: `${theme.palette.grey[900]}!important`,
-                fontWeight: 500,
-                borderRadius: `${borderRadius}px`
+                fontWeight: 500
               }}
               disableRipple
               disabled
@@ -218,7 +208,7 @@ export default function FirebaseRegister({ ...others }) {
                 <Box sx={{ mb: 2 }}>
                   <Grid container spacing={2} sx={{ alignItems: 'center' }}>
                     <Grid>
-                      <Box sx={{ width: 85, height: 8, borderRadius: '7px', bgcolor: level?.color }} />
+                      <Box sx={{ width: 85, height: 8, borderRadius: 'var(--r-pill)', bgcolor: level?.color }} />
                     </Grid>
                     <Grid>
                       <Typography variant="subtitle1" sx={{ fontSize: '0.75rem' }}>

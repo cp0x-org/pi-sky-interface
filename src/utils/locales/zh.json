@@ -33,9 +33,14 @@
   "common.unknownError": "未知错误",
 
   "form.enterAmountPlaceholder": "请输入金额",
+  "form.amountExceedsBalance": "超过您的余额",
   "form.howMuchUsdsSupply": "您想存入多少 USDS？",
   "form.howMuchUsdsWithdraw": "您想提取多少 USDS？",
   "form.howMuchUsdsRevert": "您想将多少 USDS 兑回 DAI？",
+
+  "amount.undoUnavailable": "此处不支持撤销：请重新输入金额",
+  "amount.notAnAmount": "不是金额：只能输入数字和一个小数点",
+  "amount.tooLong": "太长",
 
   "a11y.setPercent": "将金额设为余额的 {percent}%",
   "a11y.amountUsdsSupply": "存入的 USDS 数量",
@@ -89,6 +94,10 @@
 
   "rewards.title": "Sky 代币奖励",
   "rewards.backToRewards": "返回奖励页",
+  "rewards.card.tvl": "总锁仓",
+  "rewards.card.apr": "年化",
+  "rewards.card.ended": "已结束",
+  "rewards.info.apr": "年化",
   "rewards.info.stakingBalance": "您的质押余额",
   "rewards.usdsSky.title": "投入：USDS 获得：SKY",
   "rewards.usdsSky.cardDescription": "了解更多关于 USDS 与 SKY 奖励的信息",
@@ -112,6 +121,7 @@
   "savings.description": "Sky 储蓄利率是面向 Sky Protocol 合格用户的自动代币累积机制，并实时计入 USDS 复利累积的效果。",
   "savings.useCard": "使用储蓄",
   "savings.operationsAriaLabel": "储蓄操作",
+  "savings.info.rate": "储蓄利率",
   "savings.info.savingsBalance": "您的储蓄余额",
 
   "upgrade.title": "升级",
@@ -127,11 +137,16 @@
   "upgrade.info.mkrTotalUpgraded": "MKR 累计升级量",
   "upgrade.info.skyTotalUpgraded": "SKY 累计升级量",
   "upgrade.info.daiTotalUpgraded": "DAI 累计升级量",
+  "upgrade.info.netDaiUpgraded": "净升级为 USDS 的 DAI",
+  "upgrade.info.netUsdsReverted": "净回转为 DAI 的 USDS",
 
   "expert.description": "通过参与以 SKY 为抵押的借贷，获取 USDS 的浮动收益率",
   "expert.operationsAriaLabel": "stUSDS 操作",
   "expert.stakeWarning": "在专家模式下质押即表示您已知悉并理解：存入 stUSDS 模块的 USDS 将用于为以 SKY 为抵押的借贷提供资金；当可用流动性为 0 时，将无法进行提取。",
   "expert.liquidityExhausted": "可用流动性已耗尽，暂时无法提取。",
+  "expert.capacityReached": "stUSDS 已达到存款上限，有空余额度前暂时无法存入。",
+  "expert.exceedsCapacity": "超过 stUSDS 剩余容量：{max} USDS",
+  "expert.info.rate": "stUSDS 利率",
   "expert.info.yourBalanceUsds": "您的余额（USDS）",
   "expert.info.yourBalanceStUsds": "您的余额（stUSDS）",
   "expert.info.capacity": "容量上限（USDS）",

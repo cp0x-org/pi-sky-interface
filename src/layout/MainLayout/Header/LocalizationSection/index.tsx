@@ -12,14 +12,11 @@ import ListItemText from '@mui/material/ListItemText';
 import Paper from '@mui/material/Paper';
 import Popper from '@mui/material/Popper';
 import Typography from '@mui/material/Typography';
-import Box from '@mui/material/Box';
 
 // third party
 import { useIntl } from 'react-intl';
 
 // project imports
-import { ThemeMode } from 'config';
-
 import Transitions from 'ui-component/extended/Transitions';
 
 // assets
@@ -38,7 +35,7 @@ const languages: { value: I18n; label: string; captionId: string }[] = [
 // ==============================|| LOCALIZATION ||============================== //
 
 export default function LocalizationSection() {
-  const { mode, borderRadius, i18n, onChangeLocale } = useConfig();
+  const { i18n, onChangeLocale } = useConfig();
   const intl = useIntl();
 
   const theme = useTheme();
@@ -74,62 +71,55 @@ export default function LocalizationSection() {
 
   return (
     <>
-      <Box sx={{ mr: { xs: 1, sm: 2 } }}>
-        <Avatar
-          component="button"
-          variant="rounded"
-          sx={{
-            ...theme.typography.commonAvatar,
-            ...theme.typography.mediumAvatar,
-            border: '1px solid',
-            borderColor: mode === ThemeMode.DARK ? 'dark.main' : 'primary.light',
-            bgcolor: mode === ThemeMode.DARK ? 'dark.main' : 'primary.light',
-            color: 'primary.dark',
-            cursor: 'pointer',
-            p: 0,
-            transition: 'all .2s ease-in-out',
-            '&[aria-expanded="true"],&:hover': {
-              borderColor: 'primary.main',
-              bgcolor: 'primary.main',
-              color: 'primary.light'
-            }
-          }}
-          ref={anchorRef}
-          aria-haspopup="true"
-          aria-expanded={open}
-          aria-label={intl.formatMessage({ id: 'language.change' })}
-          onClick={handleToggle}
-          color="inherit"
-        >
-          {i18n !== 'en' && (
-            <Typography variant="h5" sx={{ textTransform: 'uppercase' }} color="inherit" aria-hidden>
-              {i18n}
-            </Typography>
-          )}
-          {i18n === 'en' && <TranslateTwoToneIcon sx={{ fontSize: '1.3rem' }} aria-hidden />}
-        </Avatar>
-      </Box>
+      <Avatar
+        component="button"
+        variant="rounded"
+        sx={{
+          width: 40,
+          height: 40,
+          borderRadius: 'var(--r-control)',
+          bgcolor: 'var(--surface2)',
+          color: 'var(--ink2)',
+          boxShadow: 'var(--sh-button)',
+          '&:hover': { bgcolor: 'var(--menu-hover)' },
+          '&[aria-expanded="true"]': { bgcolor: 'var(--accent-bg)', color: 'var(--accent)' }
+        }}
+        ref={anchorRef}
+        aria-haspopup="true"
+        aria-expanded={open}
+        aria-label={intl.formatMessage({ id: 'language.change' })}
+        onClick={handleToggle}
+        color="inherit"
+      >
+        {i18n !== 'en' && (
+          <Typography variant="overline" color="inherit" aria-hidden>
+            {i18n}
+          </Typography>
+        )}
+        {i18n === 'en' && <TranslateTwoToneIcon sx={{ fontSize: '1.3rem' }} aria-hidden />}
+      </Avatar>
 
       <Popper
-        placement={downMD ? 'bottom-start' : 'bottom'}
+        placement={downMD ? 'bottom-end' : 'bottom'}
         open={open}
         anchorEl={anchorRef.current}
         role={undefined}
         transition
         disablePortal
+        sx={{ zIndex: 2 }}
         modifiers={[
           {
             name: 'offset',
             options: {
-              offset: [downMD ? 0 : 0, 20]
+              offset: [0, 8]
             }
           }
         ]}
       >
         {({ TransitionProps }) => (
           <ClickAwayListener onClickAway={handleClose}>
-            <Transitions position={downMD ? 'top-left' : 'top'} in={open} {...TransitionProps}>
-              <Paper elevation={16}>
+            <Transitions position={downMD ? 'top-right' : 'top'} in={open} {...TransitionProps}>
+              <Paper sx={{ bgcolor: 'var(--menu)', borderRadius: 'var(--r-control)', boxShadow: 'var(--sh-menu)', p: 0.5 }}>
                 {open && (
                   <List
                     aria-label={intl.formatMessage({ id: 'language.change' })}
@@ -137,7 +127,7 @@ export default function LocalizationSection() {
                       width: '100%',
                       minWidth: 200,
                       maxWidth: { xs: 250, sm: 280 },
-                      borderRadius: `${borderRadius}px`
+                      p: 0
                     }}
                   >
                     {languages.map((language) => (
@@ -146,6 +136,13 @@ export default function LocalizationSection() {
                         selected={i18n === language.value}
                         aria-current={i18n === language.value ? 'true' : undefined}
                         onClick={() => handleListItemClick(language.value)}
+                        sx={{
+                          borderRadius: 'var(--r-chip)',
+                          '&.Mui-selected, &.Mui-selected:hover': {
+                            bgcolor: 'var(--accent-bg)',
+                            boxShadow: 'inset 0 0 0 1px var(--accent-border)'
+                          }
+                        }}
                       >
                         <ListItemText
                           primary={

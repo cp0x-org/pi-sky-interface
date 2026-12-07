@@ -161,7 +161,7 @@ export default function AuthResetPassword({ link, ...others }: { link?: string }
                       sx={{
                         width: 85,
                         height: 8,
-                        borderRadius: '7px',
+                        borderRadius: 'var(--r-pill)',
                         bgcolor: level?.color
                       }}
                     />

@@ -5,10 +5,13 @@ interface TotalUpgradedResponse {
   data: {
     mkrTotal: {
       total: string;
-    };
+    } | null;
     daiTotal: {
       total: string;
-    };
+    } | null;
+    skyTotal: {
+      total: string;
+    } | null;
   };
   errors?: Array<{
     message: string;
@@ -19,15 +22,17 @@ interface TotalUpgradedResponse {
 }
 
 interface UseTotalUpgradedResult {
-  mkrTotal: string;
-  daiTotal: string;
+  mkrTotal: string | null;
+  daiTotal: string | null;
+  skyTotal: string | null;
   isLoading: boolean;
   error: string | null;
 }
 
 export const useTotalUpgraded = (): UseTotalUpgradedResult => {
-  const [mkrTotal, setMkrTotal] = useState<string>('0');
-  const [daiTotal, setDaiTotal] = useState<string>('0');
+  const [mkrTotal, setMkrTotal] = useState<string | null>(null);
+  const [daiTotal, setDaiTotal] = useState<string | null>(null);
+  const [skyTotal, setSkyTotal] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -43,6 +48,9 @@ export const useTotalUpgraded = (): UseTotalUpgradedResult => {
               total
             }
             daiTotal: Total_by_pk(id: "1-daiUpgraded") {
+              total
+            }
+            skyTotal: Total_by_pk(id: "1-skyUpgraded") {
               total
             }
           }
@@ -79,9 +87,9 @@ export const useTotalUpgraded = (): UseTotalUpgradedResult => {
             throw new Error('GraphQL response missing data');
           }
 
-          // Set MKR and DAI totals
-          setMkrTotal(result.data.mkrTotal?.total || '0');
-          setDaiTotal(result.data.daiTotal?.total || '0');
+          setMkrTotal(result.data.mkrTotal?.total ?? null);
+          setDaiTotal(result.data.daiTotal?.total ?? null);
+          setSkyTotal(result.data.skyTotal?.total ?? null);
 
           console.log('MKR Total Upgraded:', result.data.mkrTotal?.total);
           console.log('DAI Total Upgraded:', result.data.daiTotal?.total);
@@ -105,6 +113,7 @@ export const useTotalUpgraded = (): UseTotalUpgradedResult => {
   return {
     mkrTotal,
     daiTotal,
+    skyTotal,
     isLoading,
     error
   };

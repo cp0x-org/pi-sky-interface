@@ -5,29 +5,30 @@ import { store } from 'store';
 import * as serviceWorker from 'serviceWorker';
 import reportWebVitals from 'reportWebVitals';
 import { ConfigProvider } from 'contexts/ConfigContext';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { WagmiProvider } from 'wagmi';
 import { Buffer } from 'buffer';
 import RainbowKitThemeProvider from 'components/RainbowKitThemeProvider';
 
 import 'assets/scss/style.scss';
 import 'mapbox-gl/dist/mapbox-gl.css';
-import '@fontsource/roboto/400.css';
-import '@fontsource/roboto/500.css';
-import '@fontsource/roboto/300.css';
-import '@fontsource/roboto/700.css';
-import '@fontsource/inter/400.css';
-import '@fontsource/inter/500.css';
-import '@fontsource/inter/600.css';
-import '@fontsource/inter/700.css';
-import '@fontsource/poppins/400.css';
-import '@fontsource/poppins/500.css';
-import '@fontsource/poppins/600.css';
-import '@fontsource/poppins/700.css';
+import '@rainbow-me/rainbowkit/styles.css';
+import '@cp0x/pi-ui/style.css';
+import './index.css';
 import { createWagmiConfig } from './wagmi-config';
 
 globalThis.Buffer = Buffer;
-const queryClient = new QueryClient();
+// A confirmed transaction changes balances, allowances and totals: the first receipt of each transaction refetches
+// every other query once.
+const queryClient: QueryClient = new QueryClient({
+  queryCache: new QueryCache({
+    onSuccess: (_data, query) => {
+      if (query.queryKey[0] === 'waitForTransactionReceipt' && query.state.dataUpdateCount === 1) {
+        void queryClient.invalidateQueries({ predicate: (q) => q.queryKey[0] !== 'waitForTransactionReceipt' });
+      }
+    }
+  })
+});
 
 async function init() {
   try {
@@ -56,6 +57,5 @@ async function init() {
 
 init();
 
-// сервис воркер
 serviceWorker.unregister();
 reportWebVitals();

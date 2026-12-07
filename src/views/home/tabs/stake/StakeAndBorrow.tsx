@@ -1,10 +1,11 @@
 import { Box, Typography } from '@mui/material';
-import { FC, useState, useEffect } from 'react';
+import { FC } from 'react';
 import { ReactComponent as SkyLogo } from 'assets/images/sky/ethereum/sky.svg';
-import { formatEther } from 'viem';
-import { formatUSDS } from 'utils/sky';
+import { formatEther, parseEther } from 'viem';
+import { bigintToInputAmount } from 'utils/amountInput';
+import { formatBalance, formatExactAmount, percentOfWei } from 'utils/exactAmount';
 import { StyledCard } from 'components/StyledCard';
-import { StyledTextField } from 'components/StyledTextField';
+import { StyledTextField, type AmountState } from 'components/StyledTextField';
 import { PercentButton } from 'components/PercentButton';
 import { useIntl } from 'react-intl';
 
@@ -16,51 +17,32 @@ interface Props {
   editMode?: boolean;
 }
 
-const StakeAndBorrow: FC<Props> = ({ userBalance = 0n, stakedAmount = '0', onChange, originalAmount, editMode = false }) => {
+const isAmountTooLarge = (amount: string, balance: bigint | undefined): boolean => {
+  if (balance === undefined) return false;
+
+  try {
+    return parseEther(amount) > balance;
+  } catch {
+    return false;
+  }
+};
+
+const StakeAndBorrow: FC<Props> = ({ userBalance, stakedAmount = '0', onChange, originalAmount, editMode = false }) => {
   const intl = useIntl();
-  const [error, setError] = useState<string | null>(null);
-  const maxAmount = userBalance ? formatEther(userBalance) : '0';
-
-  // Helper function to safely compare amounts
-  const isAmountTooLarge = (amount: string, maxAmount: string): boolean => {
-    try {
-      const amountNum = parseFloat(stakedAmount);
-      const maxAmountNum = parseFloat(maxAmount);
-      return amountNum > maxAmountNum;
-    } catch (error) {
-      console.log(error);
-      return false;
-    }
-  };
-
-  // Validate amount whenever it changes
-  useEffect(() => {
-    if (stakedAmount && isAmountTooLarge(stakedAmount, maxAmount)) {
-      setError(intl.formatMessage({ id: 'stake.amountExceedsBalance' }, { max: formatUSDS(parseFloat(maxAmount)) }));
-    } else {
-      setError(null);
-    }
-  }, [stakedAmount, maxAmount, isAmountTooLarge, intl]);
+  const error =
+    stakedAmount && isAmountTooLarge(stakedAmount, userBalance)
+      ? intl.formatMessage({ id: 'stake.amountExceedsBalance' }, { max: userBalance === undefined ? '—' : formatBalance(userBalance) })
+      : null;
 
   const handlePercentClick = (percent: number) => {
     if (!userBalance) return;
-    const percentAmount = (userBalance * BigInt(percent)) / 100n;
-    onChange(formatEther(percentAmount));
-  };
-
-  const handleAmountChange = (value: string) => {
-    // Accept the input even if it exceeds balance, but show an error
-    if (!value || isNaN(Number(value)) || Number(value) < 0) {
-      onChange('0');
-      return;
-    }
-    onChange(value);
+    onChange(formatEther(percentOfWei(userBalance, percent)));
   };
 
   return (
     <StyledCard>
       <Box p={0}>
-        <Typography variant="body2" sx={{ mb: 2 }}>
+        <Typography variant="overline" color="text.secondary" sx={{ mb: 2, display: 'block' }}>
           {editMode && originalAmount
             ? intl.formatMessage({ id: 'stake.howMuchSkyInPosition' }, { current: originalAmount })
             : intl.formatMessage({ id: 'stake.howMuchSkyStake' })}
@@ -71,26 +53,24 @@ const StakeAndBorrow: FC<Props> = ({ userBalance = 0n, stakedAmount = '0', onCha
             sx={{
               p: 2,
               mb: 2,
-              bgcolor: 'background.paper',
-              borderRadius: 1,
-              border: '1px solid',
-              borderColor: 'divider'
+              bgcolor: 'var(--surface3)',
+              borderRadius: 'var(--r-control)'
             }}
           >
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
               <>
                 <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
                   <Typography variant="body2">{intl.formatMessage({ id: 'stake.newTotalAmount' })}</Typography>
-                  <Typography variant="body2" sx={{ fontWeight: 'bold' }}>
-                    {stakedAmount ? formatUSDS(stakedAmount) : '0'} + {formatUSDS(originalAmount)} ={' '}
-                    {formatUSDS(Number(stakedAmount) + Number(originalAmount))} SKY
+                  <Typography variant="body2" sx={{ fontWeight: 'bold', overflowWrap: 'anywhere' }}>
+                    {formatExactAmount(stakedAmount || '0')} + {formatExactAmount(originalAmount)} ={' '}
+                    {formatExactAmount(bigintToInputAmount(parseEther(stakedAmount || '0') + parseEther(originalAmount), 18))} SKY
                   </Typography>
                 </Box>
               </>
             </Box>
           </Box>
         )}
-        <Box sx={{ display: 'flex', alignItems: 'center', borderBottom: 1, borderColor: error ? 'error.main' : 'divider', py: 2, gap: 2 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           <StyledTextField
             slotProps={{
               htmlInput: {
@@ -105,10 +85,12 @@ const StakeAndBorrow: FC<Props> = ({ userBalance = 0n, stakedAmount = '0', onCha
             type="number"
             placeholder={intl.formatMessage({ id: 'form.enterAmountPlaceholder' })}
             value={stakedAmount}
-            onChange={(e) => handleAmountChange(e.target.value)}
+            onChange={(e) => {
+              const state = (e.target as unknown as { state: AmountState }).state;
+              onChange(state === 'amount' ? e.target.value : '');
+            }}
             error={!!error}
             sx={{
-              '& .MuiOutlinedInput-notchedOutline': { border: 'none' },
               '& input::-webkit-outer-spin-button, & input::-webkit-inner-spin-button': {
                 '-webkit-appearance': 'none',
                 margin: 0
@@ -139,8 +121,8 @@ const StakeAndBorrow: FC<Props> = ({ userBalance = 0n, stakedAmount = '0', onCha
 
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mt: 2 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <Typography variant="body2" color="textPrimary" id="stake-amount-balance">
-              {userBalance ? formatUSDS(formatEther(userBalance)) : '0'} SKY
+            <Typography variant="body2" color="text.secondary" id="stake-amount-balance">
+              {userBalance === undefined ? '—' : formatBalance(userBalance)} SKY
             </Typography>
           </Box>
           <Box

@@ -33,9 +33,14 @@
   "common.unknownError": "Unknown error",
 
   "form.enterAmountPlaceholder": "Enter amount",
+  "form.amountExceedsBalance": "Exceeds your balance",
   "form.howMuchUsdsSupply": "How much USDS would you like to supply?",
   "form.howMuchUsdsWithdraw": "How much USDS would you like to withdraw?",
   "form.howMuchUsdsRevert": "How much USDS would you like to revert to DAI?",
+
+  "amount.undoUnavailable": "Undo is not available here: type the amount again",
+  "amount.notAnAmount": "Not an amount: digits and one decimal point",
+  "amount.tooLong": "Too long",
 
   "a11y.setPercent": "Set amount to {percent}% of balance",
   "a11y.amountUsdsSupply": "Amount of USDS to supply",
@@ -89,6 +94,10 @@
 
   "rewards.title": "Sky Token Rewards",
   "rewards.backToRewards": "Back to Rewards",
+  "rewards.card.tvl": "TVL",
+  "rewards.card.apr": "APR",
+  "rewards.card.ended": "Ended",
+  "rewards.info.apr": "APR",
   "rewards.info.stakingBalance": "Your Staking balance",
   "rewards.usdsSky.title": "With: USDS Get: SKY",
   "rewards.usdsSky.cardDescription": "Learn more about USDS and SKY rewards",
@@ -112,6 +121,7 @@
   "savings.description": "The Sky Savings Rate is an automated token-accumulation mechanism for eligible users of the Sky Protocol. It takes into account the effect of accumulated USDS compounded in real time.",
   "savings.useCard": "Use Savings",
   "savings.operationsAriaLabel": "Savings operations",
+  "savings.info.rate": "Savings rate",
   "savings.info.savingsBalance": "Your Savings balance",
 
   "upgrade.title": "Upgrade",
@@ -127,11 +137,16 @@
   "upgrade.info.mkrTotalUpgraded": "MKR Total Upgraded",
   "upgrade.info.skyTotalUpgraded": "SKY Total Upgraded",
   "upgrade.info.daiTotalUpgraded": "DAI Total Upgraded",
+  "upgrade.info.netDaiUpgraded": "Net DAI upgraded to USDS",
+  "upgrade.info.netUsdsReverted": "Net USDS reverted to DAI",
 
   "expert.description": "Access a variable reward rate on USDS by participating in SKY-backed borrowing",
   "expert.operationsAriaLabel": "stUSDS operations",
   "expert.stakeWarning": "By staking in Expert Mode, you acknowledge and understand that USDS deposited into the stUSDS module is used to fund borrowing against SKY, and that withdrawals will be unavailable while Available Liquidity is 0.",
   "expert.liquidityExhausted": "Available liquidity exhausted. Withdrawals are temporarily unavailable.",
+  "expert.capacityReached": "stUSDS has reached its deposit cap. Supplying is unavailable until it has room.",
+  "expert.exceedsCapacity": "Exceeds the remaining stUSDS capacity: {max} USDS",
+  "expert.info.rate": "stUSDS rate",
   "expert.info.yourBalanceUsds": "Your balance (USDS)",
   "expert.info.yourBalanceStUsds": "Your balance (stUSDS)",
   "expert.info.capacity": "Capacity (USDS)",

@@ -2,7 +2,8 @@ import { useState } from 'react';
 import Box from '@mui/material/Box';
 import Tabs from '@mui/material/Tabs';
 import Tab from '@mui/material/Tab';
-import Grid from '@mui/material/Grid';
+import Card from '@mui/material/Card';
+import CardContent from '@mui/material/CardContent';
 import TabPanel, { a11yTabProps } from 'ui-component/TabPanel';
 import { usdsContractConfig } from 'config/abi/Usds';
 import { savingsUsdsContractConfig } from 'config/abi/SavingsUsds';
@@ -15,8 +16,8 @@ import Typography from '@mui/material/Typography';
 import { formatUSDS } from 'utils/sky';
 import { useConfigChainId } from 'hooks/useConfigChainId';
 import CardHeader from '@mui/material/CardHeader';
-import { Alert } from '@mui/material';
 import { FormattedMessage, useIntl } from 'react-intl';
+import { ActionSummaryLayout } from 'components/ActionSummaryLayout';
 
 export default function SavingsTab() {
   const [operationType, setOperationType] = useState(0);
@@ -30,30 +31,31 @@ export default function SavingsTab() {
     setOperationType(newValue);
   };
 
-  const { data: userBalance } = useReadContract({
+  const { data: userBalance, isError: userBalanceFailed } = useReadContract({
     ...usdsContractConfig,
     address: skyConfig.contracts.USDS,
     functionName: 'balanceOf',
     args: address ? [address] : undefined,
     query: {
-      enabled: !!address
+      enabled: !!address,
+      refetchInterval: 60_000
     }
   });
 
-  const { data: savingBalance } = useReadContract({
+  // sUSDS balanceOf counts shares; the withdraw form and the summary work in USDS assets.
+  const { data: savingsAssets, isError: savingsAssetsFailed } = useReadContract({
     ...savingsUsdsContractConfig,
     address: skyConfig.contracts.SavingsUSDS,
-    functionName: 'balanceOf',
+    functionName: 'maxWithdraw',
     args: address ? [address] : undefined,
-    query: {
-      enabled: !!address
-    }
+    query: { enabled: !!address, refetchInterval: 60_000 }
   });
 
-  const { data: totalSupply } = useReadContract({
+  const { data: totalAssets } = useReadContract({
     ...savingsUsdsContractConfig,
     address: skyConfig.contracts.SavingsUSDS,
-    functionName: 'totalSupply'
+    functionName: 'totalAssets',
+    query: { refetchInterval: 60_000 }
   });
 
   return (
@@ -65,15 +67,14 @@ export default function SavingsTab() {
       <Typography variant="h4" component="p" gutterBottom sx={{ mb: 2 }} color="text.secondary">
         <FormattedMessage id="savings.description" />
       </Typography>
-      {!address && (
-        <Alert severity="info" sx={{ mt: 2 }}>
-          <FormattedMessage id="common.connectWallet" />
-        </Alert>
-      )}
-      <Grid container spacing={3}>
-        <Grid size={{ xs: 12, md: 7 }}>
-          <CardHeader title={intl.formatMessage({ id: 'savings.useCard' })}></CardHeader>
-          <Box sx={{ width: '100%', borderRadius: '20px' }}>
+      <ActionSummaryLayout>
+        <Card data-ui="action-card">
+          <CardHeader
+            title={intl.formatMessage({ id: 'savings.useCard' })}
+            titleTypographyProps={{ variant: 'h5', component: 'h2' }}
+            sx={{ p: { xs: 2, sm: 3 } }}
+          />
+          <CardContent sx={{ pt: 0, px: { xs: 2, sm: 3 } }}>
             <Tabs
               value={operationType}
               onChange={handleOperationChange}
@@ -84,23 +85,19 @@ export default function SavingsTab() {
             </Tabs>
 
             <TabPanel value={operationType} index={0} idPrefix="savings">
-              <Deposit userBalance={userBalance ? formatUSDS(formatEther(userBalance)) : '0'} />
+              <Deposit userBalance={userBalanceFailed ? undefined : userBalance} />
             </TabPanel>
             <TabPanel value={operationType} index={1} idPrefix="savings">
-              <Withdraw savingsBalance={savingBalance ? formatUSDS(formatEther(savingBalance)) : '0'} />
+              <Withdraw savingsBalance={savingsAssetsFailed ? undefined : savingsAssets} />
             </TabPanel>
-          </Box>
-        </Grid>
-        <Grid size={{ xs: 12, md: 5 }}>
-          <Box sx={{ width: '100%', display: 'flex' }}>
-            <Info
-              contractAddress={skyConfig.contracts.SavingsUSDS}
-              balance={savingBalance ? formatUSDS(formatEther(savingBalance)) : '0'}
-              tvl={totalSupply ? formatUSDS(formatEther(totalSupply)) + ' USDS' : '$0.00'}
-            />
-          </Box>
-        </Grid>
-      </Grid>
+          </CardContent>
+        </Card>
+        <Info
+          contractAddress={skyConfig.contracts.SavingsUSDS}
+          balance={savingsAssets ? formatUSDS(formatEther(savingsAssets)) : '0'}
+          tvl={totalAssets ? formatUSDS(formatEther(totalAssets)) + ' USDS' : '$0.00'}
+        />
+      </ActionSummaryLayout>
     </Box>
   );
 }

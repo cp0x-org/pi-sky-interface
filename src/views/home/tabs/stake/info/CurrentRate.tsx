@@ -103,8 +103,8 @@ const CurrentRate: React.FC = () => {
   }, [isJugLoading, isIlkLoading, isDutyLoading, jugError, ilkError, dutyError, ilkData, intl]);
 
   return (
-    <Paper elevation={3} sx={{ p: 3, borderRadius: 2, bgcolor: 'background.paper', width: 'fit-content' }}>
-      <Typography variant="h6" gutterBottom>
+    <Paper elevation={3} sx={{ p: 3, width: 'fit-content' }}>
+      <Typography variant="overline" color="text.secondary" gutterBottom>
         <FormattedMessage id="stake.stabilityRate" />
       </Typography>
 
@@ -124,7 +124,7 @@ const CurrentRate: React.FC = () => {
       )}
 
       {srr !== null && !loading && (
-        <Typography color="success.main" variant="h5" fontWeight="bold">
+        <Typography color="text.primary" variant="h5" sx={{ fontVariantNumeric: 'tabular-nums' }}>
           <FormattedMessage id="stake.ratePerYear" values={{ rate: srr.toFixed(2) }} />
         </Typography>
       )}

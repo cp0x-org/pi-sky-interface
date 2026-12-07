@@ -6,7 +6,7 @@ import { formatEther, parseEther } from 'viem';
 import { useConfigChainId } from 'hooks/useConfigChainId';
 import { daiUsdsConverterConfig } from 'config/abi/DaiUsdsConverter';
 import { usdsContractConfig } from 'config/abi/Usds';
-import { formatUSDS } from 'utils/sky';
+import { formatBalance, percentOfWei } from 'utils/exactAmount';
 import { StyledCard } from 'components/StyledCard';
 import { StyledTextField } from 'components/StyledTextField';
 import { PercentButton } from 'components/PercentButton';
@@ -81,8 +81,7 @@ const RevertAssets: FC<Props> = ({ usdsUserBalance }) => {
   const address = account.address as `0x${string}` | undefined;
   const { config: skyConfig } = useConfigChainId();
 
-  // Track when allowance checking is in progress (during debounce)
-  const [allowanceChecking, setAllowanceChecking] = useState(false);
+  const allowanceChecking = amount !== '' && amount !== debouncedAmount;
 
   // Use custom transaction hooks
   const approveTx = useTransaction();
@@ -106,17 +105,9 @@ const RevertAssets: FC<Props> = ({ usdsUserBalance }) => {
   // Use debounced amount to validate and trigger refetchAllowance
   useEffect(() => {
     if (debouncedAmount && refetchAllowance) {
-      setAllowanceChecking(false); // Clear checking state when debounced value is processed
       refetchAllowance();
     }
   }, [debouncedAmount, refetchAllowance]);
-
-  // Track when amount is changing but debounced value hasn't updated yet
-  useEffect(() => {
-    if (amount !== debouncedAmount && amount) {
-      setAllowanceChecking(true); // Set checking state when amount changes
-    }
-  }, [amount, debouncedAmount]);
 
   // Check if approval is needed
   useEffect(() => {
@@ -134,28 +125,6 @@ const RevertAssets: FC<Props> = ({ usdsUserBalance }) => {
       }
     }
   }, [address, debouncedAmount, allowanceData, isApproved]);
-
-  // Handle percentage button clicks
-  const handlePercentClick = useCallback(
-    (percent: number) => {
-      if (!usdsUserBalance) return;
-
-      // Calculate the amount based on the percentage and round down to ensure we don't exceed balance
-      const value = Math.floor(((Number(formatEther(usdsUserBalance)) * percent) / 100) * 100) / 100;
-
-      // Set the amount and indicate allowance is being checked
-      setAmount(value.toString());
-      if (amount !== debouncedAmount) {
-        setAllowanceChecking(true);
-      }
-
-      // Reset transaction states when changing amount
-      if (approveTx.txState === 'error' || revertTx.txState === 'error' || isReverted) {
-        resetTransactionStates();
-      }
-    },
-    [usdsUserBalance, amount, debouncedAmount, approveTx.txState, revertTx.txState, isReverted]
-  );
 
   // Process transaction states
   useCallback(() => {
@@ -194,43 +163,30 @@ const RevertAssets: FC<Props> = ({ usdsUserBalance }) => {
     setIsReverted(false);
   }, [approveTx, revertTx]);
 
-  // Handle amount change
-  const handleAmountChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
-      const value = e.target.value;
+  // Handle percentage button clicks
+  const handlePercentClick = useCallback(
+    (percent: number) => {
+      if (!usdsUserBalance) return;
 
-      if (value === '' || Number(value) >= 0) {
-        // Ensure we never exceed the actual balance with precise rounding
-        if (value && usdsUserBalance) {
-          const numValue = Number(value);
-          const maxBalance = Number(formatEther(usdsUserBalance));
+      setAmount(formatEther(percentOfWei(usdsUserBalance, percent)));
 
-          // If the entered amount exceeds balance, cap it at the balance
-          if (numValue > maxBalance) {
-            // Round down to 2 decimal places to ensure we don't exceed balance due to floating point errors
-            const roundedValue = Math.floor(maxBalance * 100) / 100;
-            setAmount(roundedValue.toString());
-          } else {
-            setAmount(value);
-          }
-        } else {
-          setAmount(value);
-        }
-
-        // Set allowance checking state if there's a value
-        if (value) {
-          setAllowanceChecking(true);
-        } else {
-          setAllowanceChecking(false);
-        }
-
-        // Reset states when amount changes
-        if (approveTx.txState === 'error' || revertTx.txState === 'error' || isReverted) {
-          resetTransactionStates();
-        }
+      if (approveTx.txState === 'error' || revertTx.txState === 'error' || isReverted) {
+        resetTransactionStates();
       }
     },
-    [approveTx.txState, revertTx.txState, isReverted, resetTransactionStates, usdsUserBalance]
+    [usdsUserBalance, approveTx.txState, revertTx.txState, isReverted, resetTransactionStates]
+  );
+
+  // The form keeps the amount handed to it by the field.
+  const handleAmountChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      setAmount(e.target.value);
+
+      if (approveTx.txState === 'error' || revertTx.txState === 'error' || isReverted) {
+        resetTransactionStates();
+      }
+    },
+    [approveTx.txState, revertTx.txState, isReverted, resetTransactionStates]
   );
 
   // Handle main button click
@@ -243,15 +199,11 @@ const RevertAssets: FC<Props> = ({ usdsUserBalance }) => {
     // Reset error states if trying again
     resetTransactionStates();
 
-    // Ensure the amount is properly rounded to avoid precision errors
-    // Round down to make sure we never exceed the actual balance
-    const roundedAmount = Math.floor(parseFloat(amount) * 1e18) / 1e18;
-    const amountInWei = parseEther(roundedAmount.toString());
-
-    console.log('Attempting transaction with amount:', roundedAmount, 'Wei:', amountInWei.toString());
-    console.log('Current states - Approved:', isApproved);
-
     try {
+      const amountInWei = parseEther(amount);
+      console.log('Attempting transaction with amount:', amount, 'Wei:', amountInWei.toString());
+      console.log('Current states - Approved:', isApproved);
+
       // Step 1: Approve tokens if not already approved
       if (!isApproved) {
         console.log('Initiating approve transaction...');
@@ -259,7 +211,7 @@ const RevertAssets: FC<Props> = ({ usdsUserBalance }) => {
           ...usdsContractConfig,
           address: skyConfig.contracts.USDS,
           functionName: 'approve',
-          args: [skyConfig.contracts.DAIUSDSConverter, BigInt(amountInWei)]
+          args: [skyConfig.contracts.DAIUSDSConverter, amountInWei]
         });
       }
       // Step 2: Revert tokens if approved but not yet reverted
@@ -269,7 +221,7 @@ const RevertAssets: FC<Props> = ({ usdsUserBalance }) => {
           ...daiUsdsConverterConfig,
           address: skyConfig.contracts.DAIUSDSConverter,
           functionName: 'usdsToDai',
-          args: [address as `0x${string}`, BigInt(amountInWei)]
+          args: [address as `0x${string}`, amountInWei]
         });
       }
     } catch (error) {
@@ -343,6 +295,13 @@ const RevertAssets: FC<Props> = ({ usdsUserBalance }) => {
   const isButtonDisabled = useCallback(() => {
     if (!amount) return true;
 
+    try {
+      const amountInWei = parseEther(amount);
+      if (usdsUserBalance === undefined || amountInWei > usdsUserBalance) return true;
+    } catch {
+      return true;
+    }
+
     // Disable during allowance checking (debounce period)
     if (allowanceChecking) return true;
 
@@ -352,18 +311,46 @@ const RevertAssets: FC<Props> = ({ usdsUserBalance }) => {
 
     // Disable when completed
     return isReverted;
-  }, [amount, allowanceChecking, approveTx.txHash, approveTx.isTxConfirmed, revertTx.txHash, revertTx.isTxConfirmed, isReverted]);
+  }, [
+    amount,
+    usdsUserBalance,
+    allowanceChecking,
+    approveTx.txHash,
+    approveTx.isTxConfirmed,
+    revertTx.txHash,
+    revertTx.isTxConfirmed,
+    isReverted
+  ]);
+
+  const getAmountHelperText = () => {
+    if (!amount || usdsUserBalance === undefined || isReverted) return undefined;
+
+    try {
+      return parseEther(amount) > usdsUserBalance ? intl.formatMessage({ id: 'form.amountExceedsBalance' }) : undefined;
+    } catch {
+      return undefined;
+    }
+  };
 
   // Determine if input and percentage buttons should be disabled
   const isInputDisabled = isReverted || approveTx.txState === 'submitted' || revertTx.txState === 'submitted';
 
   return (
     <StyledCard>
-      <Box p={0}>
-        <Typography variant="body2" sx={{ mb: 2 }}>
+      <Box
+        p={0}
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: 'minmax(0, max-content)',
+          alignItems: 'center',
+          gap: 1,
+          '@container sky-page (min-width: 500px)': { gridTemplateColumns: 'max-content max-content' }
+        }}
+      >
+        <Typography variant="body2" sx={{ gridColumn: '1 / -1', mb: 1, typography: 'overline', color: 'text.secondary' }}>
           <FormattedMessage id="form.howMuchUsdsRevert" />
         </Typography>
-        <Box sx={{ display: 'flex', alignItems: 'center', borderBottom: 1, borderColor: 'divider', py: 2, gap: 2 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           <StyledTextField
             slotProps={{
               htmlInput: {
@@ -379,34 +366,34 @@ const RevertAssets: FC<Props> = ({ usdsUserBalance }) => {
             value={amount}
             disabled={isInputDisabled}
             onChange={handleAmountChange}
+            helperText={getAmountHelperText()}
+            error={Boolean(getAmountHelperText())}
           />
 
           <Box
             sx={{
               display: 'flex',
               gap: 1,
-              alignItems: 'center'
+              alignItems: 'center',
+              flexShrink: 0
             }}
           >
             <UsdsLogo width="24" height="24" aria-hidden />
             <Typography>USDS</Typography>
           </Box>
         </Box>
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mt: 2 }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <Typography variant="body2" color="textPrimary" id="revert-balance">
-              {usdsUserBalance ? formatUSDS(formatEther(usdsUserBalance)) : '0'} USDS
+        <Box sx={{ display: 'contents' }}>
+          <Box sx={{ gridColumn: '1 / -1', order: 1, mt: 1, contain: 'inline-size' }}>
+            <Typography
+              variant="body2"
+              color="textPrimary"
+              sx={{ color: 'text.secondary', overflowWrap: 'anywhere' }}
+              id="revert-balance"
+            >
+              {usdsUserBalance === undefined ? '—' : formatBalance(usdsUserBalance)} USDS
             </Typography>
           </Box>
-          <Box
-            sx={{
-              display: {
-                xs: 'none',
-                sm: 'flex'
-              },
-              gap: 1
-            }}
-          >
+          <Box sx={{ display: 'flex', gap: 1, justifySelf: 'start' }}>
             <PercentButton
               onClick={() => handlePercentClick(25)}
               disabled={isInputDisabled}

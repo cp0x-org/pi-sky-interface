@@ -1,21 +1,69 @@
-:root {
-  background-color: #181818;
-  color: rgba(255, 255, 255, 0.87);
-  color-scheme: light dark;
-  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
-  font-synthesis: none;
-  font-weight: 400;
-  line-height: 1.5;
-  text-rendering: optimizeLegibility;
-
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  -webkit-text-size-adjust: 100%;
+.sky-shell > div > header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1100;
+  background: var(--bg);
 }
 
-@media (prefers-color-scheme: light) {
-  :root {
-    background-color: #f8f8f8;
-    color: #181818;
+.sky-shell > div > header nav a {
+  padding: 4px 8px;
+  border-radius: var(--r-chip);
+}
+
+.sky-shell > div > header nav a[aria-current='page'] {
+  color: var(--accent);
+  background: var(--accent-bg);
+}
+
+.sky-shell > div > header nav a:hover {
+  background: var(--menu-hover);
+}
+
+.sky-shell > div > header nav a[aria-current='page']:hover {
+  background: var(--accent-bg);
+}
+
+@media (max-width: 639px) {
+  .sky-shell > div > header {
+    gap: 8px;
+    padding-inline: 12px;
   }
+}
+
+.MuiCircularProgress-colorPrimary {
+  color: var(--muted);
+}
+
+#main-content .MuiCardHeader-title {
+  color: var(--muted);
+  font-size: var(--t-caps-size);
+  font-weight: var(--t-caps-weight);
+  letter-spacing: var(--t-caps-tracking);
+  line-height: var(--lh-default);
+  text-transform: uppercase;
+}
+
+.MuiAlert-root.MuiAlert-colorInfo {
+  color: var(--ink2);
+  background-color: var(--surface3);
+}
+
+.notistack-Snackbar .notistack-MuiContent-success {
+  color: var(--green);
+  background: var(--green-bg);
+}
+
+.notistack-Snackbar .notistack-MuiContent-warning {
+  color: var(--amber);
+  background: var(--amber-bg);
+}
+
+.notistack-Snackbar .notistack-MuiContent-error {
+  color: var(--red);
+  background: var(--red-bg);
+}
+
+.notistack-Snackbar .notistack-MuiContent-info {
+  color: var(--ink2);
+  background: var(--surface3);
 }

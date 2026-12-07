@@ -95,15 +95,15 @@ const ComingSoonCard = styled(Card)(({ theme }) => ({
   }
 }));
 
-const SliderWrapper = styled('div')(({ theme }) => ({
-  borderRadius: '8px',
+const SliderWrapper = styled('div')({
+  borderRadius: 'var(--r-card)',
   width: 'calc(100% - 40px)',
   marginLeft: 40,
   height: 'calc(100% - 40px)',
   position: 'absolute',
   left: 0,
-  background: theme.palette.mode === ThemeMode.DARK ? theme.palette.dark.main : theme.palette.primary.light
-}));
+  background: 'var(--surface1)'
+});
 
 const CardMediaGrid = styled('img')({
   position: 'absolute',
@@ -272,8 +272,8 @@ export default function ComingSoon1() {
                         sx={{
                           width: 'calc(100% - 20px)',
                           mt: 2.5,
-                          boxShadow: '0px 45px 45px rgba(30, 136, 229, 0.2)',
-                          borderRadius: '8px',
+                          boxShadow: 'var(--sh-card)',
+                          borderRadius: 'var(--r-card)',
                           overflow: 'hidden'
                         }}
                       >
@@ -311,8 +311,8 @@ export default function ComingSoon1() {
                                   sx={{
                                     ...theme.typography.commonAvatar,
                                     ...theme.typography.mediumAvatar,
-                                    bgcolor: theme.palette.mode === ThemeMode.DARK ? theme.palette.dark.main : theme.palette.primary.light,
-                                    color: theme.palette.mode === ThemeMode.DARK ? theme.palette.primary.main : theme.palette.primary.dark
+                                    bgcolor: 'var(--surface2)',
+                                    color: 'var(--ink2)'
                                   }}
                                 >
                                   <FacebookIcon />
@@ -325,8 +325,8 @@ export default function ComingSoon1() {
                                   sx={{
                                     ...theme.typography.commonAvatar,
                                     ...theme.typography.mediumAvatar,
-                                    bgcolor: theme.palette.mode === ThemeMode.DARK ? theme.palette.dark.main : theme.palette.warning.light,
-                                    color: theme.palette.mode === ThemeMode.DARK ? theme.palette.warning.dark : theme.palette.warning.dark
+                                    bgcolor: 'var(--surface2)',
+                                    color: 'var(--ink2)'
                                   }}
                                 >
                                   <TwitterIcon />

@@ -50,7 +50,7 @@ export default function Error() {
           label={intl.formatMessage({ id: 'error404.chip' })}
           color="error"
           icon={<ErrorOutlineIcon />}
-          sx={{ borderRadius: '16px', fontSize: '1rem', height: '32px' }}
+          sx={{ borderRadius: 'var(--r-tag)' }}
         />
         <Typography variant="h1">
           <FormattedMessage id="error404.title" />

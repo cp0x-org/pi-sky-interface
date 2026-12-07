@@ -14,7 +14,7 @@ import { mkrContractConfig } from 'config/abi/Mkr';
 import { SelectChangeEvent } from '@mui/material/Select';
 import Avatar from 'ui-component/extended/Avatar';
 import { formatUSDS } from 'utils/sky';
-import { formatTokenAmount } from 'utils/formatters';
+import { formatBalance, percentOfWei } from 'utils/exactAmount';
 import { StyledCard } from 'components/StyledCard';
 import { StyledTextField } from 'components/StyledTextField';
 import { StyledSelect } from 'components/StyledSelect';
@@ -279,20 +279,7 @@ const UpgradeAssets: FC<Props> = ({ daiUserBalance, mkrUserBalance }) => {
 
       if (!currentBalance) return;
 
-      // Calculate the amount based on the percentage and ensure it's rounded down
-      // Use appropriate precision: 6 decimal places for safe rounding
-      const balanceNumber = Number(formatEther(currentBalance));
-      const percentValue = (balanceNumber * percent) / 100;
-
-      // Round down to ensure we never exceed the actual balance
-      // For MKR (which is more valuable), use 6 decimal places
-      // For DAI, 2 decimal places is sufficient
-      const decimalPlaces = tokenValue === TOKEN_MKR ? 6 : 2;
-      const multiplier = Math.pow(10, decimalPlaces);
-      const value = Math.floor(percentValue * multiplier) / multiplier;
-
-      // Set the amount - allowance checking will be triggered by the amount change effect
-      setAmount(value.toString());
+      setAmount(formatEther(percentOfWei(currentBalance, percent)));
 
       // Reset transaction states if changing amount
       resetTransactionStates();
@@ -305,31 +292,29 @@ const UpgradeAssets: FC<Props> = ({ daiUserBalance, mkrUserBalance }) => {
   // Get the current token balance based on selected token
   const getCurrentBalance = useCallback(() => {
     if (tokenValue === TOKEN_DAI) {
-      return daiUserBalance ? formatUSDS(formatEther(daiUserBalance)) : '0';
+      return daiUserBalance === undefined ? '—' : formatBalance(daiUserBalance);
     } else if (tokenValue === TOKEN_MKR) {
-      return mkrUserBalance ? formatTokenAmount(mkrUserBalance.toString(), 5) : '0';
+      return mkrUserBalance === undefined ? '—' : formatBalance(mkrUserBalance);
     }
-    return '0';
+    return '—';
   }, [tokenValue, daiUserBalance, mkrUserBalance]);
 
   // Handle amount change
   const handleAmountChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
       const value = e.target.value;
-      if (value === '' || Number(value) >= 0) {
-        setAmount(value);
+      setAmount(value);
 
-        // Calculate expected output for MKR
-        if (tokenValue === TOKEN_MKR && value) {
-          calculateExpectedSky(value);
-        }
+      // Calculate expected output for MKR
+      if (tokenValue === TOKEN_MKR && value) {
+        calculateExpectedSky(value);
+      }
 
-        // Reset transaction states when amount changes
-        if (approveTx.txState === 'error' || upgradeTx.txState === 'error' || isApproved || isUpgraded) {
-          resetTransactionStates();
-          setIsApproved(false);
-          setIsUpgraded(false);
-        }
+      // Reset transaction states when amount changes
+      if (approveTx.txState === 'error' || upgradeTx.txState === 'error' || isApproved || isUpgraded) {
+        resetTransactionStates();
+        setIsApproved(false);
+        setIsUpgraded(false);
       }
     },
     [tokenValue, approveTx.txState, upgradeTx.txState, resetTransactionStates, isApproved, isUpgraded, calculateExpectedSky]
@@ -366,20 +351,11 @@ const UpgradeAssets: FC<Props> = ({ daiUserBalance, mkrUserBalance }) => {
     // Reset error states if trying again
     resetTransactionStates();
 
-    // Round down the amount to ensure we don't try to use more tokens than available
-    // Use different precision for different tokens
-    const amountFloat = parseFloat(amount);
-    const decimalPlaces = tokenValue === TOKEN_MKR ? 6 : 2;
-    const multiplier = Math.pow(10, decimalPlaces);
-    const roundedAmount = Math.floor(amountFloat * multiplier) / multiplier;
-
-    // Convert to Wei for blockchain transaction
-    const amountInWei = parseEther(roundedAmount.toString());
-
-    console.log('Attempting transaction with amount:', roundedAmount, 'Wei:', amountInWei.toString());
-    console.log('Current states - Approved:', isApproved, 'Token:', tokenValue);
-
     try {
+      const amountInWei = parseEther(amount);
+      console.log('Attempting transaction with amount:', amount, 'Wei:', amountInWei.toString());
+      console.log('Current states - Approved:', isApproved, 'Token:', tokenValue);
+
       // Step 1: Approve tokens if not already approved
       if (!isApproved) {
         console.log('Initiating approve transaction...');
@@ -389,14 +365,14 @@ const UpgradeAssets: FC<Props> = ({ daiUserBalance, mkrUserBalance }) => {
             ...daiContractConfig,
             address: skyConfig.contracts.DAI,
             functionName: 'approve',
-            args: [skyConfig.contracts.DAIUSDSConverter, BigInt(amountInWei)]
+            args: [skyConfig.contracts.DAIUSDSConverter, amountInWei]
           });
         } else if (tokenValue === TOKEN_MKR) {
           approveTx.writeContract({
             ...mkrContractConfig,
             address: skyConfig.contracts.MKR,
             functionName: 'approve',
-            args: [skyConfig.contracts.MKRSKYConverter, BigInt(amountInWei)]
+            args: [skyConfig.contracts.MKRSKYConverter, amountInWei]
           });
         }
       }
@@ -409,14 +385,14 @@ const UpgradeAssets: FC<Props> = ({ daiUserBalance, mkrUserBalance }) => {
             ...daiUsdsConverterConfig,
             address: skyConfig.contracts.DAIUSDSConverter,
             functionName: 'daiToUsds',
-            args: [address as `0x${string}`, BigInt(amountInWei)]
+            args: [address as `0x${string}`, amountInWei]
           });
         } else if (tokenValue === TOKEN_MKR) {
           upgradeTx.writeContract({
             ...mkrSkyConverterConfig,
             address: skyConfig.contracts.MKRSKYConverter,
             functionName: 'mkrToSky',
-            args: [address as `0x${string}`, BigInt(amountInWei)]
+            args: [address as `0x${string}`, amountInWei]
           });
         }
       }
@@ -481,6 +457,13 @@ const UpgradeAssets: FC<Props> = ({ daiUserBalance, mkrUserBalance }) => {
   const isButtonDisabled = useCallback(() => {
     if (!amount) return true;
 
+    try {
+      const balance = tokenValue === TOKEN_DAI ? daiUserBalance : mkrUserBalance;
+      if (balance === undefined || parseEther(amount) > balance) return true;
+    } catch {
+      return true;
+    }
+
     // Disable during allowance checking (debounce period)
     if (allowanceChecking) return true;
 
@@ -490,28 +473,64 @@ const UpgradeAssets: FC<Props> = ({ daiUserBalance, mkrUserBalance }) => {
 
     // Disable when completed
     return isUpgraded;
-  }, [amount, allowanceChecking, approveTx.txHash, approveTx.isTxConfirmed, upgradeTx.txHash, upgradeTx.isTxConfirmed, isUpgraded]);
+  }, [
+    amount,
+    tokenValue,
+    daiUserBalance,
+    mkrUserBalance,
+    allowanceChecking,
+    approveTx.txHash,
+    approveTx.isTxConfirmed,
+    upgradeTx.txHash,
+    upgradeTx.isTxConfirmed,
+    isUpgraded
+  ]);
+
+  const getAmountHelperText = () => {
+    const balance = tokenValue === TOKEN_DAI ? daiUserBalance : mkrUserBalance;
+    if (!amount || balance === undefined || isUpgraded) return undefined;
+
+    try {
+      return parseEther(amount) > balance ? intl.formatMessage({ id: 'form.amountExceedsBalance' }) : undefined;
+    } catch {
+      return undefined;
+    }
+  };
 
   // Determine if input, token selector, and percentage buttons should be disabled
   const isInputDisabled = isUpgraded || approveTx.txState === 'submitted' || upgradeTx.txState === 'submitted';
 
   return (
     <StyledCard>
-      <Box p={0}>
-        <Typography variant="body2" sx={{ mb: 2 }}>
+      <Box
+        p={0}
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: 'minmax(0, max-content)',
+          alignItems: 'center',
+          gap: 1,
+          '@container sky-page (min-width: 500px)': { gridTemplateColumns: 'max-content max-content' }
+        }}
+      >
+        <Typography variant="body2" sx={{ gridColumn: '1 / -1', mb: 1, typography: 'overline', color: 'text.secondary' }}>
           {intl.formatMessage({ id: tokenValue === TOKEN_MKR ? 'upgrade.enterAmountMkr' : 'upgrade.enterAmountDai' })}
         </Typography>
         {tokenValue === TOKEN_MKR && isRateLoading && (
-          <Typography variant="body2" sx={{ mb: 2 }} role="status" aria-live="polite">
+          <Typography variant="body2" sx={{ gridColumn: '1 / -1', mb: 1 }} role="status" aria-live="polite">
             {intl.formatMessage({ id: 'upgrade.loadingRate' })}
           </Typography>
         )}
         {tokenValue === TOKEN_MKR && amount && amount !== '0' && !isRateLoading && (
-          <Typography variant="body2" sx={{ mb: 2, color: 'success.main' }} role="status" aria-live="polite">
+          <Typography
+            variant="body2"
+            sx={{ gridColumn: '1 / -1', mb: 1, contain: 'inline-size', color: 'warning.main', overflowWrap: 'anywhere' }}
+            role="status"
+            aria-live="polite"
+          >
             {intl.formatMessage({ id: 'upgrade.expectedOutput' }, { amount: expectedOutput })}
           </Typography>
         )}
-        <Box sx={{ display: 'flex', alignItems: 'center', borderBottom: 1, borderColor: 'divider', py: 2, gap: 2 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           <StyledTextField
             slotProps={{
               htmlInput: {
@@ -527,14 +546,16 @@ const UpgradeAssets: FC<Props> = ({ daiUserBalance, mkrUserBalance }) => {
             value={amount}
             onChange={handleAmountChange}
             disabled={isInputDisabled}
-            sx={{ '& .MuiOutlinedInput-notchedOutline': { border: 'none' } }}
+            helperText={getAmountHelperText()}
+            error={Boolean(getAmountHelperText())}
           />
 
           <Box
             sx={{
               display: 'flex',
               gap: 1,
-              alignItems: 'center'
+              alignItems: 'center',
+              flexShrink: 0
             }}
           >
             <FormControl fullWidth>
@@ -565,21 +586,18 @@ const UpgradeAssets: FC<Props> = ({ daiUserBalance, mkrUserBalance }) => {
             </FormControl>
           </Box>
         </Box>
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mt: 2 }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <Typography variant="body2" color="textPrimary" id="upgrade-balance">
+        <Box sx={{ display: 'contents' }}>
+          <Box sx={{ gridColumn: '1 / -1', order: 1, mt: 1, contain: 'inline-size' }}>
+            <Typography
+              variant="body2"
+              color="textPrimary"
+              sx={{ color: 'text.secondary', overflowWrap: 'anywhere' }}
+              id="upgrade-balance"
+            >
               {getCurrentBalance()} {tokenValue.toUpperCase()}
             </Typography>
           </Box>
-          <Box
-            sx={{
-              display: {
-                xs: 'none',
-                sm: 'flex'
-              },
-              gap: 1
-            }}
-          >
+          <Box sx={{ display: 'flex', gap: 1, justifySelf: 'start' }}>
             <PercentButton
               onClick={() => handlePercentClick(25)}
               disabled={isInputDisabled}

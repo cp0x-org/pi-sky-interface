@@ -1,10 +1,11 @@
 import { Box, Typography, Button, Alert } from '@mui/material';
-import { FC, useState, useCallback, useEffect } from 'react';
+import { FC, useState, useCallback, useEffect, useRef } from 'react';
 import { ReactComponent as UsdsLogo } from 'assets/images/sky/usds.svg';
 import { useWriteContract, useWaitForTransactionReceipt, useAccount } from 'wagmi';
-import { parseEther } from 'viem';
+import { formatEther, parseEther } from 'viem';
 import { StyledCard } from 'components/StyledCard';
 import { StyledTextField } from 'components/StyledTextField';
+import { percentOfWei } from 'utils/exactAmount';
 import { dispatchError, dispatchSuccess } from 'utils/snackbar';
 import { PercentButton } from 'components/PercentButton';
 import { stUsdsContractConfig } from 'config/abi/StUsds';
@@ -28,6 +29,7 @@ interface TransactionConfig {
 const useContractTransaction = (rewardAddress: string) => {
   const [isCompleted, setIsCompleted] = useState(false);
   const [txState, setTxState] = useState<'idle' | 'processing' | 'success' | 'error'>('idle');
+  const announced = useRef<string | null>(null);
 
   const { writeContract, error: txError, isError: isTxError, isSuccess: isTxSubmitted, data: txHash } = useWriteContract();
 
@@ -77,15 +79,20 @@ const useContractTransaction = (rewardAddress: string) => {
 
   const dispatchTxMessages = useCallback(
     (config: Pick<TransactionConfig, 'successMessage' | 'errorSubmitMessage' | 'errorConfirmMessage'>) => {
-      if (txState === 'success') {
-        dispatchSuccess(config.successMessage);
-      } else if (isTxError) {
-        dispatchError(config.errorSubmitMessage);
-      } else if (isTxConfirmError) {
-        dispatchError(config.errorConfirmMessage);
+      // Each outcome of a transaction is announced once, however often the form re-renders.
+      const outcome =
+        txState === 'success' ? `success:${txHash}` : isTxError ? 'error:submit' : isTxConfirmError ? `error:confirm:${txHash}` : null;
+      if (outcome === null) {
+        announced.current = null;
+        return;
       }
+      if (outcome === announced.current) return;
+      announced.current = outcome;
+      if (txState === 'success') dispatchSuccess(config.successMessage);
+      else if (isTxError) dispatchError(config.errorSubmitMessage);
+      else dispatchError(config.errorConfirmMessage);
     },
-    [txState, isTxError, isTxConfirmError]
+    [txState, isTxError, isTxConfirmError, txHash]
   );
 
   return {
@@ -98,7 +105,7 @@ const useContractTransaction = (rewardAddress: string) => {
   };
 };
 
-const Withdraw: FC<Props> = ({ maxWithdrawBalance = '0', maxWithdrawBalanceRaw = 0n, rewardAddress = '' }) => {
+const Withdraw: FC<Props> = ({ maxWithdrawBalance, maxWithdrawBalanceRaw, rewardAddress = '' }) => {
   const intl = useIntl();
   const [amount, setAmount] = useState('');
   const [buttonText, setButtonText] = useState(intl.formatMessage({ id: 'btn.enterAmount' }));
@@ -120,11 +127,9 @@ const Withdraw: FC<Props> = ({ maxWithdrawBalance = '0', maxWithdrawBalanceRaw =
   }, [withdrawTx.txState, withdrawConfig, withdrawTx]);
 
   const handlePercentClick = (percent: number) => {
-    const balance = parseFloat(maxWithdrawBalance);
-    if (!balance) return;
+    if (!maxWithdrawBalanceRaw) return;
 
-    const value = (balance * percent) / 100;
-    setAmount(value.toString());
+    setAmount(formatEther(percentOfWei(maxWithdrawBalanceRaw, percent)));
     setButtonText(intl.formatMessage({ id: 'btn.withdraw' }));
   };
 
@@ -156,19 +161,37 @@ const Withdraw: FC<Props> = ({ maxWithdrawBalance = '0', maxWithdrawBalanceRaw =
 
   const isWithdrawButtonDisabled = useCallback(() => {
     if (!amount) return true;
+
+    try {
+      const balance = maxWithdrawBalanceRaw;
+      if (balance === undefined || parseEther(amount) > balance) return true;
+    } catch {
+      return true;
+    }
+
     if (withdrawTx.txState === 'processing') return true;
     if (withdrawTx.isCompleted) return true;
-    if (parseFloat(maxWithdrawBalance) <= 0) return true;
+    if ((maxWithdrawBalanceRaw ?? 0n) <= 0n) return true;
     return false;
-  }, [amount, withdrawTx.txState, withdrawTx.isCompleted, maxWithdrawBalance]);
+  }, [amount, withdrawTx.txState, withdrawTx.isCompleted, maxWithdrawBalanceRaw]);
+
+  const getAmountHelperText = () => {
+    if (!amount || maxWithdrawBalanceRaw === undefined || withdrawTx.isCompleted) return undefined;
+
+    try {
+      return parseEther(amount) > maxWithdrawBalanceRaw ? intl.formatMessage({ id: 'form.amountExceedsBalance' }) : undefined;
+    } catch {
+      return undefined;
+    }
+  };
 
   return (
     <StyledCard>
       <Box p={0}>
-        <Typography variant="body2" sx={{ mb: 2 }}>
+        <Typography variant="body2" sx={{ mb: 2, typography: 'overline', color: 'text.secondary' }}>
           <FormattedMessage id="form.howMuchUsdsWithdraw" />
         </Typography>
-        <Box sx={{ display: 'flex', alignItems: 'center', borderBottom: 1, borderColor: 'divider', py: 2, gap: 2 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           <StyledTextField
             slotProps={{
               htmlInput: {
@@ -184,6 +207,8 @@ const Withdraw: FC<Props> = ({ maxWithdrawBalance = '0', maxWithdrawBalanceRaw =
             value={amount}
             onChange={handleAmountChange}
             disabled={withdrawTx.txState === 'processing' || withdrawTx.isCompleted}
+            helperText={getAmountHelperText()}
+            error={Boolean(getAmountHelperText())}
           />
           <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
             <UsdsLogo width="24" height="24" aria-hidden />
@@ -191,15 +216,15 @@ const Withdraw: FC<Props> = ({ maxWithdrawBalance = '0', maxWithdrawBalanceRaw =
           </Box>
         </Box>
 
-        {parseFloat(maxWithdrawBalance || '0') === 0 && (
+        {maxWithdrawBalanceRaw === 0n && (
           <Alert severity="warning" sx={{ mt: 2 }}>
             <FormattedMessage id="expert.liquidityExhausted" />
           </Alert>
         )}
 
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mt: 2 }}>
-          <Typography variant="body2" color="textPrimary" id="expert-withdraw-balance">
-            {maxWithdrawBalance} USDS
+          <Typography variant="body2" color="textPrimary" sx={{ color: 'text.secondary' }} id="expert-withdraw-balance">
+            {maxWithdrawBalance ?? '—'} USDS
           </Typography>
           <Box sx={{ display: { xs: 'none', sm: 'flex' }, gap: 1 }}>
             <PercentButton

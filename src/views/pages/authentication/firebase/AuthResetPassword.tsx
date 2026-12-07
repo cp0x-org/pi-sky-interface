@@ -155,7 +155,7 @@ export default function AuthResetPassword({ ...others }) {
               <Box sx={{ mb: 2 }}>
                 <Grid container spacing={2} sx={{ alignItems: 'center' }}>
                   <Grid>
-                    <Box sx={{ width: 85, height: 8, borderRadius: '7px', bgcolor: level?.color }} />
+                    <Box sx={{ width: 85, height: 8, borderRadius: 'var(--r-pill)', bgcolor: level?.color }} />
                   </Grid>
                   <Grid>
                     <Typography variant="subtitle1" sx={{ fontSize: '0.75rem' }}>

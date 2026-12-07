@@ -136,8 +136,8 @@ export default function AuthResetPassword({ ...others }) {
             <Box
               sx={{
                 '& input:focus-visible': {
-                  borderColor: `${theme.palette.primary.main} !important`,
-                  boxShadow: `0px 0px 0px 1px ${theme.palette.primary.main}`
+                  outline: '2px solid var(--accent)',
+                  outlineOffset: '2px'
                 }
               }}
             >
@@ -152,10 +152,9 @@ export default function AuthResetPassword({ ...others }) {
                   width: '100%',
                   margin: '4px',
                   padding: '16px',
-                  backgroundColor: theme.palette.grey[50],
-                  border: `1px solid ${theme.palette.grey[400]}`,
-                  borderRadius: 4,
-                  outline: 'none'
+                  backgroundColor: 'var(--surface3)',
+                  border: 0,
+                  borderRadius: 'var(--r-control)'
                 }}
                 renderInput={(props) => <input {...props} />}
               />
@@ -205,7 +204,7 @@ export default function AuthResetPassword({ ...others }) {
               <Box sx={{ mb: 2 }}>
                 <Grid container spacing={2} sx={{ alignItems: 'center' }}>
                   <Grid>
-                    <Box sx={{ width: 85, height: 8, borderRadius: '7px', bgcolor: level?.color }} />
+                    <Box sx={{ width: 85, height: 8, borderRadius: 'var(--r-pill)', bgcolor: level?.color }} />
                   </Grid>
                   <Grid>
                     <Typography variant="subtitle1" sx={{ fontSize: '0.75rem' }}>

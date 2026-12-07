@@ -1,4 +1,5 @@
 import Card from '@mui/material/Card';
+import { styled } from '@mui/material/styles';
 import { useDelegateData } from 'hooks/useDelegateData';
 import CardContent from '@mui/material/CardContent';
 import CardHeader from '@mui/material/CardHeader';
@@ -18,6 +19,11 @@ import ExternalLink from 'components/ExternalLink';
 import KeyValueRow from 'components/KeyValueRow';
 import LoadingIndicator from 'components/LoadingIndicator';
 import { FormattedMessage, useIntl } from 'react-intl';
+
+const SummaryCard = styled(Card)({
+  width: 'fit-content',
+  maxWidth: 'min(100%, 560px)'
+});
 
 export default function StakingSummary() {
   const intl = useIntl();
@@ -47,15 +53,7 @@ export default function StakingSummary() {
 
   if (isLoading) {
     return (
-      <Card
-        sx={{
-          borderRadius: '20px',
-          height: '100%',
-          width: '100%',
-          display: 'flex',
-          flexDirection: 'column'
-        }}
-      >
+      <SummaryCard>
         <CardHeader
           title={intl.formatMessage({ id: 'common.summary' })}
           titleTypographyProps={{ variant: 'h5', component: 'h2' }}
@@ -72,21 +70,13 @@ export default function StakingSummary() {
         >
           <LoadingIndicator label={intl.formatMessage({ id: 'stake.loadingStakingData' })} />
         </CardContent>
-      </Card>
+      </SummaryCard>
     );
   }
 
   if (error) {
     return (
-      <Card
-        sx={{
-          borderRadius: '20px',
-          height: '100%',
-          width: '100%',
-          display: 'flex',
-          flexDirection: 'column'
-        }}
-      >
+      <SummaryCard>
         <CardHeader
           title={intl.formatMessage({ id: 'common.summary' })}
           titleTypographyProps={{ variant: 'h5', component: 'h2' }}
@@ -96,44 +86,28 @@ export default function StakingSummary() {
             <FormattedMessage id="stake.errorLoadingStakingData" values={{ error }} />
           </Alert>
         </CardContent>
-      </Card>
+      </SummaryCard>
     );
   }
 
   if (!address) {
     return (
-      <Card
-        sx={{
-          borderRadius: '20px',
-          height: '100%',
-          width: '100%',
-          display: 'flex',
-          flexDirection: 'column'
-        }}
-      >
+      <SummaryCard>
         <CardHeader
           title={intl.formatMessage({ id: 'common.summary' })}
           titleTypographyProps={{ variant: 'h5', component: 'h2' }}
         ></CardHeader>
         <CardContent sx={{ p: 3 }}>
-          <Alert severity="info">
+          <Alert severity="warning">
             <FormattedMessage id="stake.connectWalletPositions" />
           </Alert>
         </CardContent>
-      </Card>
+      </SummaryCard>
     );
   }
 
   return (
-    <Card
-      sx={{
-        borderRadius: '20px',
-        height: '100%',
-        width: '100%',
-        display: 'flex',
-        flexDirection: 'column'
-      }}
-    >
+    <SummaryCard>
       <CardHeader
         title={intl.formatMessage({ id: 'common.summary' })}
         titleTypographyProps={{ variant: 'h5', component: 'h2' }}
@@ -226,6 +200,6 @@ export default function StakingSummary() {
           ) : null}
         </Box>
       </CardContent>
-    </Card>
+    </SummaryCard>
   );
 }

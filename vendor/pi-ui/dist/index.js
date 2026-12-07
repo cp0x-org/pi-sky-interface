@@ -1,0 +1,1281 @@
+import { a as e, i as t, n, o as r, r as i, s as a, t as o } from "./tokens-MPjTFPEE.mjs";
+import { Fragment as s, jsx as c, jsxs as l } from "react/jsx-runtime";
+import { useEffect as u, useId as d, useLayoutEffect as f, useRef as p, useState as m, useSyncExternalStore as h } from "react";
+import { createPortal as g } from "react-dom";
+import * as _ from "@radix-ui/react-dialog";
+import { Drawer as v } from "vaul";
+// src/ui/cx.ts
+function y(...e) {
+	return e.filter(Boolean).join(" ");
+}
+var b = {
+	text: "_text_18owq_2",
+	balance: "_balance_18owq_8",
+	balanceCents: "_balanceCents_18owq_13",
+	hero: "_hero_18owq_18",
+	title: "_title_18owq_24",
+	amount: "_amount_18owq_29",
+	listTitle: "_listTitle_18owq_34",
+	body: "_body_18owq_39",
+	bodyStrong: "_bodyStrong_18owq_44",
+	small: "_small_18owq_49",
+	meta: "_meta_18owq_54",
+	caps: "_caps_18owq_59",
+	tag: "_tag_18owq_65",
+	tabular: "_tabular_18owq_72",
+	lines1: "_lines1_18owq_77",
+	lines2: "_lines2_18owq_86",
+	selectable: "_selectable_18owq_95"
+}, ee = {
+	balance: b.balance,
+	balanceCents: b.balanceCents,
+	hero: b.hero,
+	title: b.title,
+	amount: b.amount,
+	listTitle: b.listTitle,
+	body: b.body,
+	bodyStrong: b.bodyStrong,
+	small: b.small,
+	meta: b.meta,
+	caps: b.caps,
+	tag: b.tag
+};
+function x({ variant: e = "body", color: t, weight: n, tabular: r, lines: i, selectable: a, as: o = "span", className: s, style: l, ...u }) {
+	return /* @__PURE__ */ c(o, {
+		...u,
+		className: y(b.text, ee[e], r && b.tabular, i === 1 && b.lines1, i === 2 && b.lines2, a && b.selectable, s),
+		style: t || n ? {
+			color: t,
+			fontWeight: n,
+			...l
+		} : l
+	});
+}
+// src/ui/Icon.tsx
+var S = (e) => ({
+	fill: e,
+	stroke: "none"
+}), C = {
+	arrowRight: () => /* @__PURE__ */ c("path", { d: "M4 12 H19 M13.5 6.5 L19 12 L13.5 17.5" }),
+	back: () => /* @__PURE__ */ c("path", { d: "M15 4.5 L7.5 12 L15 19.5" }),
+	chevronDown: () => /* @__PURE__ */ c("path", { d: "M6 9 L12 15 L18 9" }),
+	chevronRight: () => /* @__PURE__ */ c("path", { d: "M9 5 L16 12 L9 19" }),
+	close: () => /* @__PURE__ */ c("path", { d: "M6 6 L18 18 M18 6 L6 18" }),
+	check: () => /* @__PURE__ */ c("path", { d: "M5 12.5 L10 17.5 L19 7" }),
+	search: () => /* @__PURE__ */ l(s, { children: [/* @__PURE__ */ c("circle", {
+		cx: "10.5",
+		cy: "10.5",
+		r: "6.75"
+	}), /* @__PURE__ */ c("path", { d: "M15.5 15.5 L20.5 20.5" })] }),
+	scan: () => /* @__PURE__ */ l(s, { children: [/* @__PURE__ */ c("path", { d: "M3.5 9 V7 a3.5 3.5 0 0 1 3.5 -3.5 H9 M15 3.5 H17 a3.5 3.5 0 0 1 3.5 3.5 V9 M20.5 15 V17 a3.5 3.5 0 0 1 -3.5 3.5 H15 M9 20.5 H7 a3.5 3.5 0 0 1 -3.5 -3.5 V15" }), /* @__PURE__ */ c("rect", {
+		x: "8",
+		y: "8",
+		width: "8",
+		height: "8",
+		rx: "2.5"
+	})] }),
+	scanLine: () => /* @__PURE__ */ c("path", { d: "M3.5 9 V7 a3.5 3.5 0 0 1 3.5 -3.5 H9 M15 3.5 H17 a3.5 3.5 0 0 1 3.5 3.5 V9 M20.5 15 V17 a3.5 3.5 0 0 1 -3.5 3.5 H15 M9 20.5 H7 a3.5 3.5 0 0 1 -3.5 -3.5 V15 M3.5 12 H20.5" }),
+	gear: () => /* @__PURE__ */ l(s, { children: [/* @__PURE__ */ c("path", { d: "M18.85 9.79 L21.41 10.09 L21.41 13.91 L18.85 14.21 L18.41 15.28 L20.00 17.30 L17.30 20.00 L15.28 18.41 L14.21 18.85 L13.91 21.41 L10.09 21.41 L9.79 18.85 L8.72 18.41 L6.70 20.00 L4.00 17.30 L5.59 15.28 L5.15 14.21 L2.59 13.91 L2.59 10.09 L5.15 9.79 L5.59 8.72 L4.00 6.70 L6.70 4.00 L8.72 5.59 L9.79 5.15 L10.09 2.59 L13.91 2.59 L14.21 5.15 L15.28 5.59 L17.30 4.00 L20.00 6.70 L18.41 8.72 Z" }), /* @__PURE__ */ c("circle", {
+		cx: "12",
+		cy: "12",
+		r: "3"
+	})] }),
+	send: () => /* @__PURE__ */ c("path", { d: "M12 20 V5 M6 11 L12 5 L18 11" }),
+	receive: () => /* @__PURE__ */ c("path", { d: "M12 4 V19 M6 13 L12 19 L18 13" }),
+	swap: () => /* @__PURE__ */ c("path", { d: "M4 8 H18.5 M14.5 4 L18.5 8 L14.5 12 M20 16 H5.5 M9.5 12 L5.5 16 L9.5 20" }),
+	flip: () => /* @__PURE__ */ c("path", { d: "M8 4 V19.5 M4.5 16 L8 19.5 L11.5 16 M16 20 V4.5 M12.5 8 L16 4.5 L19.5 8" }),
+	plus: () => /* @__PURE__ */ c("path", { d: "M12 4.5 V19.5 M4.5 12 H19.5" }),
+	external: () => /* @__PURE__ */ c("path", { d: "M7 17 L17 7 M9 7 H17 V15" }),
+	refresh: () => /* @__PURE__ */ c("path", { d: "M19 12 A7 7 0 1 1 16.95 7.05 M17.5 3.5 V7.5 H13.5" }),
+	copy: () => /* @__PURE__ */ l(s, { children: [/* @__PURE__ */ c("rect", {
+		x: "8.5",
+		y: "8.5",
+		width: "11.5",
+		height: "11.5",
+		rx: "3.5"
+	}), /* @__PURE__ */ c("path", { d: "M15.5 4.5 H8 a3.5 3.5 0 0 0 -3.5 3.5 V15.5" })] }),
+	share: () => /* @__PURE__ */ c("path", { d: "M12 15 V4 M7.5 8.5 L12 4 L16.5 8.5 M4.5 14 V16.5 a3.5 3.5 0 0 0 3.5 3.5 H16 a3.5 3.5 0 0 0 3.5 -3.5 V14" }),
+	import: () => /* @__PURE__ */ c("path", { d: "M12 3.5 V14 M7.5 9.5 L12 14 L16.5 9.5 M4.5 20 H19.5" }),
+	lock: () => /* @__PURE__ */ l(s, { children: [/* @__PURE__ */ c("rect", {
+		x: "5",
+		y: "10.5",
+		width: "14",
+		height: "10",
+		rx: "3.5"
+	}), /* @__PURE__ */ c("path", { d: "M8 10.5 V8 a4 4 0 0 1 8 0 V10.5" })] }),
+	cloud: () => /* @__PURE__ */ c("path", { d: "M7 18.5 H17 a4 4 0 0 0 0.6 -7.95 A5.5 5.5 0 0 0 6.9 9.6 A4.5 4.5 0 0 0 7 18.5 Z" }),
+	eye: () => /* @__PURE__ */ l(s, { children: [/* @__PURE__ */ c("circle", {
+		cx: "12",
+		cy: "12",
+		r: "3"
+	}), /* @__PURE__ */ c("path", { d: "M2.5 12 C5 7.5 8 5.5 12 5.5 C16 5.5 19 7.5 21.5 12 C19 16.5 16 18.5 12 18.5 C8 18.5 5 16.5 2.5 12 Z" })] }),
+	wallet: (e) => /* @__PURE__ */ l(s, { children: [
+		/* @__PURE__ */ c("rect", {
+			x: "3",
+			y: "5.5",
+			width: "18",
+			height: "13",
+			rx: "4"
+		}),
+		/* @__PURE__ */ c("path", { d: "M3 10 H21" }),
+		/* @__PURE__ */ c("circle", {
+			cx: "16.5",
+			cy: "14.5",
+			r: "1.4",
+			...S(e)
+		})
+	] }),
+	deals: () => /* @__PURE__ */ l(s, { children: [/* @__PURE__ */ c("rect", {
+		x: "3.5",
+		y: "3.5",
+		width: "17",
+		height: "17",
+		rx: "5.5"
+	}), /* @__PURE__ */ c("circle", {
+		cx: "12",
+		cy: "12",
+		r: "3.5"
+	})] }),
+	hubs: (e) => /* @__PURE__ */ l(s, { children: [
+		/* @__PURE__ */ c("rect", {
+			x: "3.5",
+			y: "3.5",
+			width: "7",
+			height: "7",
+			rx: "2.5"
+		}),
+		/* @__PURE__ */ c("rect", {
+			x: "13.5",
+			y: "3.5",
+			width: "7",
+			height: "7",
+			rx: "2.5"
+		}),
+		/* @__PURE__ */ c("rect", {
+			x: "3.5",
+			y: "13.5",
+			width: "7",
+			height: "7",
+			rx: "2.5"
+		}),
+		/* @__PURE__ */ c("rect", {
+			x: "13.5",
+			y: "13.5",
+			width: "7",
+			height: "7",
+			rx: "2.5",
+			...S(e)
+		})
+	] }),
+	explore: () => /* @__PURE__ */ l(s, { children: [/* @__PURE__ */ c("circle", {
+		cx: "12",
+		cy: "12",
+		r: "8.5"
+	}), /* @__PURE__ */ c("path", { d: "M3.5 12 H20.5 M12 3.5 C9 7 9 17 12 20.5 C15 17 15 7 12 3.5 Z" })] }),
+	profile: () => /* @__PURE__ */ l(s, { children: [/* @__PURE__ */ c("circle", {
+		cx: "12",
+		cy: "8",
+		r: "4"
+	}), /* @__PURE__ */ c("path", { d: "M4.5 20.5 a7.5 7.5 0 0 1 15 0" })] }),
+	activity: () => /* @__PURE__ */ l(s, { children: [/* @__PURE__ */ c("circle", {
+		cx: "12",
+		cy: "12",
+		r: "8.5"
+	}), /* @__PURE__ */ c("path", { d: "M12 7.5 V12 L15 14" })] }),
+	info: () => /* @__PURE__ */ l(s, { children: [/* @__PURE__ */ c("circle", {
+		cx: "12",
+		cy: "12",
+		r: "8.5"
+	}), /* @__PURE__ */ c("path", { d: "M12 11 V16.5 M12 7.75 V7.8" })] }),
+	power: () => /* @__PURE__ */ c("path", { d: "M12 3.5 V12 M7.4 7.1 A7.5 7.5 0 1 0 16.6 7.1" }),
+	allChains: (e) => /* @__PURE__ */ l(s, { children: [
+		/* @__PURE__ */ c("circle", {
+			cx: "7.5",
+			cy: "7.5",
+			r: "2.5",
+			...S(e)
+		}),
+		/* @__PURE__ */ c("circle", {
+			cx: "16.5",
+			cy: "7.5",
+			r: "2.5",
+			...S(e)
+		}),
+		/* @__PURE__ */ c("circle", {
+			cx: "7.5",
+			cy: "16.5",
+			r: "2.5",
+			...S(e)
+		}),
+		/* @__PURE__ */ c("circle", {
+			cx: "16.5",
+			cy: "16.5",
+			r: "2.5",
+			...S(e)
+		})
+	] }),
+	menu: () => /* @__PURE__ */ c("path", { d: "M4 6 H20 M4 12 H20 M4 18 H20" })
+}, te = Object.keys(C);
+function w({ name: e, size: t = 24, color: n = "currentColor", className: r }) {
+	return /* @__PURE__ */ c("svg", {
+		width: t,
+		height: t,
+		viewBox: "0 0 24 24",
+		fill: "none",
+		stroke: n,
+		strokeWidth: t <= 12 ? 3 : 2.6,
+		strokeLinecap: "butt",
+		strokeLinejoin: "round",
+		className: r,
+		"aria-hidden": "true",
+		focusable: "false",
+		children: C[e](n)
+	});
+}
+var ne = {
+	spinner: "_spinner_9834k_2",
+	spin: "_spin_9834k_2"
+};
+// src/ui/Spinner.tsx
+function T({ size: e = 20, color: t = "var(--accent)", label: n }) {
+	return /* @__PURE__ */ c("span", {
+		className: ne.spinner,
+		style: {
+			width: e,
+			height: e,
+			color: t
+		},
+		...n ? {
+			role: "status",
+			"aria-label": n
+		} : { "aria-hidden": !0 }
+	});
+}
+var E = {
+	button: "_button_imigy_2",
+	h54: "_h54_imigy_28",
+	h48: "_h48_imigy_32",
+	h40: "_h40_imigy_35",
+	primary: "_primary_imigy_39",
+	secondary: "_secondary_imigy_42",
+	ghost: "_ghost_imigy_48",
+	block: "_block_imigy_54",
+	link: "_link_imigy_60",
+	label: "_label_imigy_65",
+	loading: "_loading_imigy_84",
+	iconButton: "_iconButton_imigy_90",
+	flat: "_flat_imigy_126"
+}, re = {
+	primary: "var(--on-accent)",
+	secondary: "var(--ink)",
+	ghost: "var(--ink2)"
+};
+function ie({ title: e, kind: t = "primary", height: n = 48, icon: r, iconPosition: i = "right", loading: a = !1, block: o, disabled: s, className: u, type: d = "button", ...f }) {
+	let p = a ? /* @__PURE__ */ c(T, {
+		size: 16,
+		color: re[t]
+	}) : r ? /* @__PURE__ */ c(w, {
+		name: r,
+		size: 16
+	}) : null;
+	return /* @__PURE__ */ l("button", {
+		...f,
+		type: d,
+		disabled: s || a,
+		"aria-busy": a || void 0,
+		className: y(E.button, E[t], E[`h${n}`], o && E.block, a && E.loading, u),
+		children: [
+			(i === "left" || a) && p,
+			/* @__PURE__ */ c("span", {
+				className: E.label,
+				children: e
+			}),
+			i === "right" && !a && p
+		]
+	});
+}
+function ae({ title: e, kind: t = "secondary", height: n = 48, icon: r = "external", block: i, className: a, ...o }) {
+	return /* @__PURE__ */ l("a", {
+		...o,
+		target: "_blank",
+		rel: "noopener noreferrer",
+		className: y(E.button, E[t], E[`h${n}`], i && E.block, E.link, a),
+		children: [/* @__PURE__ */ c("span", {
+			className: E.label,
+			children: e
+		}), /* @__PURE__ */ c(w, {
+			name: r,
+			size: 16
+		})]
+	});
+}
+function D({ icon: e, size: t = 36, iconSize: n = 18, iconColor: r, variant: i = "raised", className: a, style: o, type: s = "button", ...l }) {
+	return /* @__PURE__ */ c("button", {
+		...l,
+		type: s,
+		className: y(E.iconButton, i === "flat" && E.flat, a),
+		style: {
+			width: t,
+			height: t,
+			...o
+		},
+		children: /* @__PURE__ */ c(w, {
+			name: e,
+			size: n,
+			color: r
+		})
+	});
+}
+var O = {
+	card: "_card_177rl_2",
+	glass: "_glass_177rl_9",
+	dark: "_dark_177rl_27",
+	divider: "_divider_177rl_31",
+	vertical: "_vertical_177rl_39"
+};
+// src/ui/Surface.tsx
+function oe({ padding: e = 14, className: t, style: n, ...r }) {
+	return /* @__PURE__ */ c("div", {
+		...r,
+		className: y(O.card, t),
+		style: {
+			padding: e,
+			...n
+		}
+	});
+}
+function se({ dark: e, className: t, ...n }) {
+	return /* @__PURE__ */ c("div", {
+		...n,
+		className: y(O.glass, e && O.dark, t)
+	});
+}
+function ce({ vertical: e, inset: t, className: n, style: r }) {
+	return /* @__PURE__ */ c("div", {
+		"aria-hidden": "true",
+		className: y(O.divider, e && O.vertical, n),
+		style: t ? {
+			marginInline: t,
+			...r
+		} : r
+	});
+}
+var k = {
+	field: "_field_1fqpf_3",
+	frame: "_frame_1fqpf_10",
+	address: "_address_1fqpf_28",
+	withTrailing: "_withTrailing_1fqpf_32",
+	valid: "_valid_1fqpf_36",
+	invalid: "_invalid_1fqpf_40",
+	input: "_input_1fqpf_44",
+	leading: "_leading_1fqpf_70",
+	trailing: "_trailing_1fqpf_71",
+	amount: "_amount_1fqpf_80",
+	amountInvalid: "_amountInvalid_1fqpf_104",
+	amountText: "_amountText_1fqpf_109",
+	amountEmpty: "_amountEmpty_1fqpf_124"
+}, le = {
+	neutral: void 0,
+	valid: k.valid,
+	invalid: k.invalid
+};
+function ue({ label: e, error: t, trailing: n, leading: r, hint: i, hintColor: a, tone: o = "neutral", frame: s = "field", id: u, className: f, ...p }) {
+	let m = d(), h = u ?? m, g = `${h}-note`, _ = t ? /* @__PURE__ */ c(x, {
+		as: "p",
+		id: g,
+		variant: "meta",
+		color: "var(--red)",
+		selectable: !0,
+		children: t
+	}) : i ? /* @__PURE__ */ c(x, {
+		as: "p",
+		id: g,
+		variant: "meta",
+		color: a ?? "var(--dim)",
+		children: i
+	}) : null;
+	return /* @__PURE__ */ l("div", {
+		className: k.field,
+		children: [
+			e ? /* @__PURE__ */ c("label", {
+				htmlFor: h,
+				children: /* @__PURE__ */ c(x, {
+					variant: "caps",
+					color: "var(--dim)",
+					children: e
+				})
+			}) : null,
+			/* @__PURE__ */ l("div", {
+				className: y(k.frame, s === "address" && k.address, n != null && k.withTrailing, le[t ? "invalid" : o]),
+				children: [
+					r == null ? null : /* @__PURE__ */ c("span", {
+						className: k.leading,
+						children: r
+					}),
+					/* @__PURE__ */ c("input", {
+						autoComplete: "off",
+						autoCorrect: "off",
+						autoCapitalize: "none",
+						spellCheck: !1,
+						...p,
+						id: h,
+						className: y(k.input, f),
+						"aria-invalid": t || o === "invalid" ? !0 : void 0,
+						"aria-describedby": _ ? g : p["aria-describedby"]
+					}),
+					n == null ? null : /* @__PURE__ */ c("span", {
+						className: k.trailing,
+						children: n
+					})
+				]
+			}),
+			_
+		]
+	});
+}
+function de({ invalid: e, className: t, placeholder: n = "0", style: r, ...i }) {
+	let a = A(String(i.value ?? ""));
+	return /* @__PURE__ */ c("input", {
+		autoComplete: "off",
+		autoCorrect: "off",
+		spellCheck: !1,
+		...i,
+		type: "text",
+		inputMode: "decimal",
+		placeholder: n,
+		"aria-invalid": e || void 0,
+		className: y(k.amount, e && k.amountInvalid, t),
+		style: {
+			...r,
+			...j(a)
+		}
+	});
+}
+function A(e) {
+	let t = e.length;
+	return t <= 10 ? {
+		size: 25,
+		tracking: -.8
+	} : t <= 14 ? {
+		size: 21,
+		tracking: -.7
+	} : {
+		size: 18,
+		tracking: -.6
+	};
+}
+var j = (e) => ({
+	fontSize: `min(${e.size}px, ${(e.size / 3.75).toFixed(2)}vw)`,
+	letterSpacing: e.tracking
+});
+function fe({ value: e, className: t, ...n }) {
+	let r = e ?? "0", i = A(r);
+	return /* @__PURE__ */ c("span", {
+		...n,
+		className: y(k.amountText, e === null && k.amountEmpty, t),
+		style: j(i),
+		children: r
+	});
+}
+var M = {
+	track: "_track_36j7c_2",
+	knob: "_knob_36j7c_24"
+};
+// src/ui/Switch.tsx
+function pe({ checked: e, onChange: t, disabled: n, ...r }) {
+	return /* @__PURE__ */ c("button", {
+		...r,
+		type: "button",
+		role: "switch",
+		"aria-checked": e,
+		disabled: n,
+		className: M.track,
+		onClick: () => t(!e),
+		children: /* @__PURE__ */ c("span", {
+			className: M.knob,
+			"aria-hidden": "true"
+		})
+	});
+}
+var N = {
+	skeleton: "_skeleton_1ksb8_3",
+	breathe: "_breathe_1ksb8_1",
+	review: "_review_1ksb8_27",
+	row: "_row_1ksb8_33",
+	footer: "_footer_1ksb8_44"
+};
+// src/ui/Skeleton.tsx
+function P({ width: e = "100%", height: t = 14, radius: n = 8, style: r }) {
+	return /* @__PURE__ */ c("span", {
+		"aria-hidden": "true",
+		className: N.skeleton,
+		style: {
+			width: e,
+			height: t,
+			borderRadius: n,
+			...r
+		}
+	});
+}
+function me({ rows: e = 5, label: t }) {
+	return /* @__PURE__ */ l("div", {
+		className: N.review,
+		"data-testid": "review-loading",
+		role: "status",
+		children: [Array.from({ length: e }, (e, t) => /* @__PURE__ */ l("div", {
+			className: N.row,
+			children: [/* @__PURE__ */ c(P, {
+				width: t % 2 ? 72 : 88,
+				height: 12
+			}), /* @__PURE__ */ c(P, {
+				width: t % 3 == 0 ? 120 : 96,
+				height: 14
+			})]
+		}, t)), /* @__PURE__ */ l("div", {
+			className: N.footer,
+			children: [/* @__PURE__ */ c(T, { color: "var(--muted)" }), /* @__PURE__ */ c(x, {
+				variant: "meta",
+				color: "var(--muted)",
+				children: t
+			})]
+		})]
+	});
+}
+var F = {
+	wrap: "_wrap_doceg_5",
+	tip: "_tip_doceg_9",
+	tipIn: "_tipIn_doceg_1",
+	delayed: "_delayed_doceg_33"
+}, I = 8, L = 8;
+function he(e, t, n, r = "top") {
+	let i = {
+		top: e.top - I - L,
+		bottom: n.height - e.bottom - I - L
+	}, a = r === "top" ? "bottom" : "top", o = (e) => i[e] >= t.height, s = o(r) || !o(a) && i[r] >= i[a] ? r : a, c = (e.left + e.right) / 2 - t.width / 2, l = Math.max(L, Math.min(c, n.width - L - t.width));
+	return {
+		left: Math.round(l),
+		top: Math.round(s === "top" ? e.top - I - t.height : e.bottom + I),
+		side: s
+	};
+}
+var ge = () => typeof window.matchMedia != "function" || window.matchMedia("(hover: hover)").matches;
+function R({ content: e, children: t, side: n = "top", className: r }) {
+	let i = d(), a = p(null), o = p(null), [s, u] = m(!1), [h, _] = m(!1), v = s || h;
+	return f(() => {
+		if (!v) return;
+		let e = () => {
+			let e = o.current, t = a.current;
+			if (!e || !t) return;
+			let r = document.documentElement, i = he(t.getBoundingClientRect(), {
+				width: e.offsetWidth,
+				height: e.offsetHeight
+			}, {
+				width: r.clientWidth,
+				height: r.clientHeight
+			}, n);
+			e.style.left = `${i.left}px`, e.style.top = `${i.top}px`, e.dataset.side = i.side;
+		};
+		e();
+		let t = () => {
+			u(!1), e();
+		};
+		return window.addEventListener("scroll", t, !0), window.addEventListener("resize", t), () => {
+			window.removeEventListener("scroll", t, !0), window.removeEventListener("resize", t);
+		};
+	}, [
+		v,
+		n,
+		e
+	]), /* @__PURE__ */ l("span", {
+		ref: a,
+		className: y(F.wrap, r),
+		"aria-describedby": i,
+		onPointerEnter: (e) => {
+			e.pointerType !== "touch" && ge() && u(!0);
+		},
+		onPointerLeave: () => u(!1),
+		onFocus: () => _(!0),
+		onBlur: (e) => {
+			e.relatedTarget instanceof Node && a.current?.contains(e.relatedTarget) || _(!1);
+		},
+		children: [
+			t,
+			/* @__PURE__ */ c("span", {
+				role: "tooltip",
+				id: i,
+				hidden: !0,
+				children: e
+			}),
+			v ? g(/* @__PURE__ */ c("span", {
+				ref: o,
+				className: y(F.tip, s && !h && F.delayed),
+				"aria-hidden": "true",
+				children: e
+			}), document.body) : null
+		]
+	});
+}
+var z = {
+	tag: "_tag_1tdm6_2",
+	accent: "_accent_1tdm6_16",
+	green: "_green_1tdm6_20",
+	muted: "_muted_1tdm6_24",
+	amber: "_amber_1tdm6_28",
+	red: "_red_1tdm6_32"
+};
+// src/ui/Tag.tsx
+function B({ children: e, tone: t, title: n }) {
+	let r = /* @__PURE__ */ c("span", {
+		className: y(z.tag, z[t]),
+		children: e
+	});
+	return n ? /* @__PURE__ */ c(R, {
+		content: n,
+		children: r
+	}) : r;
+}
+var _e = {
+	best: {
+		tone: "accent",
+		label: "Best"
+	},
+	fastest: {
+		tone: "green",
+		label: "Fastest"
+	},
+	contracts: {
+		tone: "green",
+		label: "On-chain"
+	},
+	node: {
+		tone: "accent",
+		label: "Node"
+	},
+	api: {
+		tone: "muted",
+		label: "API"
+	},
+	warning: {
+		tone: "amber",
+		label: "Check"
+	}
+};
+function ve({ kind: e, children: t, title: n }) {
+	let r = _e[e];
+	return /* @__PURE__ */ c(B, {
+		tone: r.tone,
+		title: n,
+		children: t ?? r.label
+	});
+}
+// src/ui/breakpoint.ts
+var V = "(min-width: 640px)", H = "(min-width: 1024px)", U = () => typeof window < "u" && typeof window.matchMedia == "function";
+function W() {
+	return !U() || window.matchMedia(H).matches ? "desktop" : window.matchMedia(V).matches ? "tablet" : "phone";
+}
+function ye(e) {
+	if (!U()) return () => {};
+	let t = [window.matchMedia(V), window.matchMedia(H)];
+	for (let n of t) n.addEventListener("change", e);
+	return () => {
+		for (let n of t) n.removeEventListener("change", e);
+	};
+}
+function G() {
+	return h(ye, W, () => "desktop");
+}
+var K = { srOnly: "_srOnly_1i8rd_2" }, q = {
+	overlay: "_overlay_w07kx_3",
+	dialog: "_dialog_w07kx_10",
+	drawer: "_drawer_w07kx_26",
+	body: "_body_w07kx_37",
+	flush: "_flush_w07kx_45",
+	dialogFull: "_dialogFull_w07kx_54",
+	dialogIn: "_dialogIn_w07kx_1",
+	dialogOut: "_dialogOut_w07kx_1",
+	drawerIn: "_drawerIn_w07kx_1",
+	drawerOut: "_drawerOut_w07kx_1",
+	fadeIn: "_fadeIn_w07kx_1",
+	fadeOut: "_fadeOut_w07kx_1",
+	bottom: "_bottom_w07kx_111",
+	full: "_full_w07kx_125",
+	tall: "_tall_w07kx_128",
+	half: "_half_w07kx_131",
+	grabber: "_grabber_w07kx_135"
+};
+// src/ui/Sheet.tsx
+function J(e, t) {
+	return (n) => {
+		!n && !e && t();
+	};
+}
+function be() {
+	let e = p(null);
+	return {
+		capture() {
+			let t = typeof document < "u" ? document.activeElement : null;
+			e.current = t instanceof HTMLElement && t !== document.body ? t : null;
+		},
+		restore(t) {
+			let n = e.current;
+			e.current = null, n?.isConnected && (t.preventDefault(), n.focus({ preventScroll: !0 }));
+		}
+	};
+}
+function xe(e) {
+	return G() === "phone" ? /* @__PURE__ */ c(Ce, { ...e }) : /* @__PURE__ */ c(Se, { ...e });
+}
+function Se({ open: e, onClose: t, onClosed: n, label: r, locked: i, width: a, placement: o = "dialog", flush: s, initialFocus: u, children: d, ...f }) {
+	let p = (e) => {
+		i && e.preventDefault();
+	}, m = a ? { "--sheet-width": `${a}px` } : void 0, h = be();
+	return /* @__PURE__ */ c(_.Root, {
+		open: e,
+		onOpenChange: J(i, t),
+		children: /* @__PURE__ */ l(_.Portal, { children: [/* @__PURE__ */ c(_.Overlay, {
+			className: q.overlay,
+			"data-testid": "sheet-backdrop"
+		}), /* @__PURE__ */ l(_.Content, {
+			"data-testid": f["data-testid"],
+			"aria-modal": "true",
+			"aria-describedby": void 0,
+			className: y(q.dialog, o === "drawer" && q.drawer, o === "dialog" && s && q.dialogFull),
+			style: m,
+			onEscapeKeyDown: p,
+			onPointerDownOutside: p,
+			onInteractOutside: p,
+			onOpenAutoFocus: (e) => {
+				h.capture(), u && (e.preventDefault(), u.current?.focus());
+			},
+			onCloseAutoFocus: (e) => {
+				h.restore(e), n?.();
+			},
+			children: [/* @__PURE__ */ c(_.Title, {
+				className: K.srOnly,
+				children: r
+			}), /* @__PURE__ */ c("div", {
+				className: s ? q.flush : q.body,
+				children: d
+			})]
+		})] })
+	});
+}
+function Ce({ open: e, onClose: t, onClosed: n, label: r, locked: i, phoneHeight: a = "tall", flush: o, children: s, ...u }) {
+	let d = p(null), f = be();
+	return /* @__PURE__ */ c(v.Root, {
+		open: e,
+		onOpenChange: J(i, t),
+		dismissible: !i,
+		children: /* @__PURE__ */ l(v.Portal, { children: [/* @__PURE__ */ c(v.Overlay, {
+			className: q.overlay,
+			"data-testid": "sheet-backdrop"
+		}), /* @__PURE__ */ l(v.Content, {
+			ref: d,
+			"data-testid": u["data-testid"],
+			"aria-modal": "true",
+			"aria-describedby": void 0,
+			className: y(q.bottom, q[a]),
+			onOpenAutoFocus: (e) => {
+				f.capture(), e.preventDefault(), d.current?.focus({ preventScroll: !0 });
+			},
+			onCloseAutoFocus: (e) => {
+				f.restore(e), n?.();
+			},
+			children: [
+				/* @__PURE__ */ c("div", {
+					className: q.grabber,
+					"aria-hidden": "true"
+				}),
+				/* @__PURE__ */ c(v.Title, {
+					className: K.srOnly,
+					children: r
+				}),
+				/* @__PURE__ */ c("div", {
+					className: o ? q.flush : q.body,
+					children: s
+				})
+			]
+		})] })
+	});
+}
+var Y = {
+	header: "_header_yfvdm_2",
+	headerIcon: "_headerIcon_yfvdm_9",
+	headerText: "_headerText_yfvdm_18",
+	headerTitle: "_headerTitle_yfvdm_26",
+	tiles: "_tiles_yfvdm_30",
+	tile: "_tile_yfvdm_30",
+	tileKey: "_tileKey_yfvdm_46",
+	tileValueRow: "_tileValueRow_yfvdm_50",
+	tileValue: "_tileValue_yfvdm_50",
+	facts: "_facts_yfvdm_62",
+	fact: "_fact_yfvdm_62",
+	factKey: "_factKey_yfvdm_79",
+	factValue: "_factValue_yfvdm_83",
+	review: "_review_yfvdm_91",
+	reviewRow: "_reviewRow_yfvdm_100",
+	compact: "_compact_yfvdm_109",
+	reviewKey: "_reviewKey_yfvdm_114",
+	info: "_info_yfvdm_123",
+	reviewValue: "_reviewValue_yfvdm_150",
+	reviewValueLine: "_reviewValueLine_yfvdm_162",
+	reviewMain: "_reviewMain_yfvdm_171",
+	reviewBadge: "_reviewBadge_yfvdm_178",
+	right: "_right_yfvdm_182"
+}, we = {
+	green: "var(--green)",
+	amber: "var(--amber)",
+	red: "var(--red)"
+};
+function Te({ title: e, sub: t, icon: n, onClose: r, onBack: i }) {
+	return /* @__PURE__ */ l("div", {
+		className: Y.header,
+		children: [
+			i ? /* @__PURE__ */ c(D, {
+				icon: "back",
+				"aria-label": "Back",
+				size: 34,
+				iconSize: 15,
+				variant: "flat",
+				onClick: i,
+				"data-testid": "sheet-back"
+			}) : null,
+			n ? /* @__PURE__ */ c("span", {
+				className: Y.headerIcon,
+				children: n
+			}) : null,
+			/* @__PURE__ */ l("div", {
+				className: Y.headerText,
+				children: [/* @__PURE__ */ c(x, {
+					as: "h2",
+					variant: "title",
+					lines: 1,
+					className: Y.headerTitle,
+					children: e
+				}), t ? /* @__PURE__ */ c(x, {
+					variant: "meta",
+					color: "var(--muted)",
+					lines: 1,
+					children: t
+				}) : null]
+			}),
+			r ? /* @__PURE__ */ c(D, {
+				icon: "close",
+				"aria-label": "Close",
+				size: 34,
+				iconSize: 15,
+				variant: "flat",
+				onClick: r,
+				"data-testid": "sheet-close"
+			}) : null
+		]
+	});
+}
+function Ee({ tiles: e }) {
+	return /* @__PURE__ */ c("div", {
+		className: Y.tiles,
+		children: e.map((e) => /* @__PURE__ */ l("div", {
+			className: Y.tile,
+			children: [/* @__PURE__ */ c(x, {
+				variant: "caps",
+				color: "var(--muted)",
+				className: Y.tileKey,
+				children: e.k
+			}), /* @__PURE__ */ l("div", {
+				className: Y.tileValueRow,
+				children: [/* @__PURE__ */ c(x, {
+					weight: 600,
+					tabular: !0,
+					lines: 1,
+					selectable: !0,
+					className: Y.tileValue,
+					color: e.tone ? we[e.tone] : void 0,
+					children: e.v
+				}), e.action]
+			})]
+		}, e.k))
+	});
+}
+function De({ facts: e }) {
+	return /* @__PURE__ */ c("dl", {
+		className: Y.facts,
+		children: e.map((e) => /* @__PURE__ */ l("div", {
+			className: Y.fact,
+			children: [/* @__PURE__ */ c("dt", {
+				className: Y.factKey,
+				children: /* @__PURE__ */ c(x, {
+					variant: "small",
+					color: "var(--muted)",
+					children: e.k
+				})
+			}), /* @__PURE__ */ c("dd", {
+				className: Y.factValue,
+				children: /* @__PURE__ */ c(x, {
+					variant: "small",
+					selectable: !0,
+					children: e.v
+				})
+			})]
+		}, e.k))
+	});
+}
+function Oe({ rows: e, compact: t }) {
+	return /* @__PURE__ */ c("dl", {
+		className: y(Y.review, t && Y.compact),
+		children: e.map((e) => /* @__PURE__ */ l("div", {
+			className: Y.reviewRow,
+			children: [/* @__PURE__ */ l("dt", {
+				className: Y.reviewKey,
+				children: [/* @__PURE__ */ c(x, {
+					variant: "small",
+					color: "var(--muted)",
+					children: e.k
+				}), e.tip ? /* @__PURE__ */ c(R, {
+					content: e.tip,
+					children: /* @__PURE__ */ c("button", {
+						type: "button",
+						className: Y.info,
+						"aria-label": `About ${e.k.toLowerCase()}`,
+						children: /* @__PURE__ */ c(w, {
+							name: "info",
+							size: 13
+						})
+					})
+				}) : null]
+			}), /* @__PURE__ */ l("dd", {
+				className: Y.reviewValue,
+				children: [/* @__PURE__ */ l("span", {
+					className: Y.reviewValueLine,
+					children: [
+						/* @__PURE__ */ l("span", {
+							className: Y.reviewMain,
+							children: [e.icon, /* @__PURE__ */ c(x, {
+								variant: "small",
+								tabular: !0,
+								selectable: !0,
+								color: e.color,
+								className: Y.right,
+								"data-testid": e.testId,
+								children: e.v
+							})]
+						}),
+						e.badge ? /* @__PURE__ */ c("span", {
+							className: Y.reviewBadge,
+							children: e.badge
+						}) : null,
+						e.note ? /* @__PURE__ */ c(x, {
+							variant: "meta",
+							tabular: !0,
+							selectable: !0,
+							color: "var(--dim)",
+							className: Y.right,
+							children: e.note
+						}) : null
+					]
+				}), e.sub ? /* @__PURE__ */ c(x, {
+					variant: "meta",
+					tabular: !0,
+					selectable: !0,
+					color: "var(--dim)",
+					className: Y.right,
+					children: e.sub
+				}) : null]
+			})]
+		}, e.k))
+	});
+}
+var ke = {
+	chip: "_chip_16pv1_3",
+	sm: "_sm_16pv1_25",
+	md: "_md_16pv1_35"
+};
+// src/ui/Chip.tsx
+function Ae({ label: e, size: t = "md", className: n, type: r = "button", ...i }) {
+	return /* @__PURE__ */ c("button", {
+		...i,
+		type: r,
+		className: y(ke.chip, ke[t], n),
+		children: e
+	});
+}
+// src/ui/CopyButton.tsx
+async function je(e) {
+	try {
+		return navigator.clipboard?.writeText ? (await navigator.clipboard.writeText(e), !0) : !1;
+	} catch {
+		return !1;
+	}
+}
+function Me({ value: e, label: t, size: n = 32, ...r }) {
+	let [i, a] = m("idle"), o = p(void 0);
+	u(() => () => clearTimeout(o.current), []);
+	let d = () => {
+		je(e).then((e) => {
+			a(e ? "copied" : "failed"), clearTimeout(o.current), o.current = setTimeout(() => a("idle"), 1600);
+		});
+	}, f = i === "copied" ? "Copied" : i === "failed" ? "Couldn't copy — select the text instead" : "", h = r["aria-label"] ?? "Copy";
+	return /* @__PURE__ */ l(s, { children: [t ? /* @__PURE__ */ c(Ae, {
+		label: i === "copied" ? "Copied" : t,
+		onClick: d,
+		"data-testid": r["data-testid"],
+		"aria-label": t === h ? void 0 : h
+	}) : /* @__PURE__ */ c(D, {
+		icon: i === "copied" ? "check" : "copy",
+		iconColor: i === "copied" ? "var(--green)" : i === "failed" ? "var(--red)" : void 0,
+		iconSize: n <= 32 ? 15 : 18,
+		size: n,
+		variant: "flat",
+		"aria-label": h,
+		onClick: d,
+		"data-testid": r["data-testid"]
+	}), /* @__PURE__ */ c("span", {
+		className: K.srOnly,
+		role: "status",
+		"aria-live": "polite",
+		children: f
+	})] });
+}
+var X = {
+	region: "_region_1kh1y_2",
+	toast: "_toast_1kh1y_23",
+	toastIn: "_toastIn_1kh1y_1",
+	dot: "_dot_1kh1y_38",
+	green: "_green_1kh1y_46",
+	amber: "_amber_1kh1y_49",
+	red: "_red_1kh1y_52"
+}, Z = [], Ne = 1, Q = /* @__PURE__ */ new Set();
+function Pe(e) {
+	Z = e;
+	for (let e of Q) e();
+}
+function Fe(e, t = {}) {
+	let n = Ne++;
+	return Pe([...Z, {
+		id: n,
+		text: e,
+		tone: t.tone ?? "accent"
+	}].slice(-3)), setTimeout(() => Ie(n), t.ms ?? 2400), n;
+}
+function Ie(e) {
+	Z.some((t) => t.id === e) && Pe(Z.filter((t) => t.id !== e));
+}
+var Le = (e) => (Q.add(e), () => Q.delete(e)), Re = () => Z;
+function ze() {
+	let e = h(Le, Re, Re);
+	return /* @__PURE__ */ c("div", {
+		className: X.region,
+		role: "status",
+		"aria-live": "polite",
+		children: e.map((e) => /* @__PURE__ */ l("div", {
+			className: X.toast,
+			children: [/* @__PURE__ */ c("span", {
+				className: y(X.dot, e.tone !== "accent" && X[e.tone]),
+				"aria-hidden": "true"
+			}), e.text]
+		}, e.id))
+	});
+}
+// src/shell/Cp0xLogo.tsx
+function Be() {
+	return /* @__PURE__ */ l("svg", {
+		width: 1386 / 26,
+		height: "22",
+		viewBox: "0 0 63 26",
+		fill: "none",
+		role: "img",
+		"aria-label": "cp0x",
+		children: [
+			/* @__PURE__ */ c("path", {
+				d: "M6.61563 18.4589C7.05716 18.4589 7.48545 18.3882 7.90048 18.2469C8.32435 18.1057 8.69965 17.9114 9.02639 17.6641C9.35312 17.408 9.61362 17.1122 9.8079 16.7766C10.011 16.4323 10.117 16.0614 10.1258 15.664H12.4438C12.435 16.2998 12.2672 16.9091 11.9405 17.4919C11.6226 18.0659 11.1943 18.5737 10.6556 19.0152C10.117 19.4479 9.49883 19.7967 8.80121 20.0616C8.10359 20.3177 7.37506 20.4458 6.61563 20.4458C5.52946 20.4458 4.58017 20.2515 3.76775 19.863C2.95534 19.4744 2.27538 18.9534 1.72788 18.2999C1.18921 17.6376 0.783006 16.8782 0.509257 16.0216C0.235507 15.1562 0.0986328 14.2467 0.0986328 13.293V12.7366C0.0986328 11.7918 0.235507 10.8866 0.509257 10.0212C0.783006 9.15582 1.18921 8.39639 1.72788 7.74293C2.27538 7.08063 2.95534 6.55521 3.76775 6.16666C4.58017 5.77811 5.52946 5.58384 6.61563 5.58384C7.46337 5.58384 8.24046 5.72071 8.94691 5.99446C9.66219 6.25938 10.2759 6.62585 10.7881 7.09388C11.3091 7.55307 11.7153 8.10057 12.0067 8.73637C12.2981 9.37217 12.4438 10.0521 12.4438 10.7762H10.1258C10.117 10.3435 10.0198 9.93733 9.83439 9.55762C9.65778 9.16907 9.41494 8.82909 9.10586 8.53768C8.79679 8.24627 8.42591 8.01667 7.99321 7.84889C7.56934 7.68111 7.11014 7.59722 6.61563 7.59722C5.8562 7.59722 5.21598 7.75176 4.69497 8.06083C4.18279 8.36107 3.76775 8.75845 3.44985 9.25296C3.13195 9.73865 2.90235 10.2861 2.76106 10.8955C2.6286 11.5048 2.56238 12.1185 2.56238 12.7366V13.293C2.56238 13.9199 2.6286 14.5425 2.76106 15.1606C2.90235 15.77 3.12753 16.3219 3.43661 16.8164C3.75451 17.3021 4.16955 17.6994 4.68172 18.0085C5.20273 18.3088 5.84737 18.4589 6.61563 18.4589Z",
+				fill: "#EEEEEE"
+			}),
+			/* @__PURE__ */ c("path", {
+				d: "M28.624 13.1738C28.624 14.1981 28.5004 15.1562 28.2531 16.0481C28.0059 16.9312 27.6438 17.6994 27.167 18.3529C26.6901 19.0064 26.0984 19.5186 25.392 19.8894C24.6944 20.2603 23.8952 20.4458 22.9945 20.4458C22.1203 20.4458 21.3476 20.3045 20.6764 20.0219C20.0141 19.7393 19.4446 19.3331 18.9677 18.8033V25.6912H16.5172V5.84876H18.7558L18.875 7.41178C19.3519 6.82013 19.9258 6.36976 20.597 6.06069C21.2769 5.74279 22.0629 5.58384 22.9547 5.58384C23.8731 5.58384 24.6855 5.76487 25.392 6.12692C26.0984 6.48898 26.6901 6.99232 27.167 7.63696C27.6438 8.28159 28.0059 9.05427 28.2531 9.955C28.5004 10.8469 28.624 11.8271 28.624 12.8956V13.1738ZM26.1735 12.8956C26.1735 12.198 26.094 11.5357 25.9351 10.9087C25.785 10.2729 25.5465 9.71657 25.2198 9.23972C24.9019 8.75403 24.4957 8.3699 24.0012 8.08732C23.5067 7.80474 22.915 7.66345 22.2262 7.66345C21.4403 7.66345 20.778 7.84889 20.2393 8.21978C19.7095 8.58183 19.2856 9.04986 18.9677 9.62385V16.525C19.2856 17.0901 19.7095 17.5537 20.2393 17.9158C20.7692 18.269 21.4403 18.4456 22.2527 18.4456C22.9327 18.4456 23.5199 18.3043 24.0144 18.0218C24.5089 17.7304 24.9151 17.3418 25.233 16.8561C25.5509 16.3704 25.785 15.8097 25.9351 15.1739C26.094 14.5381 26.1735 13.8714 26.1735 13.1738V12.8956Z",
+				fill: "#EEEEEE"
+			}),
+			/* @__PURE__ */ c("path", {
+				d: "M45.0954 12.8029C45.0954 14.0303 44.9541 15.1209 44.6715 16.0746C44.389 17.0195 43.9827 17.8187 43.4529 18.4721C42.9231 19.1168 42.274 19.6069 41.5058 19.9424C40.7375 20.278 39.8588 20.4458 38.8698 20.4458C37.8896 20.4458 37.011 20.278 36.2339 19.9424C35.4656 19.6069 34.8121 19.1168 34.2735 18.4721C33.7348 17.8187 33.3198 17.0195 33.0284 16.0746C32.7458 15.1209 32.6045 14.0303 32.6045 12.8029V8.286C32.6045 7.05855 32.7458 5.97238 33.0284 5.0275C33.3109 4.0738 33.7172 3.27021 34.247 2.61674C34.7857 1.96328 35.4391 1.46876 36.2074 1.1332C36.9845 0.788807 37.8631 0.61661 38.8433 0.61661C39.8324 0.61661 40.711 0.788807 41.4793 1.1332C42.2564 1.46876 42.9098 1.96328 43.4397 2.61674C43.9783 3.27021 44.389 4.0738 44.6715 5.0275C44.9541 5.97238 45.0954 7.05855 45.0954 8.286V12.8029ZM35.0682 12.3128L42.5787 6.55079C42.4374 5.27035 42.0621 4.29898 41.4528 3.63668C40.8523 2.96555 39.9825 2.62999 38.8433 2.62999C37.5541 2.62999 36.6003 3.06711 35.9822 3.94134C35.3729 4.80674 35.0682 6.07393 35.0682 7.74292V12.3128ZM42.6317 8.89532L35.1345 14.6308C35.2846 15.8759 35.6687 16.8252 36.2869 17.4787C36.905 18.1321 37.766 18.4589 38.8698 18.4589C40.1679 18.4589 41.1172 18.0173 41.7177 17.1343C42.327 16.2512 42.6317 14.9796 42.6317 13.3195V8.89532Z",
+				fill: "#2CFFFE"
+			}),
+			/* @__PURE__ */ c("path", {
+				d: "M55.3986 11.1604L59.2266 5.84875H62.101L56.7629 12.9353L62.2467 20.1808H59.4121L55.4515 14.7235L51.491 20.1808H48.6299L54.1137 12.9353L48.7756 5.84875H51.6102L55.3986 11.1604Z",
+				fill: "#EEEEEE"
+			})
+		]
+	});
+}
+var $ = {
+	shell: "_shell_9vq21_1",
+	header: "_header_9vq21_10",
+	brand: "_brand_9vq21_46",
+	wordmark: "_wordmark_9vq21_53",
+	product: "_product_9vq21_57",
+	desktopNav: "_desktopNav_9vq21_67",
+	navLink: "_navLink_9vq21_73",
+	footer: "_footer_9vq21_90",
+	address: "_address_9vq21_91",
+	actions: "_actions_9vq21_96",
+	mobileNav: "_mobileNav_9vq21_104",
+	menu: "_menu_9vq21_108",
+	main: "_main_9vq21_141",
+	footerRow: "_footerRow_9vq21_154",
+	footerItem: "_footerItem_9vq21_163",
+	separator: "_separator_9vq21_174",
+	socials: "_socials_9vq21_179",
+	copied: "_copied_9vq21_208"
+};
+// src/shell/AppShell.tsx
+function Ve({ nav: e, onSelect: t }) {
+	return e.map(({ label: e, href: n, active: r }) => /* @__PURE__ */ c("a", {
+		className: $.navLink,
+		href: n,
+		"aria-current": r ? "page" : void 0,
+		onClick: t,
+		children: e
+	}, `${n}:${e}`));
+}
+function He({ nav: e }) {
+	let [t, n] = m(!1), r = d(), i = p(null);
+	return u(() => {
+		if (!t) return;
+		function e(e) {
+			e.key !== "Escape" || e.defaultPrevented || (n(!1), i.current?.focus());
+		}
+		return window.addEventListener("keydown", e), () => window.removeEventListener("keydown", e);
+	}, [t]), /* @__PURE__ */ l("div", {
+		className: $.mobileNav,
+		children: [/* @__PURE__ */ c(D, {
+			icon: "menu",
+			size: 40,
+			"aria-label": "Menu",
+			"aria-expanded": t,
+			"aria-controls": r,
+			onClick: (e) => {
+				i.current = e.currentTarget, n((e) => !e);
+			}
+		}), /* @__PURE__ */ c("nav", {
+			id: r,
+			className: $.menu,
+			"aria-label": "Primary",
+			hidden: !t,
+			children: /* @__PURE__ */ c(Ve, {
+				nav: e,
+				onSelect: () => n(!1)
+			})
+		})]
+	});
+}
+function Ue({ label: e, address: t }) {
+	let [n, r] = m(null);
+	u(() => {
+		if (n === null) return;
+		let e = setTimeout(() => r(null), n - Date.now());
+		return () => clearTimeout(e);
+	}, [n]);
+	async function i() {
+		if (navigator.clipboard?.writeText) {
+			try {
+				await navigator.clipboard.writeText(t);
+			} catch {
+				return;
+			}
+			r(Date.now() + 1500);
+		}
+	}
+	return /* @__PURE__ */ l("span", { children: [
+		e,
+		" ",
+		/* @__PURE__ */ c("button", {
+			type: "button",
+			className: $.address,
+			title: `Copy ${e} address`,
+			onClick: i,
+			children: t
+		}),
+		/* @__PURE__ */ c("span", {
+			className: $.copied,
+			role: "status",
+			children: n === null ? "" : "Copied"
+		})
+	] });
+}
+function We({ footerLinks: e = [], donate: t = [], socials: n = [] }) {
+	let r = /* @__PURE__ */ c("span", {
+		className: $.separator,
+		"aria-hidden": "true",
+		children: " · "
+	});
+	return /* @__PURE__ */ c("footer", {
+		className: $.footer,
+		children: /* @__PURE__ */ l("div", {
+			className: $.footerRow,
+			children: [
+				e.map(({ label: i, href: a }, o) => /* @__PURE__ */ l("span", {
+					className: $.footerItem,
+					children: [/* @__PURE__ */ c("a", {
+						href: a,
+						children: i
+					}), (o < e.length - 1 || t.length > 0 || n.length > 0) && r]
+				}, `link:${a}:${i}`)),
+				t.map(({ label: e, address: i }, a) => /* @__PURE__ */ l("span", {
+					className: $.footerItem,
+					children: [/* @__PURE__ */ c(Ue, {
+						label: e,
+						address: i
+					}), (a < t.length - 1 || n.length > 0) && r]
+				}, `donate:${e}:${i}`)),
+				n.length > 0 && /* @__PURE__ */ c("span", {
+					className: $.socials,
+					children: n.map(({ label: e, href: t, icon: n }) => /* @__PURE__ */ c("a", {
+						href: t,
+						"aria-label": e,
+						children: n
+					}, `${t}:${e}`))
+				})
+			]
+		})
+	});
+}
+function Ge({ product: e, homeHref: t = "/", nav: n, actions: r, footerLinks: i, donate: a, socials: o, children: s }) {
+	let u = G() === "phone";
+	return /* @__PURE__ */ l("div", {
+		className: $.shell,
+		children: [
+			/* @__PURE__ */ l("header", {
+				className: $.header,
+				children: [
+					/* @__PURE__ */ l("div", {
+						className: $.brand,
+						children: [/* @__PURE__ */ c("a", {
+							className: $.wordmark,
+							href: t,
+							children: /* @__PURE__ */ c(Be, {})
+						}), /* @__PURE__ */ c("span", {
+							className: $.product,
+							children: e
+						})]
+					}),
+					!u && /* @__PURE__ */ c("nav", {
+						className: $.desktopNav,
+						"aria-label": "Primary",
+						children: /* @__PURE__ */ c(Ve, { nav: n })
+					}),
+					/* @__PURE__ */ l("div", {
+						className: $.actions,
+						children: [r, u && /* @__PURE__ */ c(He, { nav: n })]
+					})
+				]
+			}),
+			/* @__PURE__ */ c("main", {
+				className: $.main,
+				children: s
+			}),
+			/* @__PURE__ */ c(We, {
+				footerLinks: i,
+				donate: a,
+				socials: o
+			})
+		]
+	});
+}
+export { de as AmountInput, fe as AmountText, Ge as AppShell, ve as Badge, ie as Button, oe as Card, Ae as Chip, Me as CopyButton, ce as Divider, De as Facts, ue as Field, se as Glass, te as ICON_NAMES, w as Icon, D as IconButton, ae as LinkButton, me as ReviewSkeleton, xe as Sheet, Te as SheetHeader, P as Skeleton, T as Spinner, pe as Switch, B as Tag, x as Text, Ee as Tiles, ze as Toaster, R as Tooltip, Oe as TxReviewCard, A as amountFontSize, o as colors, W as currentBreakpoint, Ie as dismissToast, n as fontWeights, i as radius, t as shadow, e as sheetBackground, Fe as showToast, r as space, a as type, G as useBreakpoint };

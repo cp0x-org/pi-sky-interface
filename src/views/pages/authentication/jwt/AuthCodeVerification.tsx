@@ -1,7 +1,6 @@
 import { useState } from 'react';
 
 // material-ui
-import { useTheme } from '@mui/material/styles';
 import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
@@ -10,23 +9,18 @@ import Box from '@mui/material/Box';
 // third party
 import OTPInput from 'react-otp-input';
 
-// project imports
-import { ThemeMode } from 'config';
-
 // ============================|| JWT - CODE VERIFICATION ||============================ //
 
 export default function AuthCodeVerification() {
-  const theme = useTheme();
   const [otp, setOtp] = useState<string>();
-  const borderColor = theme.palette.mode === ThemeMode.DARK ? theme.palette.grey[200] : theme.palette.grey[300];
 
   return (
     <Stack sx={{ gap: 3 }}>
       <Box
         sx={{
           '& input:focus-visible': {
-            borderColor: `${theme.palette.primary.main} !important`,
-            boxShadow: `0px 0px 0px 1px ${theme.palette.primary.main}`
+            outline: '2px solid var(--accent)',
+            outlineOffset: '2px'
           }
         }}
       >
@@ -41,9 +35,9 @@ export default function AuthCodeVerification() {
             width: '100%',
             margin: '8px',
             padding: '10px',
-            border: `1px solid ${borderColor}`,
-            borderRadius: 4,
-            outline: 'none'
+            border: 0,
+            borderRadius: 'var(--r-control)',
+            backgroundColor: 'var(--surface3)'
           }}
           renderInput={(props) => <input {...props} />}
         />

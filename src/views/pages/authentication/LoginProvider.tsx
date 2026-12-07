@@ -1,7 +1,7 @@
 import { Link as RouterLink, useSearchParams } from 'react-router-dom';
 
 // material-ui
-import { Theme, useTheme } from '@mui/material/styles';
+import { Theme } from '@mui/material/styles';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import Button from '@mui/material/Button';
 import CardMedia from '@mui/material/CardMedia';
@@ -25,7 +25,6 @@ interface LoginProps {
 // ==============================|| SOCIAL BUTTON ||============================== //
 
 export default function LoginProvider({ currentLoginWith }: LoginProps) {
-  const theme = useTheme();
   const downLG = useMediaQuery((theme: Theme) => theme.breakpoints.down('lg'));
 
   const [searchParams] = useSearchParams();
@@ -67,11 +66,6 @@ export default function LoginProvider({ currentLoginWith }: LoginProps) {
         .map((button) => (
           <Tooltip title={button.name} key={button.name}>
             <Button
-              sx={{
-                borderColor: theme.palette.grey[300],
-                color: theme.palette.grey[900],
-                '&:hover': { borderColor: theme.palette.primary[400], backgroundColor: theme.palette.primary[100] }
-              }}
               variant="outlined"
               color="secondary"
               startIcon={<CardMedia component="img" src={button.icon} alt={button.name} />}

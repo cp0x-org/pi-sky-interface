@@ -1,5 +1,6 @@
-import { useEffect } from 'react';
-import { Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { useEffect, type MouseEvent } from 'react';
+import { Outlet, useHref, useLocation, useNavigate } from 'react-router-dom';
+import { AppShell } from '@cp0x/pi-ui';
 
 // third party
 import { useIntl } from 'react-intl';
@@ -7,19 +8,17 @@ import { useIntl } from 'react-intl';
 // material-ui
 import { useTheme } from '@mui/material/styles';
 import useMediaQuery from '@mui/material/useMediaQuery';
-import AppBar from '@mui/material/AppBar';
-import Container from '@mui/material/Container';
-import Toolbar from '@mui/material/Toolbar';
 import Box from '@mui/material/Box';
 
 // project imports
-import Footer from './Footer';
-import Header from './Header';
-import MainContentStyled from './MainContentStyled';
+import { donate, footerLinks, socials } from './Footer';
+import { menuItems } from './Header/MenuItems';
+import LocalizationSection from './Header/LocalizationSection';
+import ConnectButtonCustom from 'components/ConnectButtonCustom';
 import Loader from 'ui-component/Loader';
 import Breadcrumbs from 'ui-component/extended/Breadcrumbs';
+import { STICKY_TOP, VALUE_CARD_PAD_RIGHT, WIDE_STEPS } from '../wideLayout';
 
-import { MenuOrientation } from 'config';
 import useConfig from 'hooks/useConfig';
 import { handlerDrawerOpen, useGetMenuMaster } from 'api/menu';
 import Tabs from '@mui/material/Tabs';
@@ -29,7 +28,34 @@ import { ReactComponent as SavingsSvg } from 'assets/images/sky/savings.svg';
 import { ReactComponent as UpgradeSvg } from 'assets/images/sky/upgrade.svg';
 import { ReactComponent as StakeSvg } from 'assets/images/sky/stake.svg';
 import { ReactComponent as ExpertSvg } from 'assets/images/sky/expertlogo.svg';
-import MainCard from '../../ui-component/cards/MainCard';
+
+const [wideStep, railStep] = WIDE_STEPS;
+const wideQuery = `(min-width: ${wideStep.minWidth}px)`;
+const railQuery = `(min-width: ${railStep.minWidth}px)`;
+const wideMedia = `@media ${wideQuery}`;
+const railMedia = `@media ${railQuery}`;
+
+const widePageStyles = Object.fromEntries(
+  WIDE_STEPS.map((step) => [
+    `@media (min-width: ${step.minWidth}px)`,
+    {
+      '--page-max-w': `${step.page}px`,
+      '--page-pad-x': `${step.padX}px`,
+      '--page-pad-top': `${step.padTop}px`,
+      '--rail-w': `${step.rail}px`,
+      '--rail-gap': `${step.railGap}px`,
+      '--action-card-w': `${step.action}px`,
+      '--summary-card-w': `${step.summary}px`,
+      '--expert-action-w': `${step.expertAction}px`,
+      '--expert-summary-w': `${step.expertSummary}px`,
+      '--card-gap': `${step.cardGap}px`,
+      '--stake-summary-w': `${step.stakeSummary}px`,
+      '--stake-gap': `${step.stakeGap}px`,
+      '--rewards-gap': `${step.rewardsGap}px`,
+      '--value-card-pad-right': `${VALUE_CARD_PAD_RIGHT}px`
+    }
+  ])
+);
 
 // ==============================|| MAIN LAYOUT ||============================== //
 
@@ -37,55 +63,70 @@ export default function MainLayout() {
   const theme = useTheme();
   const intl = useIntl();
   const downMD = useMediaQuery(theme.breakpoints.down('md'));
+  const verticalRail = useMediaQuery(railQuery);
 
-  const { borderRadius, container, miniDrawer, menuOrientation } = useConfig();
-  const { menuMaster, menuMasterLoading } = useGetMenuMaster();
-  const drawerOpen = menuMaster?.isDashboardDrawerOpened;
+  const { miniDrawer } = useConfig();
+  const { menuMasterLoading } = useGetMenuMaster();
 
   const tabs = [
     {
       label: intl.formatMessage({ id: 'nav.rewards' }),
       path: 'rewards',
-      iconPosition: 'top',
       icon: <RewardSvg width="24" height="24" aria-hidden />
     },
     {
       label: intl.formatMessage({ id: 'nav.savings' }),
       path: 'savings',
-      iconPosition: 'top',
       icon: <SavingsSvg width="24" height="24" aria-hidden />
     },
     {
       label: intl.formatMessage({ id: 'nav.upgrade' }),
       path: 'upgrade',
-      iconPosition: 'top',
       icon: <UpgradeSvg width="24" height="24" aria-hidden />
     },
     {
       label: intl.formatMessage({ id: 'nav.stake' }),
       path: 'stake',
-      iconPosition: 'top',
       icon: <StakeSvg width="24" height="24" aria-hidden />
     },
     {
       label: intl.formatMessage({ id: 'nav.expert' }),
       path: 'expert',
-      iconPosition: 'top',
       icon: <ExpertSvg width="24" height="24" aria-hidden />
     }
   ];
 
   const navigate = useNavigate();
   const location = useLocation();
+  const homeHref = useHref('/');
   const currentTabIndex = tabs.findIndex((tab) => location.pathname.includes(tab.path));
 
   const handleChange = (event: React.SyntheticEvent, newValue: number) => {
     navigate(`/${tabs[newValue].path}`);
   };
 
-  // const handleMainTabChange = (event: React.SyntheticEvent, newValue: number) => {
-  //   setMainTab(newValue);
-  // };
+  const nav = menuItems.map(({ titleId, href }) => ({
+    label: intl.formatMessage({ id: titleId }),
+    href: href === '/' ? homeHref : href
+  }));
+
+  const handleShellClick = (event: MouseEvent<HTMLDivElement>) => {
+    if (!(event.target instanceof Element)) return;
+    const link = event.target.closest<HTMLAnchorElement>('a[href]');
+    const shellSection = link?.closest('header, footer');
+    if (!link || shellSection?.parentElement?.parentElement !== event.currentTarget) return;
+
+    const href = link.getAttribute('href');
+    // AppShell renders anchors. Preserve the original targets and in-app Home navigation.
+    if (menuItems.some((item) => item.opensInNewTab && item.href === href) || socials.some((item) => item.href === href)) {
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+    }
+    if (href === homeHref && !event.defaultPrevented && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+      event.preventDefault();
+      navigate('/');
+    }
+  };
 
   useEffect(() => {
     handlerDrawerOpen(!miniDrawer);
@@ -95,45 +136,111 @@ export default function MainLayout() {
     downMD && handlerDrawerOpen(false);
   }, [downMD]);
 
-  const isHorizontal = menuOrientation === MenuOrientation.HORIZONTAL && !downMD;
-
   if (menuMasterLoading) return <Loader />;
 
   return (
-    <Box sx={{ display: 'flex' }}>
-      {/* header */}
-      <AppBar enableColorOnDark position="fixed" color="inherit" elevation={0} sx={{ bgcolor: 'background.default' }}>
-        <Toolbar sx={{ p: isHorizontal ? 1.25 : 2 }}>
-          <Header />
-        </Toolbar>
-      </AppBar>
-
-      {/* main content */}
-      <MainContentStyled {...{ borderRadius, menuOrientation, open: drawerOpen, marginTop: 80 }}>
-        <Container
-          maxWidth={container ? 'md' : false}
-          sx={{ ...(!container && { px: { xs: 0 } }), minHeight: 'calc(100vh - 228px)', display: 'flex', flexDirection: 'column' }}
+    <div className="sky-shell" onClick={handleShellClick}>
+      <AppShell
+        product="Sky"
+        homeHref={homeHref}
+        nav={nav}
+        actions={
+          <>
+            <LocalizationSection />
+            <ConnectButtonCustom chainStatus="icon" showBalance={false} />
+          </>
+        }
+        donate={donate}
+        socials={socials}
+        footerLinks={footerLinks}
+      >
+        <Box
+          data-ui="page"
+          sx={{
+            '--page-gutter': '20px',
+            width: 'calc(100% - 2 * var(--page-gutter))',
+            maxWidth: '1200px',
+            containerType: 'inline-size',
+            containerName: 'sky-page',
+            mx: 'auto',
+            py: { xs: 2, sm: 3 },
+            '@media (min-width: 1024px)': { '--page-gutter': '32px' },
+            ...widePageStyles,
+            [wideMedia]: {
+              ...widePageStyles[wideMedia],
+              width: 'min(var(--page-max-w), calc(100% - 2 * var(--page-pad-x)))',
+              maxWidth: 'none',
+              pt: 'var(--page-pad-top)',
+              pb: '32px'
+            },
+            [railMedia]: {
+              ...widePageStyles[railMedia],
+              display: 'grid',
+              gridTemplateColumns: 'var(--rail-w) minmax(0, 1fr)',
+              columnGap: 'var(--rail-gap)',
+              alignItems: 'start',
+              '& > :not(.MuiTabs-root, #main-content)': { gridColumn: '1 / -1' },
+              '& > p:empty': { display: 'none' }
+            }
+          }}
         >
-          {/* breadcrumb */}
           <Breadcrumbs />
-          {/*<Outlet />*/}
-
-          <MainCard>
-            <Box sx={{ width: '100%' }}>
-              <Tabs value={currentTabIndex} onChange={handleChange} centered aria-label={intl.formatMessage({ id: 'nav.mainSections' })}>
-                {tabs.map((tab, index) => (
-                  <Tab key={tab.path} label={tab.label} icon={tab.icon} aria-current={currentTabIndex === index ? 'page' : undefined} />
-                ))}
-              </Tabs>
-              <Box id="main-content" sx={{ p: 3 }}>
-                <Outlet />
-              </Box>
-            </Box>
-          </MainCard>
-        </Container>
-        {/* footer */}
-        <Footer />
-      </MainContentStyled>
-    </Box>
+          <Tabs
+            value={currentTabIndex === -1 ? false : currentTabIndex}
+            onChange={handleChange}
+            orientation={verticalRail ? 'vertical' : 'horizontal'}
+            variant={verticalRail ? 'standard' : 'fullWidth'}
+            slotProps={verticalRail ? { scroller: { style: { overflow: 'visible' } } } : undefined}
+            aria-label={intl.formatMessage({ id: 'nav.mainSections' })}
+            sx={{
+              '& .MuiTab-root': {
+                minWidth: { xs: 0, sm: 90 },
+                px: { xs: 0.25, sm: 2 },
+                fontSize: { xs: 'var(--t-caps-size)', sm: 'var(--t-small-size)' }
+              },
+              [railMedia]: {
+                gridColumn: 1,
+                position: 'sticky',
+                top: `${STICKY_TOP}px`,
+                minHeight: 0,
+                overflow: 'visible',
+                '& .MuiTabs-list': { gap: '6px' },
+                '& .MuiTabs-indicator': { display: 'none' },
+                '& .MuiTab-root': {
+                  justifyContent: 'flex-start',
+                  gap: '12px',
+                  maxWidth: 'none',
+                  minWidth: 0,
+                  minHeight: '48px',
+                  padding: '10px 16px',
+                  textAlign: 'left',
+                  '& > .MuiTab-icon': { margin: 0, width: '20px', height: '20px', flex: 'none' }
+                }
+              }
+            }}
+          >
+            {tabs.map((tab, index) => (
+              <Tab
+                key={tab.path}
+                label={tab.label}
+                icon={tab.icon}
+                iconPosition={verticalRail ? 'start' : 'top'}
+                aria-current={currentTabIndex === index ? 'page' : undefined}
+              />
+            ))}
+          </Tabs>
+          <Box
+            id="main-content"
+            sx={{
+              pt: 3,
+              [wideMedia]: { '& > .MuiBox-root > .MuiTypography-h4': { maxWidth: '66ch' } },
+              [railMedia]: { gridColumn: 2, minWidth: 0, pt: 0 }
+            }}
+          >
+            <Outlet />
+          </Box>
+        </Box>
+      </AppShell>
+    </div>
   );
 }
