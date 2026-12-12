@@ -13,8 +13,8 @@ import Box from '@mui/material/Box';
 // project imports
 import { donate, footerLinks, socials } from './Footer';
 import { menuItems } from './Header/MenuItems';
-import LocalizationSection from './Header/LocalizationSection';
 import ConnectButtonCustom from 'components/ConnectButtonCustom';
+import LanguageSwitcher from 'components/LanguageSwitcher';
 import Loader from 'ui-component/Loader';
 import Breadcrumbs from 'ui-component/extended/Breadcrumbs';
 import { STICKY_TOP, VALUE_CARD_PAD_RIGHT, WIDE_STEPS } from '../wideLayout';
@@ -105,9 +105,10 @@ export default function MainLayout() {
     navigate(`/${tabs[newValue].path}`);
   };
 
-  const nav = menuItems.map(({ titleId, href }) => ({
+  const nav = menuItems.map(({ titleId, href, opensInNewTab }) => ({
     label: intl.formatMessage({ id: titleId }),
-    href: href === '/' ? homeHref : href
+    href: href === '/' ? homeHref : href,
+    newTab: opensInNewTab === true
   }));
 
   const handleShellClick = (event: MouseEvent<HTMLDivElement>) => {
@@ -117,11 +118,7 @@ export default function MainLayout() {
     if (!link || shellSection?.parentElement?.parentElement !== event.currentTarget) return;
 
     const href = link.getAttribute('href');
-    // AppShell renders anchors. Preserve the original targets and in-app Home navigation.
-    if (menuItems.some((item) => item.opensInNewTab && item.href === href) || socials.some((item) => item.href === href)) {
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-    }
+    // AppShell renders anchors (new-tab links carry their target); a plain click on Home navigates inside the app.
     if (href === homeHref && !event.defaultPrevented && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
       event.preventDefault();
       navigate('/');
@@ -144,9 +141,17 @@ export default function MainLayout() {
         product="Sky"
         homeHref={homeHref}
         nav={nav}
+        labels={{
+          menu: intl.formatMessage({ id: 'menu.open' }),
+          closeMenu: intl.formatMessage({ id: 'menu.close' }),
+          nav: intl.formatMessage({ id: 'nav.siteLinks' }),
+          copied: intl.formatMessage({ id: 'common.copied' }),
+          copyFailed: intl.formatMessage({ id: 'common.addressCopyFailed' }),
+          copyAddress: (label) => intl.formatMessage({ id: 'common.copyAddressAria' }, { address: label })
+        }}
         actions={
           <>
-            <LocalizationSection />
+            <LanguageSwitcher />
             <ConnectButtonCustom chainStatus="icon" showBalance={false} />
           </>
         }
@@ -185,18 +190,23 @@ export default function MainLayout() {
           }}
         >
           <Breadcrumbs />
+          {/* Below the rail breakpoint, the tab row wraps instead of scrolling. */}
           <Tabs
             value={currentTabIndex === -1 ? false : currentTabIndex}
             onChange={handleChange}
             orientation={verticalRail ? 'vertical' : 'horizontal'}
-            variant={verticalRail ? 'standard' : 'fullWidth'}
+            variant="standard"
             slotProps={verticalRail ? { scroller: { style: { overflow: 'visible' } } } : undefined}
             aria-label={intl.formatMessage({ id: 'nav.mainSections' })}
             sx={{
+              '& .MuiTabs-list': { flexWrap: 'wrap' },
               '& .MuiTab-root': {
-                minWidth: { xs: 0, sm: 90 },
-                px: { xs: 0.25, sm: 2 },
-                fontSize: { xs: 'var(--t-caps-size)', sm: 'var(--t-small-size)' }
+                flex: '1 1 0',
+                minWidth: 'max-content',
+                maxWidth: 'none',
+                px: { xs: 0, sm: 2 },
+                fontSize: { xs: 'var(--t-body-size)', sm: 'var(--t-nav-size)' },
+                whiteSpace: 'nowrap'
               },
               [railMedia]: {
                 gridColumn: 1,
@@ -204,9 +214,10 @@ export default function MainLayout() {
                 top: `${STICKY_TOP}px`,
                 minHeight: 0,
                 overflow: 'visible',
-                '& .MuiTabs-list': { gap: '6px' },
+                '& .MuiTabs-list': { gap: '6px', flexWrap: 'nowrap' },
                 '& .MuiTabs-indicator': { display: 'none' },
                 '& .MuiTab-root': {
+                  flex: 'none',
                   justifyContent: 'flex-start',
                   gap: '12px',
                   maxWidth: 'none',
@@ -214,6 +225,7 @@ export default function MainLayout() {
                   minHeight: '48px',
                   padding: '10px 16px',
                   textAlign: 'left',
+                  whiteSpace: 'normal',
                   '& > .MuiTab-icon': { margin: 0, width: '20px', height: '20px', flex: 'none' }
                 }
               }

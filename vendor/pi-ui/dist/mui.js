@@ -1,8 +1,8 @@
-import { i as e, r as t, t as n } from "./tokens-MPjTFPEE.mjs";
-import { a as r, i, n as a, r as o, t as s } from "./design-D2byIv2X.mjs";
-import { createTheme as c } from "@mui/material/styles";
+import { i as e, r as t, t as n } from "./tokens-s3T2YOgm.mjs";
+import { a as r, i, n as a, o, r as s, t as c } from "./design-BnlYMiEM.mjs";
+import { createTheme as l } from "@mui/material/styles";
 // src/mui/overrides/buttons.ts
-var l = {
+var u = {
 	backgroundColor: n.surface2,
 	color: n.ink,
 	boxShadow: e.button,
@@ -16,7 +16,7 @@ var l = {
 		color: n.ink,
 		boxShadow: e.button
 	}
-}, u = {
+}, d = {
 	MuiButtonBase: {
 		defaultProps: { disableRipple: !0 },
 		styleOverrides: { root: {
@@ -36,7 +36,7 @@ var l = {
 		},
 		sizeSmall: { minHeight: 40 },
 		sizeLarge: { minHeight: 54 },
-		contained: l,
+		contained: u,
 		containedPrimary: {
 			backgroundColor: n.accent,
 			color: n.onAccent,
@@ -48,10 +48,10 @@ var l = {
 			"&.Mui-focusVisible": { boxShadow: e.buttonAccent }
 		},
 		outlined: {
-			...l,
+			...u,
 			border: 0,
 			"&.Mui-disabled": {
-				...l["&.Mui-disabled"],
+				...u["&.Mui-disabled"],
 				border: 0
 			}
 		},
@@ -81,34 +81,35 @@ var l = {
 			}
 		} }
 	}
-}, d = {
+}, f = {
 	color: n.accent,
 	backgroundColor: n.accentBg
-}, f = {
+}, p = {
 	color: n.green,
 	backgroundColor: n.greenBg
-}, p = {
-	color: n.amber,
-	backgroundColor: s
 }, m = {
-	color: n.red,
-	backgroundColor: i
+	color: n.amber,
+	backgroundColor: c
 }, h = {
+	color: n.red,
+	backgroundColor: r
+}, g = {
 	color: n.muted,
 	backgroundColor: n.surface3
-}, g = {
+}, _ = {
 	MuiChip: { styleOverrides: {
 		root: {
-			...r("tag"),
-			...h,
+			...o("tag"),
+			...g,
 			height: "auto",
 			border: 0,
 			borderRadius: t.tag,
-			"&.MuiChip-colorPrimary, &.MuiChip-colorInfo": d,
-			"&.MuiChip-colorSuccess": f,
-			"&.MuiChip-colorWarning": p,
-			"&.MuiChip-colorError": m,
+			"&.MuiChip-colorPrimary, &.MuiChip-colorInfo": f,
+			"&.MuiChip-colorSuccess": p,
+			"&.MuiChip-colorWarning": m,
+			"&.MuiChip-colorError": h,
 			"&.MuiChip-clickable:hover, &.MuiChip-deletable:hover": { backgroundColor: n.menuHover },
+			"&.MuiChip-colorDefault.MuiChip-clickable:hover, &.MuiChip-colorDefault.MuiChip-deletable:hover": { color: n.ink2 },
 			"&.Mui-focusVisible, &:active": { boxShadow: "none" },
 			"& .MuiChip-icon, & .MuiChip-deleteIcon": { color: "inherit" },
 			"&.Mui-disabled": { opacity: .45 }
@@ -120,10 +121,10 @@ var l = {
 			border: 0,
 			borderRadius: t.control,
 			boxShadow: "none",
-			"&.MuiAlert-colorInfo": d,
-			"&.MuiAlert-colorSuccess": f,
-			"&.MuiAlert-colorWarning": p,
-			"&.MuiAlert-colorError": m,
+			"&.MuiAlert-colorInfo": f,
+			"&.MuiAlert-colorSuccess": p,
+			"&.MuiAlert-colorWarning": m,
+			"&.MuiAlert-colorError": h,
 			"& .MuiAlert-icon": {
 				color: "inherit",
 				opacity: 1
@@ -132,17 +133,17 @@ var l = {
 		action: { "& .MuiIconButton-root": { color: "inherit" } }
 	} },
 	MuiSnackbarContent: { styleOverrides: { root: {
-		...d,
+		...f,
 		borderRadius: t.control,
 		boxShadow: e.menu
 	} } }
-}, _ = {
+}, v = {
 	backgroundColor: n.surface1,
 	color: n.ink,
 	border: 0,
 	borderRadius: `${t.control}px`
-}, v = {
-	..._,
+}, y = {
+	...v,
 	"&.Mui-focused": {
 		outline: a,
 		outlineOffset: 1
@@ -152,19 +153,19 @@ var l = {
 		backgroundColor: n.surface1
 	},
 	"&:hover": { backgroundColor: n.surface1 }
-}, y = {
-	...v,
-	"&.Mui-error": { boxShadow: `inset 0 0 0 1px ${n.red}` }
 }, b = {
+	...y,
+	"&.Mui-error": { boxShadow: `inset 0 0 0 1px ${n.red}` }
+}, x = {
 	select: { "&:focus, &:focus-visible": {
 		backgroundColor: "transparent",
 		outline: "none"
 	} },
 	icon: { color: n.muted }
-}, x = {
+}, S = {
 	MuiOutlinedInput: { styleOverrides: {
 		root: {
-			...v,
+			...y,
 			"& .MuiOutlinedInput-notchedOutline, &:hover .MuiOutlinedInput-notchedOutline, &.Mui-focused .MuiOutlinedInput-notchedOutline": { borderWidth: 0 },
 			"&.Mui-error .MuiOutlinedInput-notchedOutline": { border: `1px solid ${n.red}` }
 		},
@@ -173,13 +174,13 @@ var l = {
 	MuiInput: {
 		defaultProps: { disableUnderline: !0 },
 		styleOverrides: {
-			root: y,
+			root: b,
 			input: { paddingInline: 14 }
 		}
 	},
 	MuiFilledInput: {
 		defaultProps: { disableUnderline: !0 },
-		styleOverrides: { root: y }
+		styleOverrides: { root: b }
 	},
 	MuiInputBase: { styleOverrides: { input: {
 		caretColor: n.accent,
@@ -201,30 +202,33 @@ var l = {
 			paddingInline: 4
 		} }
 	} },
-	MuiSelect: { styleOverrides: b },
-	MuiNativeSelect: { styleOverrides: b }
-}, S = {
+	MuiSelect: { styleOverrides: x },
+	MuiNativeSelect: { styleOverrides: x }
+}, C = {
 	color: n.accent,
 	backgroundColor: n.accentBg,
 	boxShadow: `inset 0 0 0 1px ${n.accentBorder}`
-}, C = {
+}, w = {
 	color: n.muted,
 	border: 0,
 	borderRadius: t.control,
-	"&:hover": { backgroundColor: n.menuHover },
-	"&.Mui-selected, &.Mui-selected:hover": S,
+	"&:hover": {
+		backgroundColor: n.menuHover,
+		color: n.ink2
+	},
+	"&.Mui-selected, &.Mui-selected:hover": C,
 	"&.Mui-disabled": {
 		color: n.muted,
 		border: 0
 	}
-}, w = {
+}, T = {
 	MuiTabs: { styleOverrides: {
 		root: { border: 0 },
 		indicator: { display: "none" },
 		list: { gap: 4 }
 	} },
 	MuiTab: { styleOverrides: { root: {
-		...C,
+		...w,
 		"&:focus-visible, &.Mui-focusVisible": { outlineOffset: -2 }
 	} } },
 	MuiToggleButtonGroup: { styleOverrides: {
@@ -249,7 +253,7 @@ var l = {
 			margin: 0
 		} }
 	} },
-	MuiToggleButton: { styleOverrides: { root: C } },
+	MuiToggleButton: { styleOverrides: { root: w } },
 	MuiSwitch: { styleOverrides: { root: {
 		width: 44,
 		height: 44,
@@ -300,32 +304,50 @@ var l = {
 			}
 		}]
 	} } }
-}, T = {
+}, E = {
 	backgroundColor: n.menu,
 	backgroundImage: "none",
 	border: 0,
 	borderRadius: t.control,
 	boxShadow: e.menu
-}, E = {
-	MuiMenu: { styleOverrides: { paper: T } },
-	MuiPopover: { styleOverrides: { paper: T } },
+}, D = {
+	MuiMenu: { styleOverrides: { paper: E } },
+	MuiPopover: { styleOverrides: { paper: {
+		...E,
+		zoom: "calc(1 / var(--ui-zoom, 1))",
+		"& > *": { zoom: "var(--ui-zoom, 1)" }
+	} } },
 	MuiMenuItem: { styleOverrides: { root: {
 		"&:hover, &.Mui-focusVisible": { backgroundColor: n.menuHover },
-		"&.Mui-selected, &.Mui-selected:hover, &.Mui-selected.Mui-focusVisible": S,
+		"&.Mui-selected, &.Mui-selected:hover, &.Mui-selected.Mui-focusVisible": C,
 		"&:focus-visible, &.Mui-focusVisible": { outlineOffset: -2 }
 	} } },
-	MuiAutocomplete: { styleOverrides: {
-		paper: T,
-		listbox: { "& .MuiAutocomplete-option": {
-			"&:hover, &.Mui-focused, &.Mui-focusVisible": { backgroundColor: n.menuHover },
-			"&[aria-selected=\"true\"], &[aria-selected=\"true\"].Mui-focused, &[aria-selected=\"true\"].Mui-focusVisible": S,
-			"&.Mui-focusVisible": {
-				outline: a,
-				outlineOffset: -2
-			}
-		} }
-	} },
+	MuiAutocomplete: {
+		defaultProps: { slotProps: { popper: { placement: "bottom-start" } } },
+		styleOverrides: {
+			popper: {
+				zoom: "calc(1 / var(--ui-zoom, 1))",
+				"& > *": {
+					zoom: "var(--ui-zoom, 1)",
+					width: "calc(100% * var(--ui-zoom, 1))"
+				}
+			},
+			paper: E,
+			listbox: { "& .MuiAutocomplete-option": {
+				"&:hover, &.Mui-focused, &.Mui-focusVisible": { backgroundColor: n.menuHover },
+				"&[aria-selected=\"true\"], &[aria-selected=\"true\"].Mui-focused, &[aria-selected=\"true\"].Mui-focusVisible": C,
+				"&.Mui-focusVisible": {
+					outline: a,
+					outlineOffset: -2
+				}
+			} }
+		}
+	},
 	MuiTooltip: { styleOverrides: {
+		popper: {
+			zoom: "calc(1 / var(--ui-zoom, 1))",
+			"& > *": { zoom: "var(--ui-zoom, 1)" }
+		},
 		tooltip: {
 			backgroundColor: n.menu,
 			color: n.ink,
@@ -334,21 +356,21 @@ var l = {
 		},
 		arrow: { color: n.menu }
 	} }
-}, D = {
+}, O = {
 	backgroundColor: n.surface1,
 	backgroundImage: "none",
 	border: 0,
 	borderRadius: t.card,
 	boxShadow: e.card
-}, O = {
+}, k = {
 	MuiCssBaseline: { styleOverrides: { body: {
 		backgroundColor: n.bg,
-		fontFamily: o
+		fontFamily: s
 	} } },
-	MuiPaper: { styleOverrides: { root: D } },
-	MuiCard: { styleOverrides: { root: D } },
+	MuiPaper: { styleOverrides: { root: O } },
+	MuiCard: { styleOverrides: { root: O } },
 	MuiDialog: { styleOverrides: { paper: {
-		...D,
+		...O,
 		backgroundColor: n.bg,
 		boxShadow: e.sheet
 	} } },
@@ -356,29 +378,30 @@ var l = {
 	MuiTableCell: { styleOverrides: {
 		root: { borderBottom: `1px solid ${n.divider}` },
 		head: {
-			...r("caps"),
+			...o("caps"),
 			color: n.muted
 		},
 		stickyHeader: { backgroundColor: n.surface1 }
 	} },
 	MuiTableRow: { styleOverrides: { root: {
-		"&:not(.MuiTableRow-head, .MuiTableRow-footer):hover": { backgroundColor: n.menuHover },
+		"&:not(.MuiTableRow-head, .MuiTableRow-footer):hover": { backgroundColor: n.surface3Alt },
+		"&.MuiTableRow-hover:hover": { backgroundColor: n.surface3Alt },
 		"&.Mui-selected, &.Mui-selected:hover": { backgroundColor: n.accentBg },
-		"&:last-child > .MuiTableCell-body, &:last-child > .MuiTableCell-footer": { borderBottom: 0 }
+		"&:last-child > .MuiTableCell-body, &:last-child > .MuiTableCell-footer": { borderBottomColor: "transparent" }
 	} } }
 };
 // src/mui/index.ts
-function k(a) {
-	let l = {
-		light: s,
+function A(a) {
+	let u = {
+		light: c,
 		main: n.amber,
 		dark: n.amber,
 		contrastText: n.onAccent
-	}, d = { borderRadius: `${t.chip}px` }, f = {
-		...r("caps"),
+	}, f = { borderRadius: `${t.chip}px` }, p = {
+		...o("caps"),
 		color: n.muted
 	};
-	return c({
+	return l({
 		direction: a?.direction ?? "ltr",
 		palette: {
 			mode: "dark",
@@ -398,8 +421,13 @@ function k(a) {
 				dark: n.muted,
 				contrastText: n.bg
 			},
-			orange: { ...l },
-			warning: l,
+			orange: {
+				light: i,
+				main: n.orange,
+				dark: n.orange,
+				contrastText: n.onAccent
+			},
+			warning: u,
 			success: {
 				light: n.greenBg,
 				main: n.green,
@@ -407,7 +435,7 @@ function k(a) {
 				contrastText: n.onAccent
 			},
 			error: {
-				light: i,
+				light: r,
 				main: n.red,
 				dark: n.red,
 				contrastText: n.onAccent
@@ -462,49 +490,49 @@ function k(a) {
 			}
 		},
 		typography: {
-			fontFamily: o,
+			fontFamily: s,
 			fontWeightLight: 400,
 			fontWeightRegular: 400,
 			fontWeightMedium: 500,
 			fontWeightBold: 700,
-			h1: r("hero"),
-			h2: r("amount"),
-			h3: r("title"),
-			h4: r("title"),
-			h5: r("title"),
-			h6: r("title"),
-			subtitle1: r("listTitle"),
-			subtitle2: r("bodyStrong"),
-			body1: r("body"),
-			body2: r("small"),
-			button: r("listTitle"),
-			caption: r("meta"),
-			overline: r("caps"),
+			h1: o("hero"),
+			h2: o("amount"),
+			h3: o("title"),
+			h4: o("title"),
+			h5: o("title"),
+			h6: o("title"),
+			subtitle1: o("listTitle"),
+			subtitle2: o("bodyStrong"),
+			body1: o("body"),
+			body2: o("small"),
+			button: o("listTitle"),
+			caption: o("meta"),
+			overline: o("caps"),
 			customInput: {
-				...r("bodyStrong"),
-				..._,
+				...o("bodyStrong"),
+				...v,
 				padding: "13px 14px"
 			},
-			menuCaption: f,
-			subMenuCaption: { ...f },
+			menuCaption: p,
+			subMenuCaption: { ...p },
 			commonAvatar: {
-				...d,
+				...f,
 				cursor: "pointer"
 			},
 			smallAvatar: {
-				...d,
+				...f,
 				width: "22px",
 				height: "22px",
 				fontSize: "1rem"
 			},
 			mediumAvatar: {
-				...d,
+				...f,
 				width: "34px",
 				height: "34px",
 				fontSize: "1.2rem"
 			},
 			largeAvatar: {
-				...d,
+				...f,
 				width: "44px",
 				height: "44px",
 				fontSize: "1.5rem"
@@ -526,13 +554,13 @@ function k(a) {
 			error: e.card
 		},
 		components: {
-			...u,
-			...g,
-			...x,
-			...E,
-			...w,
-			...O
+			...d,
+			..._,
+			...S,
+			...D,
+			...T,
+			...k
 		}
 	});
 }
-export { k as createPiTheme };
+export { A as createPiTheme };

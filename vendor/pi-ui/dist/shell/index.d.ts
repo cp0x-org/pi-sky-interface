@@ -1,1 +1,1 @@
-export { AppShell, type AppShellProps } from "./AppShell.js";
+export { AppShell, type AppShellProps, type ShellLabels } from "./AppShell.js";

@@ -13,6 +13,10 @@ export declare const menus: {
     MuiPopover: {
         styleOverrides: {
             paper: {
+                zoom: "calc(1 / var(--ui-zoom, 1))";
+                "& > *": {
+                    zoom: string;
+                };
                 backgroundColor: "#20202b";
                 backgroundImage: string;
                 border: number;
@@ -39,7 +43,21 @@ export declare const menus: {
         };
     };
     MuiAutocomplete: {
+        defaultProps: {
+            slotProps: {
+                popper: {
+                    placement: "bottom-start";
+                };
+            };
+        };
         styleOverrides: {
+            popper: {
+                zoom: "calc(1 / var(--ui-zoom, 1))";
+                "& > *": {
+                    zoom: string;
+                    width: string;
+                };
+            };
             paper: {
                 backgroundColor: "#20202b";
                 backgroundImage: string;
@@ -67,6 +85,12 @@ export declare const menus: {
     };
     MuiTooltip: {
         styleOverrides: {
+            popper: {
+                zoom: "calc(1 / var(--ui-zoom, 1))";
+                "& > *": {
+                    zoom: string;
+                };
+            };
             tooltip: {
                 backgroundColor: "#20202b";
                 color: "#e8e8ef";

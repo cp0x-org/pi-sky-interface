@@ -2,6 +2,7 @@ import { FC, ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import { SxProps, Theme } from '@mui/material/styles';
+import DataCase from './DataCase';
 
 interface KeyValueRowProps {
   label: ReactNode;
@@ -31,7 +32,7 @@ export const KeyValueRow: FC<KeyValueRowProps> = ({ label, children, divider = t
       }}
     >
       <Typography component="dt" color="text.secondary" variant="overline" sx={{ m: 0 }}>
-        {label}
+        {typeof label === 'string' ? <DataCase text={label} /> : label}
       </Typography>
       <Typography
         component="dd"

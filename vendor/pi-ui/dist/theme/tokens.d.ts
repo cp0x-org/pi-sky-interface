@@ -34,6 +34,7 @@ export declare const colors: {
     readonly greenBg: "#182a22";
     readonly red: "#ff5c6f";
     readonly amber: "#e0a83c";
+    readonly orange: "#f2865b";
     readonly backdrop: "rgba(0,0,0,.55)";
 };
 export declare const radius: {
@@ -103,6 +104,11 @@ export declare const type: {
     };
     readonly bodyStrong: {
         readonly size: 14;
+        readonly weight: 500;
+        readonly tracking: 0;
+    };
+    readonly nav: {
+        readonly size: 15;
         readonly weight: 500;
         readonly tracking: 0;
     };

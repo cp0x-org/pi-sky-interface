@@ -28,6 +28,7 @@ export declare const selection: {
                 borderRadius: 14;
                 "&:hover": {
                     backgroundColor: "#2a2a37";
+                    color: "#c9c9d6";
                 };
                 "&.Mui-selected, &.Mui-selected:hover": {
                     color: "#00d4ff";
@@ -79,6 +80,7 @@ export declare const selection: {
                 borderRadius: 14;
                 "&:hover": {
                     backgroundColor: "#2a2a37";
+                    color: "#c9c9d6";
                 };
                 "&.Mui-selected, &.Mui-selected:hover": {
                     color: "#00d4ff";

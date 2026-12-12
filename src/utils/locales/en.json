@@ -9,6 +9,7 @@
   "nav.stake": "Stake",
   "nav.expert": "Expert",
   "nav.mainSections": "Main sections",
+  "nav.siteLinks": "Site links",
 
   "menu.title": "Menu",
   "menu.open": "Open menu",
@@ -30,6 +31,8 @@
   "common.show": "Show:",
   "common.copied": "Copied!",
   "common.copyAddress": "Copy address",
+  "common.copyAddressAria": "Copy address {address}",
+  "common.addressCopyFailed": "Failed to copy address",
   "common.unknownError": "Unknown error",
 
   "form.enterAmountPlaceholder": "Enter amount",
