@@ -1,4 +1,5 @@
 {
+  "common.retryAllowance": "Retry allowance check",
   "language.change": "Change language",
   "language.english": "English",
   "language.chinese": "Chinese",

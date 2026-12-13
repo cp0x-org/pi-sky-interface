@@ -1,4 +1,5 @@
 {
+  "common.retryAllowance": "重新检查授权额度",
   "language.change": "切换语言",
   "language.english": "英语",
   "language.chinese": "中文",

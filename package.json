@@ -57,6 +57,7 @@
     "yup": "1.6.1"
   },
   "scripts": {
+    "test": "node --test tests/*.test.mjs",
     "start": "vite",
     "build": "tsc && vite build",
     "build-stage": "env-cmd -f .env.qa vite build",

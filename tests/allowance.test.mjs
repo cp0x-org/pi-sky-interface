@@ -1,0 +1,82 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { createRequire } from 'node:module';
+import ts from 'typescript';
+
+const require = createRequire(import.meta.url);
+const source = readFileSync(new URL('../src/hooks/useAllowanceCheck.ts', import.meta.url), 'utf8');
+const js = ts.transpileModule(source, {
+  compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 }
+}).outputText;
+const owner = '0x' + '1'.repeat(40);
+const token = '0x' + '2'.repeat(40);
+const spender = '0x' + '3'.repeat(40);
+const other = '0x' + '4'.repeat(40);
+
+function run(changes = {}, response = {}, account = { address: owner, chainId: 1 }) {
+  let query;
+  const hooks = {
+    useAccount: () => account,
+    useReadContract: (args) => {
+      query = args;
+      return { data: 10n, isSuccess: true, fetchStatus: 'idle', refetch: async () => {}, ...response };
+    }
+  };
+  const exports = {};
+  new Function('exports', 'require', js)(exports, (name) => (name === 'wagmi' ? hooks : require(name)));
+  const state = exports.useAllowanceCheck({ owner, token, spender, chainId: 1, input: '10', settled: '10', amount: 10n, ...changes });
+  return { ...state, query };
+}
+
+test('returning to the settled value, clearing and zero allowance', () => {
+  assert.equal(run().isApproved, true);
+  assert.equal(run({ input: '12' }).allowanceChecking, true);
+  assert.equal(run({ input: '12' }).ready, false);
+  assert.equal(run({ input: '10' }).allowanceChecking, false);
+  assert.equal(run({ input: '10' }).ready, true);
+  assert.equal(run({ input: '' }).allowanceChecking, false);
+  assert.equal(run({ input: '' }).ready, false);
+  assert.equal(run({}, { data: 0n }).isApproved, false);
+  assert.equal(run({}, { data: 0n }).ready, true);
+});
+
+test('an older sufficient value during a pending, paused or failed read cannot authorize spending', () => {
+  for (const response of [
+    { isFetching: true },
+    { isPending: true },
+    { isPlaceholderData: true },
+    { isError: true },
+    { data: undefined },
+    { fetchStatus: 'paused' }
+  ]) {
+    const result = run({}, response);
+    assert.equal(result.isApproved, false);
+    assert.equal(result.ready, false);
+  }
+  assert.equal(run({}, { isError: true }).allowanceError, true);
+});
+
+test('every identity and amount change is part of the query', () => {
+  const { query } = run();
+  assert.equal(query.chainId, 1);
+  assert.equal(query.address, token);
+  assert.deepEqual(query.args, [owner, spender]);
+  assert.equal(query.query.enabled, true);
+  for (const change of [{ owner: other }, { spender: other }, { token: other }, { amount: 11n }, { chainId: 10 }]) {
+    const account = { address: change.owner ?? owner, chainId: change.chainId ?? 1 };
+    const candidate = run(change, {}, account);
+    assert.notEqual(candidate.query.scopeKey, query.scopeKey);
+  }
+  assert.equal(run({ amount: 11n }).isApproved, false);
+  assert.equal(run({ owner: other }).ready, false);
+  assert.equal(run({ chainId: 10 }).ready, false);
+  assert.equal(run({ spender: '' }).ready, false);
+  assert.equal(run({ amount: 0n }).ready, false);
+});
+
+test('approval-free routes still respect edits', () => {
+  assert.equal(run({ required: false }).isApproved, true);
+  assert.equal(run({ required: false }).query.query.enabled, false);
+  assert.equal(run({ required: false, input: '12' }).ready, false);
+});

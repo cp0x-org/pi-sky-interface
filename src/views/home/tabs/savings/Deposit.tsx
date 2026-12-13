@@ -1,7 +1,7 @@
 import { Box, Typography, Button } from '@mui/material';
-import { FC, useState, useCallback, useEffect } from 'react';
+import { FC, useState, useCallback, useEffect, useRef } from 'react';
 import { ReactComponent as UsdsLogo } from 'assets/images/sky/usds.svg';
-import { useAccount, useWriteContract, useWaitForTransactionReceipt, useReadContract } from 'wagmi';
+import { useAccount, useWriteContract, useWaitForTransactionReceipt } from 'wagmi';
 import { usdsContractConfig } from 'config/abi/Usds';
 import { savingsUsdsContractConfig } from 'config/abi/SavingsUsds';
 import { formatEther, parseEther } from 'viem';
@@ -11,6 +11,7 @@ import { StyledTextField } from 'components/StyledTextField';
 import { PercentButton } from 'components/PercentButton';
 import { formatBalance, percentOfWei } from 'utils/exactAmount';
 import { dispatchError, dispatchSuccess } from 'utils/snackbar';
+import { useAllowanceCheck } from 'hooks/useAllowanceCheck';
 import { useDebounce } from 'hooks/useDebounce';
 import StatusLive from 'components/StatusLive';
 import { FormattedMessage, useIntl } from 'react-intl';
@@ -78,61 +79,30 @@ const Deposit: FC<Props> = ({ userBalance }) => {
   const debouncedAmount = useDebounce(amount, 500);
   const account = useAccount();
   const address = account.address as `0x${string}` | undefined;
-  const { config: skyConfig } = useConfigChainId();
-
-  // Track when allowance checking is in progress (during debounce)
-  const [allowanceChecking, setAllowanceChecking] = useState(false);
+  const { config: skyConfig, chainId } = useConfigChainId();
 
   // Use custom transaction hooks
   const approveTx = useTransaction();
   const depositTx = useTransaction();
 
   // Track process completion
-  const [isApproved, setIsApproved] = useState(false);
   const [isDeposited, setIsDeposited] = useState(false);
 
-  // Check allowance to determine if approval is needed
-  const { data: allowanceData, refetch: refetchAllowance } = useReadContract({
-    ...usdsContractConfig,
-    address: skyConfig.contracts.USDS,
-    functionName: 'allowance',
-    args: address ? [address, skyConfig.contracts.SavingsUSDS] : undefined,
-    query: {
-      enabled: !!address
-    }
+  let amountToCheck: bigint | null = null;
+  try {
+    if (debouncedAmount) amountToCheck = parseEther(debouncedAmount);
+  } catch {
+    // An incomplete edit cannot authorize a transaction.
+  }
+  const { allowanceChecking, allowanceError, isApproved, ready, refetchAllowance } = useAllowanceCheck({
+    owner: address,
+    token: skyConfig.contracts.USDS,
+    spender: skyConfig.contracts.SavingsUSDS,
+    chainId,
+    input: amount,
+    settled: debouncedAmount,
+    amount: amountToCheck
   });
-
-  // Use debounced amount to validate and trigger refetchAllowance
-  useEffect(() => {
-    if (debouncedAmount && refetchAllowance) {
-      setAllowanceChecking(false); // Clear checking state when debounced value is processed
-      refetchAllowance();
-    }
-  }, [debouncedAmount, refetchAllowance]);
-
-  // Track when amount is changing but debounced value hasn't updated yet
-  useEffect(() => {
-    if (amount !== debouncedAmount && amount) {
-      setAllowanceChecking(true); // Set checking state when amount changes
-    }
-  }, [amount, debouncedAmount]);
-
-  // Check if approval is needed
-  useEffect(() => {
-    if (address && debouncedAmount && allowanceData) {
-      try {
-        const amountBigInt = parseEther(debouncedAmount);
-        const shouldBeApproved = allowanceData >= amountBigInt;
-
-        // Only update state if it's different to avoid unnecessary re-renders
-        if (shouldBeApproved !== isApproved) {
-          setIsApproved(shouldBeApproved);
-        }
-      } catch (error) {
-        console.error('Error checking allowance:', error);
-      }
-    }
-  }, [address, debouncedAmount, allowanceData, isApproved]);
 
   // Handle percentage button clicks
   const handlePercentClick = useCallback(
@@ -140,43 +110,37 @@ const Deposit: FC<Props> = ({ userBalance }) => {
       if (!userBalance) return;
 
       setAmount(formatEther(percentOfWei(userBalance, percent)));
-      if (amount !== debouncedAmount) {
-        setAllowanceChecking(true);
-      }
     },
-    [userBalance, amount, debouncedAmount]
+    [userBalance]
   );
 
-  // Process transaction states
-  useCallback(() => {
-    approveTx.processTxState();
-    depositTx.processTxState();
+  const processApproval = approveTx.processTxState;
+  const processDeposit = depositTx.processTxState;
+  useEffect(() => {
+    processApproval();
+    processDeposit();
+  }, [processApproval, processDeposit]);
 
-    // Update approval status when confirmed
-    if (approveTx.txState === 'confirmed' && !isApproved) {
-      if (refetchAllowance) {
-        refetchAllowance();
-      }
-      dispatchSuccess(intl.formatMessage({ id: 'tx.usdsApproved' }));
-    }
-
-    // Update deposit status when confirmed
-    if (depositTx.txState === 'confirmed' && !isDeposited) {
-      setIsDeposited(true);
-      dispatchSuccess(intl.formatMessage({ id: 'tx.usdsDeposited' }));
-    }
-
-    // Handle errors
+  const confirmedApproval = useRef<string | undefined>(undefined);
+  useEffect(() => {
     if (approveTx.txState === 'error') {
       dispatchError(intl.formatMessage({ id: 'tx.usdsApproveFailed' }));
-      setIsApproved(false);
+    } else if (approveTx.txHash && approveTx.isTxConfirmed && confirmedApproval.current !== approveTx.txHash) {
+      confirmedApproval.current = approveTx.txHash;
+      void refetchAllowance?.();
+      dispatchSuccess(intl.formatMessage({ id: 'tx.usdsApproved' }));
     }
+  }, [approveTx.txState, approveTx.isTxConfirmed, approveTx.txHash, refetchAllowance, intl]);
 
-    if (depositTx.txState === 'error') {
-      dispatchError(intl.formatMessage({ id: 'tx.depositFailed' }));
+  useEffect(() => {
+    if (depositTx.txState === 'confirmed') {
+      setIsDeposited(true);
+      dispatchSuccess(intl.formatMessage({ id: 'tx.usdsDeposited' }));
+    } else if (depositTx.txState === 'error') {
       setIsDeposited(false);
+      dispatchError(intl.formatMessage({ id: 'tx.depositFailed' }));
     }
-  }, [approveTx, depositTx, isApproved, isDeposited, intl])();
+  }, [depositTx.txState, intl]);
 
   // Reset transaction states
   const resetTransactionStates = useCallback(() => {
@@ -189,13 +153,12 @@ const Deposit: FC<Props> = ({ userBalance }) => {
     (e: React.ChangeEvent<HTMLInputElement>) => {
       const value = e.target.value;
       setAmount(value);
-      setAllowanceChecking(value !== '' && value !== debouncedAmount);
 
       if (approveTx.txState === 'error' || depositTx.txState === 'error') {
         resetTransactionStates();
       }
     },
-    [approveTx.txState, depositTx.txState, debouncedAmount, resetTransactionStates]
+    [approveTx.txState, depositTx.txState, resetTransactionStates]
   );
 
   // Handle main button click
@@ -256,6 +219,7 @@ const Deposit: FC<Props> = ({ userBalance }) => {
 
   // Compute button text based on transaction states
   const getButtonText = useCallback(() => {
+    if (allowanceError) return intl.formatMessage({ id: 'common.retryAllowance', defaultMessage: 'Retry allowance check' });
     // Show checking status when amount is being debounced
     if (allowanceChecking) {
       return intl.formatMessage({ id: 'btn.checkingAllowance' });
@@ -290,6 +254,7 @@ const Deposit: FC<Props> = ({ userBalance }) => {
     amount,
     isApproved,
     isDeposited,
+    allowanceError,
     allowanceChecking,
     approveTx.txHash,
     approveTx.isTxConfirmed,
@@ -434,7 +399,14 @@ const Deposit: FC<Props> = ({ userBalance }) => {
         </Box>
       </Box>
       <Box>
-        <Button variant="contained" color="primary" fullWidth sx={{ mt: 2 }} disabled={isButtonDisabled()} onClick={handleMainButtonClick}>
+        <Button
+          variant="contained"
+          color="primary"
+          fullWidth
+          sx={{ mt: 2 }}
+          disabled={(!ready && !allowanceError) || isButtonDisabled()}
+          onClick={allowanceError ? () => void refetchAllowance?.() : handleMainButtonClick}
+        >
           {getButtonText()}
         </Button>
         <StatusLive message={getButtonText()} />
