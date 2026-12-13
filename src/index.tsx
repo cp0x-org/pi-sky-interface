@@ -19,14 +19,21 @@ import './index.css';
 import { createWagmiConfig } from './wagmi-config';
 
 globalThis.Buffer = Buffer;
-// A confirmed transaction changes balances, allowances and totals: the first receipt of each transaction refetches
-// every other query once.
+// A receipt advances the allowance generation. Refetch other active data
+// without starting a second request for the previous generation.
 const queryClient: QueryClient = new QueryClient({
   queryCache: new QueryCache({
     onSuccess: (_data, query) => {
       if (query.queryKey[0] === 'waitForTransactionReceipt' && query.state.dataUpdateCount === 1) {
         refreshAllowances();
-        void queryClient.invalidateQueries({ predicate: (q) => q.queryKey[0] !== 'waitForTransactionReceipt' });
+        void queryClient.invalidateQueries({
+          predicate: ({ queryKey: [name, params] }) => {
+            if (name === 'waitForTransactionReceipt') return false;
+            if (name !== 'readContract') return true;
+            const key = (params as { scopeKey?: string } | undefined)?.scopeKey;
+            return !key?.startsWith('allowance:');
+          }
+        });
       }
     }
   })

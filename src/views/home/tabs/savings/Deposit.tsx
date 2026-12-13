@@ -1,7 +1,7 @@
 import { Box, Typography, Button } from '@mui/material';
 import { FC, useState, useCallback, useEffect, useRef } from 'react';
 import { ReactComponent as UsdsLogo } from 'assets/images/sky/usds.svg';
-import { useAccount, useWriteContract, useWaitForTransactionReceipt } from 'wagmi';
+import { useAccount } from 'wagmi';
 import { usdsContractConfig } from 'config/abi/Usds';
 import { savingsUsdsContractConfig } from 'config/abi/SavingsUsds';
 import { formatEther, parseEther } from 'viem';
@@ -11,6 +11,7 @@ import { StyledTextField } from 'components/StyledTextField';
 import { PercentButton } from 'components/PercentButton';
 import { formatBalance, percentOfWei } from 'utils/exactAmount';
 import { dispatchError, dispatchSuccess } from 'utils/snackbar';
+import { useAllowanceTransaction } from 'hooks/useAllowanceTransaction';
 import { useAllowanceCheck } from 'hooks/useAllowanceCheck';
 import { useDebounce } from 'hooks/useDebounce';
 import StatusLive from 'components/StatusLive';
@@ -19,58 +20,6 @@ import { FormattedMessage, useIntl } from 'react-intl';
 interface Props {
   userBalance?: bigint;
 }
-
-// Transaction states
-type TxState = 'idle' | 'submitting' | 'submitted' | 'confirmed' | 'error';
-
-// Custom hook for transaction management
-const useTransaction = () => {
-  const [txState, setTxState] = useState<TxState>('idle');
-  const [isCompleted, setIsCompleted] = useState(false);
-
-  const { writeContract, error: txError, isError: isTxError, isSuccess: isTxSubmitted, data: txHash } = useWriteContract();
-
-  const {
-    isSuccess: isTxConfirmed,
-    isError: isTxConfirmError,
-    error: txConfirmError
-  } = useWaitForTransactionReceipt({
-    hash: txHash,
-    query: { enabled: !!txHash }
-  });
-
-  // Reset the transaction state
-  const resetTx = useCallback(() => {
-    if (txState === 'error') {
-      setTxState('idle');
-    }
-  }, [txState]);
-
-  // Process transaction status changes
-  const processTxState = useCallback(() => {
-    if (isTxSubmitted && txState === 'idle') {
-      setTxState('submitted');
-      console.log('Transaction submitted:', txHash);
-    } else if (isTxConfirmed && txState === 'submitted') {
-      setTxState('confirmed');
-      setIsCompleted(true);
-      console.log('Transaction confirmed!');
-    } else if ((isTxError || isTxConfirmError) && txState !== 'error') {
-      setTxState('error');
-      console.error('Transaction failed:', txError || txConfirmError);
-    }
-  }, [isTxSubmitted, isTxConfirmed, isTxError, isTxConfirmError, txState, txHash, txError, txConfirmError]);
-
-  return {
-    writeContract,
-    txState,
-    txHash,
-    isCompleted,
-    isTxConfirmed,
-    resetTx,
-    processTxState
-  };
-};
 
 const Deposit: FC<Props> = ({ userBalance }) => {
   const intl = useIntl();
@@ -81,20 +30,13 @@ const Deposit: FC<Props> = ({ userBalance }) => {
   const address = account.address as `0x${string}` | undefined;
   const { config: skyConfig, chainId } = useConfigChainId();
 
-  // Use custom transaction hooks
-  const approveTx = useTransaction();
-  const depositTx = useTransaction();
-
-  // Track process completion
-  const [isDeposited, setIsDeposited] = useState(false);
-
   let amountToCheck: bigint | null = null;
   try {
     if (debouncedAmount) amountToCheck = parseEther(debouncedAmount);
   } catch {
     // An incomplete edit cannot authorize a transaction.
   }
-  const { allowanceChecking, allowanceError, isApproved, ready, refetchAllowance } = useAllowanceCheck({
+  const { allowanceChecking, allowanceError, isApproved, ready, refetchAllowance, scopeKey } = useAllowanceCheck({
     owner: address,
     token: skyConfig.contracts.USDS,
     spender: skyConfig.contracts.SavingsUSDS,
@@ -103,6 +45,11 @@ const Deposit: FC<Props> = ({ userBalance }) => {
     settled: debouncedAmount,
     amount: amountToCheck
   });
+
+  const settled = amount === debouncedAmount;
+  const approveTx = useAllowanceTransaction(scopeKey, chainId, settled);
+  const depositTx = useAllowanceTransaction(scopeKey, chainId, settled);
+  const isDeposited = depositTx.txState === 'confirmed';
 
   // Handle percentage button clicks
   const handlePercentClick = useCallback(
@@ -114,34 +61,24 @@ const Deposit: FC<Props> = ({ userBalance }) => {
     [userBalance]
   );
 
-  const processApproval = approveTx.processTxState;
-  const processDeposit = depositTx.processTxState;
-  useEffect(() => {
-    processApproval();
-    processDeposit();
-  }, [processApproval, processDeposit]);
-
   const confirmedApproval = useRef<string | undefined>(undefined);
   useEffect(() => {
     if (approveTx.txState === 'error') {
       dispatchError(intl.formatMessage({ id: 'tx.usdsApproveFailed' }));
     } else if (approveTx.txHash && approveTx.isTxConfirmed && confirmedApproval.current !== approveTx.txHash) {
       confirmedApproval.current = approveTx.txHash;
-      void refetchAllowance?.();
       dispatchSuccess(intl.formatMessage({ id: 'tx.usdsApproved' }));
     }
-  }, [approveTx.txState, approveTx.isTxConfirmed, approveTx.txHash, refetchAllowance, intl]);
+  }, [approveTx.txState, approveTx.isTxConfirmed, approveTx.txHash, intl]);
 
   const confirmedAction = useRef<string | undefined>(undefined);
-  const completed = isDeposited || depositTx.txState === 'confirmed';
+  const completed = isDeposited;
   useEffect(() => {
     if (depositTx.txState === 'confirmed') {
       if (depositTx.txHash && confirmedAction.current === depositTx.txHash) return;
       confirmedAction.current = depositTx.txHash;
-      setIsDeposited(true);
       dispatchSuccess(intl.formatMessage({ id: 'tx.usdsDeposited' }));
     } else if (depositTx.txState === 'error') {
-      setIsDeposited(false);
       dispatchError(intl.formatMessage({ id: 'tx.depositFailed' }));
     }
   }, [depositTx.txState, depositTx.txHash, intl]);
@@ -167,8 +104,8 @@ const Deposit: FC<Props> = ({ userBalance }) => {
 
   // Handle main button click
   const handleMainButtonClick = useCallback(async () => {
-    if (!amount) {
-      console.log('Supply amount is empty');
+    if (!amount || !ready) {
+      console.log('Current allowance or amount unavailable');
       return;
     }
 
@@ -210,6 +147,7 @@ const Deposit: FC<Props> = ({ userBalance }) => {
     }
   }, [
     amount,
+    ready,
     isApproved,
     isDeposited,
     approveTx,
@@ -286,6 +224,7 @@ const Deposit: FC<Props> = ({ userBalance }) => {
     if (allowanceChecking) return true;
 
     // Disable during transactions
+    if (approveTx.txState === 'submitted' || depositTx.txState === 'submitted') return true;
     if (approveTx.txHash && !approveTx.isTxConfirmed) return true;
     if (depositTx.txHash && !depositTx.isTxConfirmed) return true;
 
@@ -295,6 +234,8 @@ const Deposit: FC<Props> = ({ userBalance }) => {
     amount,
     userBalance,
     allowanceChecking,
+    approveTx.txState,
+    depositTx.txState,
     approveTx.txHash,
     approveTx.isTxConfirmed,
     depositTx.txHash,

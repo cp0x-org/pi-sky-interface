@@ -11,9 +11,9 @@ import { formatBalance, percentOfWei } from 'utils/exactAmount';
 import { StyledCard } from 'components/StyledCard';
 import { StyledTextField } from 'components/StyledTextField';
 import { PercentButton } from 'components/PercentButton';
+import { useAllowanceTransaction } from 'hooks/useAllowanceTransaction';
 import { useAllowanceCheck } from 'hooks/useAllowanceCheck';
 import { useDebounce } from 'hooks/useDebounce';
-import { useWriteTransaction } from 'hooks/useWriteTransaction';
 import StatusLive from 'components/StatusLive';
 import { FormattedMessage, useIntl } from 'react-intl';
 
@@ -31,20 +31,13 @@ const Stake: FC<Props> = ({ userBalance, rewardAddress = '' }) => {
   const account = useAccount();
   const address = account.address as `0x${string}` | undefined;
 
-  // Use custom transaction hooks
-  const approveTx = useWriteTransaction();
-  const stakeTx = useWriteTransaction();
-
-  // Track process completion
-  const [isDeposited, setIsDeposited] = useState(false);
-
   let amountToCheck: bigint | null = null;
   try {
     if (debouncedAmount) amountToCheck = parseEther(debouncedAmount);
   } catch {
     // An incomplete edit cannot authorize a transaction.
   }
-  const { allowanceChecking, allowanceError, isApproved, ready, refetchAllowance } = useAllowanceCheck({
+  const { allowanceChecking, allowanceError, isApproved, ready, refetchAllowance, scopeKey } = useAllowanceCheck({
     owner: address,
     token: skyConfig.contracts.USDS,
     spender: rewardAddress,
@@ -53,6 +46,11 @@ const Stake: FC<Props> = ({ userBalance, rewardAddress = '' }) => {
     settled: debouncedAmount,
     amount: amountToCheck
   });
+
+  const settled = amount === debouncedAmount;
+  const approveTx = useAllowanceTransaction(scopeKey, chainId, settled);
+  const stakeTx = useAllowanceTransaction(scopeKey, chainId, settled);
+  const isDeposited = stakeTx.txState === 'confirmed';
 
   // Handle percentage button clicks
   const handlePercentClick = useCallback(
@@ -64,34 +62,24 @@ const Stake: FC<Props> = ({ userBalance, rewardAddress = '' }) => {
     [userBalance]
   );
 
-  const processApproval = approveTx.processTxState;
-  const processDeposit = stakeTx.processTxState;
-  useEffect(() => {
-    processApproval();
-    processDeposit();
-  }, [processApproval, processDeposit]);
-
   const confirmedApproval = useRef<string | undefined>(undefined);
   useEffect(() => {
     if (approveTx.txState === 'error') {
       dispatchError(intl.formatMessage({ id: 'tx.usdsApproveFailed' }));
     } else if (approveTx.txHash && approveTx.isTxConfirmed && confirmedApproval.current !== approveTx.txHash) {
       confirmedApproval.current = approveTx.txHash;
-      void refetchAllowance?.();
       dispatchSuccess(intl.formatMessage({ id: 'tx.usdsApproved' }));
     }
-  }, [approveTx.txState, approveTx.isTxConfirmed, approveTx.txHash, refetchAllowance, intl]);
+  }, [approveTx.txState, approveTx.isTxConfirmed, approveTx.txHash, intl]);
 
   const confirmedAction = useRef<string | undefined>(undefined);
-  const completed = isDeposited || stakeTx.txState === 'confirmed';
+  const completed = isDeposited;
   useEffect(() => {
     if (stakeTx.txState === 'confirmed') {
       if (stakeTx.txHash && confirmedAction.current === stakeTx.txHash) return;
       confirmedAction.current = stakeTx.txHash;
-      setIsDeposited(true);
       dispatchSuccess(intl.formatMessage({ id: 'tx.usdsStaked' }));
     } else if (stakeTx.txState === 'error') {
-      setIsDeposited(false);
       dispatchError(intl.formatMessage({ id: 'tx.depositFailed' }));
     }
   }, [stakeTx.txState, stakeTx.txHash, intl]);
@@ -117,8 +105,8 @@ const Stake: FC<Props> = ({ userBalance, rewardAddress = '' }) => {
 
   // Handle main button click
   const handleMainButtonClick = useCallback(async () => {
-    if (!amount) {
-      console.log('Supply amount is empty');
+    if (!amount || !ready) {
+      console.log('Current allowance or amount unavailable');
       return;
     }
 
@@ -158,7 +146,7 @@ const Stake: FC<Props> = ({ userBalance, rewardAddress = '' }) => {
         dispatchError(intl.formatMessage({ id: 'tx.failedStakeUsds' }));
       }
     }
-  }, [amount, isApproved, isDeposited, approveTx, stakeTx, rewardAddress, skyConfig.contracts.USDS, resetTransactionStates, intl]);
+  }, [amount, ready, isApproved, isDeposited, approveTx, stakeTx, rewardAddress, skyConfig.contracts.USDS, resetTransactionStates, intl]);
 
   // Compute button text based on transaction states
   const getButtonText = useCallback(() => {
@@ -225,6 +213,7 @@ const Stake: FC<Props> = ({ userBalance, rewardAddress = '' }) => {
     if (allowanceChecking) return true;
 
     // Disable during transactions
+    if (approveTx.txState === 'submitted' || stakeTx.txState === 'submitted') return true;
     if (approveTx.txHash && !approveTx.isTxConfirmed) return true;
     if (stakeTx.txHash && !stakeTx.isTxConfirmed) return true;
 
@@ -234,6 +223,8 @@ const Stake: FC<Props> = ({ userBalance, rewardAddress = '' }) => {
     amount,
     userBalance,
     allowanceChecking,
+    approveTx.txState,
+    stakeTx.txState,
     approveTx.txHash,
     approveTx.isTxConfirmed,
     stakeTx.txHash,

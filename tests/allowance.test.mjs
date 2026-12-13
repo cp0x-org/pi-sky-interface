@@ -147,3 +147,66 @@ test('an approval-free route requires its own selected chain', () => {
   assert.equal(run({ required: false, chainId: 42161 }, {}, { address: owner, chainId: 137 }).ready, false);
   assert.equal(run({ required: false, chainId: undefined }).ready, false);
 });
+
+test('a completed operation belongs to its exact submission while the original network remains observable', () => {
+  const code = readFileSync(new URL('../src/hooks/useAllowanceTransaction.ts', import.meta.url), 'utf8');
+  const api = {};
+  const account = { address: owner, chainId: 1 };
+  let state, sent, receipt, observed;
+  const writer = {
+    writeContract: (args, callbacks) => {
+      sent = args;
+      callbacks.onSettled();
+    }
+  };
+  const mocks = {
+    react: {
+      useState: () => [
+        state,
+        (v) => {
+          state = v;
+        }
+      ],
+      useRef: (v) => ({ current: v })
+    },
+    wagmi: {
+      useAccount: () => account,
+      useWriteContract: () => writer,
+      useWaitForTransactionReceipt: (opts) => {
+        observed = opts;
+        return receipt ?? {};
+      }
+    }
+  };
+  new Function(
+    'exports',
+    'require',
+    ts.transpileModule(code, {
+      compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 }
+    }).outputText
+  )(api, (name) => mocks[name] ?? require(name));
+  const read = (who = owner, amount = 10n, dest = spender, settled = true) => {
+    account.address = who;
+    const identity = [account.chainId, who, token, dest, amount].join(':');
+    return api.useAllowanceTransaction(identity, account.chainId, settled);
+  };
+  read().writeContract({ address: spender, functionName: 'deposit' });
+  assert.equal(sent.account, owner);
+  assert.equal(sent.chainId, 1);
+  writer.data = '0x' + 'a'.repeat(64);
+  receipt = { isSuccess: true, data: { transactionHash: writer.data, status: 'success' } };
+  assert.equal(read(other).txState, 'idle');
+  assert.equal(read(owner, 11n).isTxConfirmed, false);
+  assert.equal(read(owner, 10n, other).isTxConfirmed, false);
+  assert.equal(read(owner, 10n, spender, false).isTxConfirmed, false);
+  account.chainId = 8453;
+  assert.equal(read().isTxConfirmed, false);
+  assert.equal(observed.chainId, 1);
+  account.chainId = 1;
+  assert.equal(read().isTxConfirmed, true);
+  receipt.data.status = 'reverted';
+  assert.equal(read().isTxConfirmed, false);
+  receipt.data.status = 'success';
+  receipt.data.transactionHash = '0x' + 'b'.repeat(64);
+  assert.equal(read().isTxConfirmed, false);
+});

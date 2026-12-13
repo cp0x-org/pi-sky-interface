@@ -50,7 +50,7 @@ export function useAllowanceCheck({ owner, token, spender, chainId, input, settl
     chainId: chain,
     functionName: 'allowance',
     args: valid(owner) && valid(spender) ? [owner, spender] : undefined,
-    scopeKey: `${scopeKey}:${readGeneration}`,
+    scopeKey: `allowance:${scopeKey}:${readGeneration}`,
     query: { enabled, staleTime: 0, placeholderData: undefined }
   });
 
