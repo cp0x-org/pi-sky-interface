@@ -30,6 +30,17 @@ The recovery button only reads status on the submitting chain. A wallet
 speed-up must preserve sender, nonce, destination, calldata and value and
 match the mined receipt. A cancellation never confirms the original action.
 
+One query owns receipt observation for each submitted hash. Its first
+verified result refreshes the allowance generation and active balances
+through the same query cache callback used by the other receipt readers.
+
+| Phase | Evidence and owner | If the read fails |
+|---|---|---|
+| In the mounted form | Capture the original transaction when it first reaches the submitting network. Only that submission keeps its nonce and call details. | A missing original cannot authorize an unrelated replacement. |
+| Timeout or manual check | Read the exact receipt first. If the original disappeared, locate the block consuming the saved nonce and verify the mined call and receipt. | Keep the hash and retry status reads only. |
+| Speed-up or cancellation | Require matching sender, nonce, block and receipt. Compare destination, input and value to determine whether the call survived. | A changed call or a revert cannot confirm the submitted action. |
+| Terminal receipt | The query stays settled across window focus, reconnect and account edits. Only the original identity displays its success. | A later outage cannot reopen the completed action. |
+
 Test with a return to the previous input, a clear, zero allowance, a missing
 quote, a changed account or network and another spender. No test signs a
 transaction.

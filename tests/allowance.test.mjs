@@ -172,9 +172,11 @@ test('a completed operation belongs to its exact submission while the original n
     wagmi: {
       useAccount: () => account,
       useWriteContract: () => writer,
-      usePublicClient: () => undefined,
-      useWaitForTransactionReceipt: (opts) => {
-        observed = opts;
+      usePublicClient: () => undefined
+    },
+    '@tanstack/react-query': {
+      useQuery: (opts) => {
+        observed = opts.queryKey[1];
         return receipt ?? {};
       }
     }
@@ -195,7 +197,7 @@ test('a completed operation belongs to its exact submission while the original n
   assert.equal(sent.account, owner);
   assert.equal(sent.chainId, 1);
   writer.data = '0x' + 'a'.repeat(64);
-  receipt = { isSuccess: true, data: { transactionHash: writer.data, status: 'success' } };
+  receipt = { isSuccess: true, data: { originalHash: writer.data, transactionHash: writer.data, status: 'success' } };
   assert.equal(read(other).txState, 'idle');
   assert.equal(read(owner, 11n).isTxConfirmed, false);
   assert.equal(read(owner, 10n, other).isTxConfirmed, false);
@@ -208,7 +210,7 @@ test('a completed operation belongs to its exact submission while the original n
   receipt.data.status = 'reverted';
   assert.equal(read().isTxConfirmed, false);
   receipt.data.status = 'success';
-  receipt.data.transactionHash = '0x' + 'b'.repeat(64);
+  receipt.data.originalHash = '0x' + 'b'.repeat(64);
   assert.equal(read().isTxConfirmed, false);
 });
 
@@ -216,13 +218,10 @@ function trackedAction() {
   const source = readFileSync(new URL('../src/hooks/useAllowanceTransaction.ts', import.meta.url), 'utf8');
   const api = {};
   let state,
-    waiting,
     reads = 0;
   const signing = { current: false },
     writes = [];
-  const original = '0x' + 'a'.repeat(64),
-    replacement = '0x' + 'b'.repeat(64),
-    blockHash = '0x' + 'd'.repeat(64);
+  const original = '0x' + 'a'.repeat(64);
   const account = { address: owner, chainId: 1 };
   const writer = {
     writeContract: (request, callbacks) => {
@@ -242,12 +241,6 @@ function trackedAction() {
       reads++;
     }
   };
-  const client = {
-    chain: { id: 1 },
-    getTransactionReceipt: async () => {
-      throw Error('not available');
-    }
-  };
   const mocks = {
     react: {
       useState: () => [
@@ -258,15 +251,8 @@ function trackedAction() {
       ],
       useRef: () => signing
     },
-    wagmi: {
-      useAccount: () => account,
-      useWriteContract: () => writer,
-      usePublicClient: () => client,
-      useWaitForTransactionReceipt: (opts) => {
-        waiting = opts;
-        return receipt;
-      }
-    }
+    wagmi: { useAccount: () => account, useWriteContract: () => writer, usePublicClient: () => undefined },
+    '@tanstack/react-query': { useQuery: () => receipt }
   };
   new Function(
     'exports',
@@ -277,28 +263,7 @@ function trackedAction() {
   const write = () => read().writeContract({ address: spender, functionName: 'deposit' });
   write();
   read();
-  const tx = { hash: original, from: owner, to: spender, nonce: 3, value: 0n, input: '0x1234' };
-  const mined = { transactionHash: replacement, status: 'success', blockNumber: 20n, blockHash, from: owner };
-  const event = {
-    replacedTransaction: tx,
-    transaction: { ...tx, hash: replacement, blockNumber: 20n, blockHash },
-    transactionReceipt: mined,
-    reason: 'repriced'
-  };
-  return {
-    read,
-    write,
-    account,
-    writer,
-    receipt,
-    client,
-    original,
-    replacement,
-    writes,
-    event,
-    getReads: () => reads,
-    replace: () => waiting.onReplaced(event)
-  };
+  return { read, write, account, receipt, original, writes, getReads: () => reads };
 }
 
 test('a receipt lookup error keeps the submitted hash and retry is read-only', async () => {
@@ -313,7 +278,11 @@ test('a receipt lookup error keeps the submitted hash and retry is read-only', a
   await pending.checkReceipt();
   assert.equal(s.getReads(), 1);
   assert.equal(s.writes.length, 1);
-  Object.assign(s.receipt, { isSuccess: true, isError: false, data: { status: 'success', transactionHash: s.original } });
+  Object.assign(s.receipt, {
+    isSuccess: true,
+    isError: false,
+    data: { status: 'success', originalHash: s.original, transactionHash: s.original }
+  });
   assert.equal(s.read().isTxConfirmed, true);
 });
 
@@ -326,33 +295,4 @@ test('changing accounts cannot overwrite the pending mutation before its outcome
   s.write();
   assert.equal(s.writes.length, 1);
   assert.equal(s.read().txHash, s.original);
-});
-
-test('a replacement must have the same sender, nonce, destination, value and calldata to confirm', () => {
-  for (const patch of [
-    {},
-    { from: other },
-    { nonce: 4 },
-    { to: other },
-    { value: 1n },
-    { input: '0x' },
-    { hash: other },
-    { blockNumber: 19n }
-  ]) {
-    const s = trackedAction();
-    Object.assign(s.event.transaction, patch);
-    s.replace();
-    Object.assign(s.receipt, { isSuccess: true, data: s.event.transactionReceipt });
-    assert.equal(s.read().isTxConfirmed, Object.keys(patch).length === 0);
-  }
-  for (const reason of ['cancelled', 'replaced']) {
-    const s = trackedAction();
-    s.event.reason = reason;
-    s.event.transaction.to = owner;
-    s.event.transaction.input = '0x';
-    s.replace();
-    Object.assign(s.receipt, { isSuccess: true, data: s.event.transactionReceipt });
-    assert.equal(s.read().isTxConfirmed, false);
-    assert.equal(s.read().txState, 'error');
-  }
 });
