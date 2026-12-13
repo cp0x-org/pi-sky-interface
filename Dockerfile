@@ -17,7 +17,7 @@ FROM node:20-alpine
 
 WORKDIR /app
 
-RUN npm install -g serve
+RUN npm install -g serve@14.2.8
 
 COPY --from=builder /app/dist ./dist
 

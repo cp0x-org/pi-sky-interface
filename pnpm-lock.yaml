@@ -44,6 +44,9 @@ importers:
       '@reduxjs/toolkit':
         specifier: 2.7.0
         version: 2.7.0(react-redux@9.2.0(@types/react@19.1.2)(react@19.1.0)(redux@5.0.1))(react@19.1.0)
+      '@safe-global/safe-apps-sdk':
+        specifier: 9.1.0
+        version: 9.1.0(bufferutil@4.0.9)(typescript@5.8.3)(utf-8-validate@5.0.10)(zod@3.25.51)
       '@supabase/supabase-js':
         specifier: 2.49.4
         version: 2.49.4(bufferutil@4.0.9)(utf-8-validate@5.0.10)

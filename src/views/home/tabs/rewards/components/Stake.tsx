@@ -123,7 +123,7 @@ const Stake: FC<Props> = ({ userBalance, rewardAddress = '' }) => {
       // Step 1: Approve tokens if not already approved
       if (!isApproved) {
         console.log('Initiating approve transaction...');
-        approveTx.writeContract({
+        await approveTx.writeContract({
           ...usdsContractConfig,
           address: skyConfig.contracts.USDS,
           functionName: 'approve',
@@ -133,7 +133,7 @@ const Stake: FC<Props> = ({ userBalance, rewardAddress = '' }) => {
       // Step 2: Stake tokens if approved but not yet deposited
       else if (isApproved && !isDeposited) {
         console.log('Initiating stake transaction...');
-        stakeTx.writeContract({
+        await stakeTx.writeContract({
           ...stakingRewardContractConfig,
           address: rewardAddress as `0x${string}`,
           functionName: 'stake',
@@ -333,7 +333,9 @@ const Stake: FC<Props> = ({ userBalance, rewardAddress = '' }) => {
           disabled={pending ? !check : completed || (!allowanceError && (!ready || isButtonDisabled()))}
           onClick={pending ? check : allowanceError ? () => void refetchAllowance() : handleMainButtonClick}
         >
-          {pending ? intl.formatMessage({ id: check ? 'common.checkReceipt' : 'common.waitReceipt' }) : getButtonText()}
+          {pending
+            ? intl.formatMessage({ id: check ? 'common.checkReceipt' : pending.txHash ? 'common.waitReceipt' : 'common.walletPrompt' })
+            : getButtonText()}
         </Button>
         {pending?.txHash && (
           <Typography component="code" variant="caption" sx={{ display: 'block', overflowWrap: 'anywhere' }}>
@@ -341,7 +343,11 @@ const Stake: FC<Props> = ({ userBalance, rewardAddress = '' }) => {
           </Typography>
         )}
         <StatusLive
-          message={pending ? intl.formatMessage({ id: check ? 'common.checkReceipt' : 'common.waitReceipt' }) : getButtonText()}
+          message={
+            pending
+              ? intl.formatMessage({ id: check ? 'common.checkReceipt' : pending.txHash ? 'common.waitReceipt' : 'common.walletPrompt' })
+              : getButtonText()
+          }
         />
       </Box>
     </StyledCard>

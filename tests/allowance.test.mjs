@@ -148,19 +148,33 @@ test('an approval-free route requires its own selected chain', () => {
   assert.equal(run({ required: false, chainId: undefined }).ready, false);
 });
 
-test('a completed operation belongs to its exact submission while the original network remains observable', () => {
+// State-only tests provide the terminal query data directly. The separate
+// recovery suite exercises the real query, connector and observation code.
+function walletMocks(account) {
+  return {
+    'wagmi/actions': { getAccount: () => account },
+    'react-intl': { useIntl: () => ({ formatMessage: ({ id }) => id }) },
+    'utils/snackbar': { dispatchError: assert.fail },
+    'utils/allowanceEvidence': { claimFor: () => ({}), submissionMode: async () => 'direct', UnsupportedWallet: Error },
+    'utils/allowanceObservation': { observer: () => async () => {}, withinReadWindow: (client, _ms, read) => read(client) }
+  };
+}
+
+test('a completed operation belongs to its exact submission while the original network remains observable', async () => {
   const code = readFileSync(new URL('../src/hooks/useAllowanceTransaction.ts', import.meta.url), 'utf8');
   const api = {};
-  const account = { address: owner, chainId: 1 };
+  const account = { address: owner, chainId: 1, isConnected: true };
   let state, sent, receipt, observed;
   const writer = {
-    writeContract: (args, callbacks) => {
+    writeContractAsync: async (args) => {
       sent = args;
-      callbacks.onSettled();
+      return '0x' + 'a'.repeat(64);
     }
   };
   const mocks = {
+    ...walletMocks(account),
     react: {
+      useLayoutEffect: () => {},
       useState: () => [
         state,
         (v) => {
@@ -170,9 +184,10 @@ test('a completed operation belongs to its exact submission while the original n
       useRef: (v) => ({ current: v })
     },
     wagmi: {
+      useConfig: () => ({}),
       useAccount: () => account,
       useWriteContract: () => writer,
-      usePublicClient: () => undefined
+      usePublicClient: () => ({ chain: { id: 1 } })
     },
     '@tanstack/react-query': {
       useQuery: (opts) => {
@@ -193,7 +208,7 @@ test('a completed operation belongs to its exact submission while the original n
     const identity = [account.chainId, who, token, dest, amount].join(':');
     return api.useAllowanceTransaction(identity, account.chainId, settled);
   };
-  read().writeContract({ address: spender, functionName: 'deposit' });
+  await read().writeContract({ address: spender, functionName: 'deposit' });
   assert.equal(sent.account, owner);
   assert.equal(sent.chainId, 1);
   writer.data = '0x' + 'a'.repeat(64);
@@ -214,7 +229,7 @@ test('a completed operation belongs to its exact submission while the original n
   assert.equal(read().isTxConfirmed, false);
 });
 
-function trackedAction() {
+async function trackedAction() {
   const source = readFileSync(new URL('../src/hooks/useAllowanceTransaction.ts', import.meta.url), 'utf8');
   const api = {};
   let state,
@@ -222,12 +237,11 @@ function trackedAction() {
   const signing = { current: false },
     writes = [];
   const original = '0x' + 'a'.repeat(64);
-  const account = { address: owner, chainId: 1 };
+  const account = { address: owner, chainId: 1, isConnected: true };
   const writer = {
-    writeContract: (request, callbacks) => {
+    writeContractAsync: async (request) => {
       writes.push(request);
-      writer.data = original;
-      callbacks.onSettled();
+      return original;
     },
     reset: () => {
       writer.data = undefined;
@@ -242,7 +256,9 @@ function trackedAction() {
     }
   };
   const mocks = {
+    ...walletMocks(account),
     react: {
+      useLayoutEffect: () => {},
       useState: () => [
         state,
         (v) => {
@@ -251,7 +267,12 @@ function trackedAction() {
       ],
       useRef: () => signing
     },
-    wagmi: { useAccount: () => account, useWriteContract: () => writer, usePublicClient: () => undefined },
+    wagmi: {
+      useConfig: () => ({}),
+      useAccount: () => account,
+      useWriteContract: () => writer,
+      usePublicClient: () => ({ chain: { id: 1 } })
+    },
     '@tanstack/react-query': { useQuery: () => receipt }
   };
   new Function(
@@ -261,19 +282,19 @@ function trackedAction() {
   )(api, (n) => mocks[n] ?? require(n));
   const read = () => api.useAllowanceTransaction([account.chainId, account.address, token, spender, 10n].join(':'), account.chainId, true);
   const write = () => read().writeContract({ address: spender, functionName: 'deposit' });
-  write();
+  await write();
   read();
   return { read, write, account, receipt, original, writes, getReads: () => reads };
 }
 
 test('a receipt lookup error keeps the submitted hash and retry is read-only', async () => {
-  const s = trackedAction();
+  const s = await trackedAction();
   s.receipt.isError = true;
   const pending = s.read();
   assert.equal(pending.txHash, s.original);
   assert.equal(pending.txState, 'submitted');
   pending.resetTx();
-  s.write();
+  await s.write();
   assert.equal(s.writes.length, 1);
   await pending.checkReceipt();
   assert.equal(s.getReads(), 1);
@@ -286,13 +307,13 @@ test('a receipt lookup error keeps the submitted hash and retry is read-only', a
   assert.equal(s.read().isTxConfirmed, true);
 });
 
-test('changing accounts cannot overwrite the pending mutation before its outcome', () => {
-  const s = trackedAction();
+test('changing accounts cannot overwrite the pending mutation before its outcome', async () => {
+  const s = await trackedAction();
   s.account.address = other;
-  s.write();
+  await s.write();
   assert.equal(s.writes.length, 1);
   s.account.address = owner;
-  s.write();
+  await s.write();
   assert.equal(s.writes.length, 1);
   assert.equal(s.read().txHash, s.original);
 });

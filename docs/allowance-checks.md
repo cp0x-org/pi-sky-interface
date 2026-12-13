@@ -37,9 +37,24 @@ through the same query cache callback used by the other receipt readers.
 | Phase | Evidence and owner | If the read fails |
 |---|---|---|
 | In the mounted form | Capture the original transaction when it first reaches the submitting network. Only that submission keeps its nonce and call details. | A missing original cannot authorize an unrelated replacement. |
-| Timeout or manual check | Read the exact receipt first. If the original disappeared, locate the block consuming the saved nonce and verify the mined call and receipt. | Keep the hash and retry status reads only. |
+| Timeout or manual check | Read the exact receipt alongside the original transaction. If the original disappeared, locate the block consuming the saved nonce and verify the mined call and receipt. | Keep the hash and retry status reads only. |
 | Speed-up or cancellation | Require matching sender, nonce, block and receipt. Compare destination, input and value to determine whether the call survived. | A changed call or a revert cannot confirm the submitted action. |
 | Terminal receipt | The query stays settled across window focus, reconnect and account edits. Only the original identity displays its success. | A later outage cannot reopen the completed action. |
+
+## Wallet and receipt contract
+
+| State | Evidence | Resolution |
+|---|---|---|
+| Before signing | Chain, account, connector and an unchanged action. Read the account code. | Allow direct accounts, EIP-7702 and a deployed connected Safe. Reject other contract wallets before a signature. |
+| Submitted | Start transaction discovery together with the first receipt lookup. Save the direct call when it becomes available. | Every observation attempt has a total 60 second deadline. Signing has no such timer. A retry can only read. |
+| Original and replacement | Check the receipt destination. Link a competing transaction to the saved signer and nonce through the block. | Incomplete or conflicting destinations stay pending. A different call can never confirm the submitted action. |
+| Delegated nonce consumed externally | Verify the parent and child account nonces against canonical block hashes. Check the complete block excludes both the original and its direct replacement. | Without both checks keep the original pending. Never use the executor nonce as the account nonce. |
+| Safe | Resolve the Safe ID through the original connected wallet. Independently verify the executor block and matching Safe execution event. | A queued operation keeps its ID. A failed execution cannot confirm. A cancellation requires a verified nonce transition. |
+| Sponsored | Resolve the exact returned hash and require delegation at the canonical block, even when the account first delegates during submission. | Never adopt a sponsor nonce or follow another sponsor hash. A successful outer call needs the expected contract event. |
+| Approval | The USDS Approval event binds the owner, spender and amount. | No continuation or success from another allowance. |
+| Savings or Expert | The destination vault must emit Deposit for the owner as sender and recipient, with the submitted assets and positive shares. | An unrelated deposit cannot authorize this action. |
+| Rewards | The selected rewards contract must emit Staked for this owner and amount. | Missing or competing results stay pending. |
+| Completion | Invalidate active balances and advance allowance checks once in the receipt query cache. | A different wallet or amount cannot consume the result. Pending state is scoped to the mounted form. |
 
 Test with a return to the previous input, a clear, zero allowance, a missing
 quote, a changed account or network and another spender. No test signs a

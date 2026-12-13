@@ -122,7 +122,7 @@ const Deposit: FC<Props> = ({ userBalance }) => {
       // Step 1: Approve tokens if not already approved
       if (!isApproved) {
         console.log('Initiating approve transaction...');
-        approveTx.writeContract({
+        await approveTx.writeContract({
           ...usdsContractConfig,
           address: skyConfig.contracts.USDS,
           functionName: 'approve',
@@ -132,7 +132,7 @@ const Deposit: FC<Props> = ({ userBalance }) => {
       // Step 2: Deposit tokens if approved but not yet deposited
       else if (isApproved && !isDeposited) {
         console.log('Initiating deposit transaction...');
-        depositTx.writeContract({
+        await depositTx.writeContract({
           ...savingsUsdsContractConfig,
           address: skyConfig.contracts.SavingsUSDS,
           functionName: 'deposit',
@@ -356,7 +356,9 @@ const Deposit: FC<Props> = ({ userBalance }) => {
           disabled={pending ? !check : completed || (!allowanceError && (!ready || isButtonDisabled()))}
           onClick={pending ? check : allowanceError ? () => void refetchAllowance() : handleMainButtonClick}
         >
-          {pending ? intl.formatMessage({ id: check ? 'common.checkReceipt' : 'common.waitReceipt' }) : getButtonText()}
+          {pending
+            ? intl.formatMessage({ id: check ? 'common.checkReceipt' : pending.txHash ? 'common.waitReceipt' : 'common.walletPrompt' })
+            : getButtonText()}
         </Button>
         {pending?.txHash && (
           <Typography component="code" variant="caption" sx={{ display: 'block', overflowWrap: 'anywhere' }}>
@@ -364,7 +366,11 @@ const Deposit: FC<Props> = ({ userBalance }) => {
           </Typography>
         )}
         <StatusLive
-          message={pending ? intl.formatMessage({ id: check ? 'common.checkReceipt' : 'common.waitReceipt' }) : getButtonText()}
+          message={
+            pending
+              ? intl.formatMessage({ id: check ? 'common.checkReceipt' : pending.txHash ? 'common.waitReceipt' : 'common.walletPrompt' })
+              : getButtonText()
+          }
         />
       </Box>
     </StyledCard>
