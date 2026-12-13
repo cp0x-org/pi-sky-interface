@@ -24,6 +24,12 @@ a successful action. A confirmation remains visible for that action after
 it consumes its allowance. The unrelated Upgrade, Revert and position editor
 use their own transaction workflows and the normal cache refresh.
 
+The original submission stays reserved in the mounted form while the wallet
+prompt or receipt is pending. A receipt read error leaves the hash visible.
+The recovery button only reads status on the submitting chain. A wallet
+speed-up must preserve sender, nonce, destination, calldata and value and
+match the mined receipt. A cancellation never confirms the original action.
+
 Test with a return to the previous input, a clear, zero allowance, a missing
 quote, a changed account or network and another spender. No test signs a
 transaction.

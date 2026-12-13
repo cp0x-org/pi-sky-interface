@@ -1,5 +1,7 @@
 {
   "common.retryAllowance": "Retry allowance check",
+  "common.checkReceipt": "Check transaction status",
+  "common.waitReceipt": "Waiting for confirmation",
   "language.change": "Change language",
   "language.english": "English",
   "language.chinese": "Chinese",

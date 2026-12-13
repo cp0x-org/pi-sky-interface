@@ -50,6 +50,8 @@ const Deposit: FC<Props> = ({ userBalance }) => {
   const approveTx = useAllowanceTransaction(scopeKey, chainId, settled);
   const depositTx = useAllowanceTransaction(scopeKey, chainId, settled);
   const isDeposited = depositTx.txState === 'confirmed';
+  const pending = approveTx.txState === 'submitted' ? approveTx : depositTx.txState === 'submitted' ? depositTx : undefined;
+  const check = pending?.checkReceipt;
 
   // Handle percentage button clicks
   const handlePercentClick = useCallback(
@@ -351,15 +353,19 @@ const Deposit: FC<Props> = ({ userBalance }) => {
           color="primary"
           fullWidth
           sx={{ mt: 2 }}
-          disabled={
-            completed ||
-            (allowanceError ? approveTx.txState === 'submitted' || depositTx.txState === 'submitted' : !ready || isButtonDisabled())
-          }
-          onClick={allowanceError ? () => void refetchAllowance?.() : handleMainButtonClick}
+          disabled={pending ? !check : completed || (!allowanceError && (!ready || isButtonDisabled()))}
+          onClick={pending ? check : allowanceError ? () => void refetchAllowance() : handleMainButtonClick}
         >
-          {getButtonText()}
+          {pending ? intl.formatMessage({ id: check ? 'common.checkReceipt' : 'common.waitReceipt' }) : getButtonText()}
         </Button>
-        <StatusLive message={getButtonText()} />
+        {pending?.txHash && (
+          <Typography component="code" variant="caption" sx={{ display: 'block', overflowWrap: 'anywhere' }}>
+            {pending.txHash}
+          </Typography>
+        )}
+        <StatusLive
+          message={pending ? intl.formatMessage({ id: check ? 'common.checkReceipt' : 'common.waitReceipt' }) : getButtonText()}
+        />
       </Box>
     </StyledCard>
   );

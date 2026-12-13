@@ -52,6 +52,8 @@ const Stake: FC<Props> = ({ userBalance, depositCapacity, rewardAddress = '' }) 
   const approveTx = useAllowanceTransaction(scopeKey, chainId, settled);
   const stakeTx = useAllowanceTransaction(scopeKey, chainId, settled);
   const isDeposited = stakeTx.txState === 'confirmed';
+  const pending = approveTx.txState === 'submitted' ? approveTx : stakeTx.txState === 'submitted' ? stakeTx : undefined;
+  const check = pending?.checkReceipt;
 
   // Handle percentage button clicks
   const handlePercentClick = useCallback(
@@ -350,15 +352,19 @@ const Stake: FC<Props> = ({ userBalance, depositCapacity, rewardAddress = '' }) 
           color="primary"
           fullWidth
           sx={{ mt: 2 }}
-          disabled={
-            completed ||
-            (allowanceError ? approveTx.txState === 'submitted' || stakeTx.txState === 'submitted' : !ready || isButtonDisabled())
-          }
-          onClick={allowanceError ? () => void refetchAllowance?.() : handleMainButtonClick}
+          disabled={pending ? !check : completed || (!allowanceError && (!ready || isButtonDisabled()))}
+          onClick={pending ? check : allowanceError ? () => void refetchAllowance() : handleMainButtonClick}
         >
-          {getButtonText()}
+          {pending ? intl.formatMessage({ id: check ? 'common.checkReceipt' : 'common.waitReceipt' }) : getButtonText()}
         </Button>
-        <StatusLive message={getButtonText()} />
+        {pending?.txHash && (
+          <Typography component="code" variant="caption" sx={{ display: 'block', overflowWrap: 'anywhere' }}>
+            {pending.txHash}
+          </Typography>
+        )}
+        <StatusLive
+          message={pending ? intl.formatMessage({ id: check ? 'common.checkReceipt' : 'common.waitReceipt' }) : getButtonText()}
+        />
       </Box>
       <Alert severity="warning" sx={{ mt: 2 }}>
         <FormattedMessage id="expert.stakeWarning" />

@@ -1,5 +1,7 @@
 {
   "common.retryAllowance": "重新检查授权额度",
+  "common.checkReceipt": "查询交易状态",
+  "common.waitReceipt": "等待交易确认",
   "language.change": "切换语言",
   "language.english": "英语",
   "language.chinese": "中文",

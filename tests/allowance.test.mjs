@@ -172,6 +172,7 @@ test('a completed operation belongs to its exact submission while the original n
     wagmi: {
       useAccount: () => account,
       useWriteContract: () => writer,
+      usePublicClient: () => undefined,
       useWaitForTransactionReceipt: (opts) => {
         observed = opts;
         return receipt ?? {};
@@ -209,4 +210,149 @@ test('a completed operation belongs to its exact submission while the original n
   receipt.data.status = 'success';
   receipt.data.transactionHash = '0x' + 'b'.repeat(64);
   assert.equal(read().isTxConfirmed, false);
+});
+
+function trackedAction() {
+  const source = readFileSync(new URL('../src/hooks/useAllowanceTransaction.ts', import.meta.url), 'utf8');
+  const api = {};
+  let state,
+    waiting,
+    reads = 0;
+  const signing = { current: false },
+    writes = [];
+  const original = '0x' + 'a'.repeat(64),
+    replacement = '0x' + 'b'.repeat(64),
+    blockHash = '0x' + 'd'.repeat(64);
+  const account = { address: owner, chainId: 1 };
+  const writer = {
+    writeContract: (request, callbacks) => {
+      writes.push(request);
+      writer.data = original;
+      callbacks.onSettled();
+    },
+    reset: () => {
+      writer.data = undefined;
+    }
+  };
+  const receipt = {
+    isError: false,
+    isSuccess: false,
+    isFetching: false,
+    refetch: async () => {
+      reads++;
+    }
+  };
+  const client = {
+    chain: { id: 1 },
+    getTransactionReceipt: async () => {
+      throw Error('not available');
+    }
+  };
+  const mocks = {
+    react: {
+      useState: () => [
+        state,
+        (v) => {
+          state = typeof v === 'function' ? v(state) : v;
+        }
+      ],
+      useRef: () => signing
+    },
+    wagmi: {
+      useAccount: () => account,
+      useWriteContract: () => writer,
+      usePublicClient: () => client,
+      useWaitForTransactionReceipt: (opts) => {
+        waiting = opts;
+        return receipt;
+      }
+    }
+  };
+  new Function(
+    'exports',
+    'require',
+    ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText
+  )(api, (n) => mocks[n] ?? require(n));
+  const read = () => api.useAllowanceTransaction([account.chainId, account.address, token, spender, 10n].join(':'), account.chainId, true);
+  const write = () => read().writeContract({ address: spender, functionName: 'deposit' });
+  write();
+  read();
+  const tx = { hash: original, from: owner, to: spender, nonce: 3, value: 0n, input: '0x1234' };
+  const mined = { transactionHash: replacement, status: 'success', blockNumber: 20n, blockHash, from: owner };
+  const event = {
+    replacedTransaction: tx,
+    transaction: { ...tx, hash: replacement, blockNumber: 20n, blockHash },
+    transactionReceipt: mined,
+    reason: 'repriced'
+  };
+  return {
+    read,
+    write,
+    account,
+    writer,
+    receipt,
+    client,
+    original,
+    replacement,
+    writes,
+    event,
+    getReads: () => reads,
+    replace: () => waiting.onReplaced(event)
+  };
+}
+
+test('a receipt lookup error keeps the submitted hash and retry is read-only', async () => {
+  const s = trackedAction();
+  s.receipt.isError = true;
+  const pending = s.read();
+  assert.equal(pending.txHash, s.original);
+  assert.equal(pending.txState, 'submitted');
+  pending.resetTx();
+  s.write();
+  assert.equal(s.writes.length, 1);
+  await pending.checkReceipt();
+  assert.equal(s.getReads(), 1);
+  assert.equal(s.writes.length, 1);
+  Object.assign(s.receipt, { isSuccess: true, isError: false, data: { status: 'success', transactionHash: s.original } });
+  assert.equal(s.read().isTxConfirmed, true);
+});
+
+test('changing accounts cannot overwrite the pending mutation before its outcome', () => {
+  const s = trackedAction();
+  s.account.address = other;
+  s.write();
+  assert.equal(s.writes.length, 1);
+  s.account.address = owner;
+  s.write();
+  assert.equal(s.writes.length, 1);
+  assert.equal(s.read().txHash, s.original);
+});
+
+test('a replacement must have the same sender, nonce, destination, value and calldata to confirm', () => {
+  for (const patch of [
+    {},
+    { from: other },
+    { nonce: 4 },
+    { to: other },
+    { value: 1n },
+    { input: '0x' },
+    { hash: other },
+    { blockNumber: 19n }
+  ]) {
+    const s = trackedAction();
+    Object.assign(s.event.transaction, patch);
+    s.replace();
+    Object.assign(s.receipt, { isSuccess: true, data: s.event.transactionReceipt });
+    assert.equal(s.read().isTxConfirmed, Object.keys(patch).length === 0);
+  }
+  for (const reason of ['cancelled', 'replaced']) {
+    const s = trackedAction();
+    s.event.reason = reason;
+    s.event.transaction.to = owner;
+    s.event.transaction.input = '0x';
+    s.replace();
+    Object.assign(s.receipt, { isSuccess: true, data: s.event.transactionReceipt });
+    assert.equal(s.read().isTxConfirmed, false);
+    assert.equal(s.read().txState, 'error');
+  }
 });
