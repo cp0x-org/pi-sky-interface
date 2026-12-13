@@ -12,6 +12,13 @@ an approval transaction may differ. Keep the application's existing rules.
 | Approval | Receipt and contract query | A confirmation triggers a refreshed read. Only a current sufficient balance enables spending. A zero allowance requires approval. |
 | Context change | Wallet, network or token selection | Reject the old result immediately. A delayed confirmation cannot authorize a different intent. |
 
+A receipt advances the generation of every allowance query in this app,
+including inactive amounts and accounts. Results from the previous generation
+can finish in the cache without authorizing the next action. A manual retry
+starts a fresh generation. Neither operation requests a transaction.
+The selected route must match the connected wallet's actual chain even
+when no approval is required.
+
 Test with a return to the previous input, a clear, zero allowance, a missing
 quote, a changed account or network and another spender. No test signs a
 transaction.

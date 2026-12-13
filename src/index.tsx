@@ -1,4 +1,5 @@
 import { createRoot } from 'react-dom/client';
+import { refreshAllowances } from 'hooks/useAllowanceCheck';
 import { Provider } from 'react-redux';
 import App from 'App';
 import { store } from 'store';
@@ -24,6 +25,7 @@ const queryClient: QueryClient = new QueryClient({
   queryCache: new QueryCache({
     onSuccess: (_data, query) => {
       if (query.queryKey[0] === 'waitForTransactionReceipt' && query.state.dataUpdateCount === 1) {
+        refreshAllowances();
         void queryClient.invalidateQueries({ predicate: (q) => q.queryKey[0] !== 'waitForTransactionReceipt' });
       }
     }

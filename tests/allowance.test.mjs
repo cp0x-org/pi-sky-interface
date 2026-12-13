@@ -24,7 +24,10 @@ function run(changes = {}, response = {}, account = { address: owner, chainId: 1
     }
   };
   const exports = {};
-  new Function('exports', 'require', js)(exports, (name) => (name === 'wagmi' ? hooks : require(name)));
+  new Function('exports', 'require', js)(exports, (name) => {
+    if (name === 'react') return { useSyncExternalStore: (_subscribe, read) => read() };
+    return name === 'wagmi' ? hooks : require(name);
+  });
   const state = exports.useAllowanceCheck({ owner, token, spender, chainId: 1, input: '10', settled: '10', amount: 10n, ...changes });
   return { ...state, query };
 }
@@ -79,4 +82,68 @@ test('approval-free routes still respect edits', () => {
   assert.equal(run({ required: false }).isApproved, true);
   assert.equal(run({ required: false }).query.query.enabled, false);
   assert.equal(run({ required: false, input: '12' }).ready, false);
+});
+
+import { QueryClient } from '@tanstack/react-query';
+import { readContractQueryKey } from 'wagmi/query';
+
+function runtime() {
+  let request;
+  let response;
+  const hooks = {
+    useAccount: () => ({ address: owner, chainId: 1 }),
+    useReadContract: (args) => {
+      request = args;
+      return { ...response, refetch: async () => {} };
+    }
+  };
+  const exports = {};
+  const resolve = (name) => {
+    if (name === 'wagmi') return hooks;
+    if (name === 'react') return { useSyncExternalStore: (_subscribe, read) => read() };
+    return require(name);
+  };
+  new Function('exports', 'require', js)(exports, resolve);
+  return (amount, result = {}) => {
+    response = result;
+    const state = exports.useAllowanceCheck({
+      owner,
+      token,
+      spender,
+      chainId: 1,
+      input: String(amount),
+      settled: String(amount),
+      amount
+    });
+    return { ...state, key: readContractQueryKey(request) };
+  };
+}
+
+test('receipt refresh isolates every previous amount, including unfinished first reads', async () => {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
+  const read = runtime();
+  const old = read(100n);
+  const before = read(80n);
+  let finish;
+  const pending = new Promise((done) => {
+    finish = done;
+  });
+  const previous = client.fetchQuery({ queryKey: old.key, queryFn: () => pending });
+  await before.refetchAllowance();
+  const after = read(80n);
+  const current = read(100n);
+  finish(100n);
+  await previous;
+  assert.notDeepEqual(current.key, old.key);
+  assert.notDeepEqual(after.key, before.key);
+  assert.equal(client.getQueryData(current.key), undefined);
+  await client.fetchQuery({ queryKey: current.key, queryFn: async () => 20n });
+  assert.equal(read(100n, { data: client.getQueryData(current.key), isSuccess: true }).isApproved, false);
+  assert.equal(after.refetchAllowance, before.refetchAllowance);
+  client.clear();
+});
+
+test('an approval-free route requires its own selected chain', () => {
+  assert.equal(run({ required: false, chainId: 42161 }, {}, { address: owner, chainId: 137 }).ready, false);
+  assert.equal(run({ required: false, chainId: undefined }).ready, false);
 });

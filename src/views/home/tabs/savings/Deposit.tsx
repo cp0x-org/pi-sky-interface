@@ -132,15 +132,19 @@ const Deposit: FC<Props> = ({ userBalance }) => {
     }
   }, [approveTx.txState, approveTx.isTxConfirmed, approveTx.txHash, refetchAllowance, intl]);
 
+  const confirmedAction = useRef<string | undefined>(undefined);
+  const completed = isDeposited || depositTx.txState === 'confirmed';
   useEffect(() => {
     if (depositTx.txState === 'confirmed') {
+      if (depositTx.txHash && confirmedAction.current === depositTx.txHash) return;
+      confirmedAction.current = depositTx.txHash;
       setIsDeposited(true);
       dispatchSuccess(intl.formatMessage({ id: 'tx.usdsDeposited' }));
     } else if (depositTx.txState === 'error') {
       setIsDeposited(false);
       dispatchError(intl.formatMessage({ id: 'tx.depositFailed' }));
     }
-  }, [depositTx.txState, intl]);
+  }, [depositTx.txState, depositTx.txHash, intl]);
 
   // Reset transaction states
   const resetTransactionStates = useCallback(() => {
@@ -219,6 +223,7 @@ const Deposit: FC<Props> = ({ userBalance }) => {
 
   // Compute button text based on transaction states
   const getButtonText = useCallback(() => {
+    if (completed) return intl.formatMessage({ id: 'btn.success' });
     if (allowanceError) return intl.formatMessage({ id: 'common.retryAllowance', defaultMessage: 'Retry allowance check' });
     // Show checking status when amount is being debounced
     if (allowanceChecking) {
@@ -254,6 +259,7 @@ const Deposit: FC<Props> = ({ userBalance }) => {
     amount,
     isApproved,
     isDeposited,
+    completed,
     allowanceError,
     allowanceChecking,
     approveTx.txHash,
@@ -404,7 +410,10 @@ const Deposit: FC<Props> = ({ userBalance }) => {
           color="primary"
           fullWidth
           sx={{ mt: 2 }}
-          disabled={(!ready && !allowanceError) || isButtonDisabled()}
+          disabled={
+            completed ||
+            (allowanceError ? approveTx.txState === 'submitted' || depositTx.txState === 'submitted' : !ready || isButtonDisabled())
+          }
           onClick={allowanceError ? () => void refetchAllowance?.() : handleMainButtonClick}
         >
           {getButtonText()}

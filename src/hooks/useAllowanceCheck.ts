@@ -1,5 +1,25 @@
+import { useSyncExternalStore } from 'react';
 import { erc20Abi, isAddress, zeroAddress, type Address } from 'viem';
 import { useAccount, useReadContract } from 'wagmi';
+
+// Receipts change the token's allowance for every amount. Inactive
+// queries can finish later, so only reads started in the new generation
+// may become current. No permission or balance is cached here.
+let generation = 0;
+const listeners = new Set<() => void>();
+const snapshot = () => generation;
+const subscribe = (notify: () => void) => {
+  listeners.add(notify);
+  return () => {
+    listeners.delete(notify);
+  };
+};
+
+export function refreshAllowances() {
+  generation += 1;
+  for (const notify of listeners) notify();
+  return generation;
+}
 
 interface AllowanceInput {
   owner?: string;
@@ -16,7 +36,8 @@ const valid = (address?: string): address is Address => !!address && address !==
 
 export function useAllowanceCheck({ owner, token, spender, chainId, input, settled, amount, required = true }: AllowanceInput) {
   const account = useAccount();
-  const chain = chainId ?? account.chainId;
+  const chain = chainId;
+  const readGeneration = useSyncExternalStore(subscribe, snapshot, snapshot);
   const editing = input !== '' && input !== settled;
   const positive = !!input && !editing && amount !== null && amount > 0n;
   const payer = valid(owner) && account.address?.toLowerCase() === owner.toLowerCase();
@@ -29,7 +50,7 @@ export function useAllowanceCheck({ owner, token, spender, chainId, input, settl
     chainId: chain,
     functionName: 'allowance',
     args: valid(owner) && valid(spender) ? [owner, spender] : undefined,
-    scopeKey,
+    scopeKey: `${scopeKey}:${readGeneration}`,
     query: { enabled, staleTime: 0, placeholderData: undefined }
   });
 
@@ -54,7 +75,8 @@ export function useAllowanceCheck({ owner, token, spender, chainId, input, settl
     allowanceError: enabled && !pending && !current,
     isApproved: ready && (!required || (current && amount !== null && value >= amount)),
     allowanceValue: current ? value : undefined,
-    refetchAllowance: required && context && valid(token) && valid(spender) ? query.refetch : undefined,
+    refetchAllowance: refreshAllowances,
+    readGeneration,
     scopeKey
   };
 }
