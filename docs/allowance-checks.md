@@ -59,3 +59,27 @@ through the same query cache callback used by the other receipt readers.
 Test with a return to the previous input, a clear, zero allowance, a missing
 quote, a changed account or network and another spender. No test signs a
 transaction.
+
+## Account and receipt identity
+
+Reject an explicitly different transaction chain before retaining the
+sender's nonce. If the first readable evidence is the block containing the
+original, keep the verified call before checking the execution logs.
+Compare hashes as bytes regardless of hexadecimal letter case. The block,
+transaction, receipt and events must agree on any supplied transaction
+positions. Conflicting evidence remains pending.
+
+Before a signature, reject explicit smart-wallet modes that would deploy
+an unsupported contract on first use. The pinned Coinbase SDK exposes
+different signer shapes for WalletLink and its smart wallet. The test uses
+both installed prototypes. An opaque provider with no account-type signal
+and an empty-code address cannot be distinguished from a direct account
+in advance. It still needs verified execution evidence after submission.
+
+Eligibility belongs to a signature request. A pending balance check, a
+changed allowance, a change of action or a capacity shortfall cancels
+the preflight. Restoring the input cannot revive it. An already submitted
+hash is tracked independently. A late original lookup can retain validated
+nonce evidence for a new attempt without completing an expired observation.
+A canonical nonce transition can invalidate either a first delegation or
+an existing one.

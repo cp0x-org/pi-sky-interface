@@ -47,8 +47,16 @@ const Deposit: FC<Props> = ({ userBalance }) => {
   });
 
   const settled = amount === debouncedAmount;
-  const approveTx = useAllowanceTransaction(scopeKey, chainId, settled);
-  const depositTx = useAllowanceTransaction(scopeKey, chainId, settled);
+  const eligible =
+    settled &&
+    ready &&
+    !allowanceChecking &&
+    amountToCheck !== null &&
+    amountToCheck > 0n &&
+    userBalance !== undefined &&
+    amountToCheck <= userBalance;
+  const approveTx = useAllowanceTransaction(scopeKey, chainId, settled, eligible && !isApproved);
+  const depositTx = useAllowanceTransaction(scopeKey, chainId, settled, eligible && isApproved);
   const isDeposited = depositTx.txState === 'confirmed';
   const pending = approveTx.txState === 'submitted' ? approveTx : depositTx.txState === 'submitted' ? depositTx : undefined;
   const check = pending?.checkReceipt;
@@ -213,17 +221,7 @@ const Deposit: FC<Props> = ({ userBalance }) => {
 
   // Determine if button should be disabled
   const isButtonDisabled = useCallback(() => {
-    if (!amount) return true;
-
-    try {
-      const balance = userBalance;
-      if (balance === undefined || parseEther(amount) > balance) return true;
-    } catch {
-      return true;
-    }
-
-    // Disable during allowance checking (debounce period)
-    if (allowanceChecking) return true;
+    if (!eligible) return true;
 
     // Disable during transactions
     if (approveTx.txState === 'submitted' || depositTx.txState === 'submitted') return true;
@@ -233,9 +231,7 @@ const Deposit: FC<Props> = ({ userBalance }) => {
     // Disable when completed
     return isDeposited;
   }, [
-    amount,
-    userBalance,
-    allowanceChecking,
+    eligible,
     approveTx.txState,
     depositTx.txState,
     approveTx.txHash,

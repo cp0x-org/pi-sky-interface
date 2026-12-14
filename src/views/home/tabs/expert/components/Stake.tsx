@@ -49,8 +49,18 @@ const Stake: FC<Props> = ({ userBalance, depositCapacity, rewardAddress = '' }) 
   });
 
   const settled = amount === debouncedAmount;
-  const approveTx = useAllowanceTransaction(scopeKey, chainId, settled);
-  const stakeTx = useAllowanceTransaction(scopeKey, chainId, settled);
+  const eligible =
+    settled &&
+    ready &&
+    !allowanceChecking &&
+    amountToCheck !== null &&
+    amountToCheck > 0n &&
+    userBalance !== undefined &&
+    amountToCheck <= userBalance &&
+    depositCapacity !== undefined &&
+    amountToCheck <= depositCapacity;
+  const approveTx = useAllowanceTransaction(scopeKey, chainId, settled, eligible && !isApproved);
+  const stakeTx = useAllowanceTransaction(scopeKey, chainId, settled, eligible && isApproved);
   const isDeposited = stakeTx.txState === 'confirmed';
   const pending = approveTx.txState === 'submitted' ? approveTx : stakeTx.txState === 'submitted' ? stakeTx : undefined;
   const check = pending?.checkReceipt;
@@ -214,18 +224,7 @@ const Stake: FC<Props> = ({ userBalance, depositCapacity, rewardAddress = '' }) 
 
   // Determine if button should be disabled
   const isButtonDisabled = useCallback(() => {
-    if (!amount) return true;
-
-    try {
-      const amountInWei = parseEther(amount);
-      if (userBalance === undefined || amountInWei > userBalance) return true;
-      if (depositCapacity === undefined || depositCapacity === 0n || amountInWei > depositCapacity) return true;
-    } catch {
-      return true;
-    }
-
-    // Disable during allowance checking (debounce period)
-    if (allowanceChecking) return true;
+    if (!eligible) return true;
 
     // Disable during transactions
     if (approveTx.txState === 'submitted' || stakeTx.txState === 'submitted') return true;
@@ -235,10 +234,7 @@ const Stake: FC<Props> = ({ userBalance, depositCapacity, rewardAddress = '' }) 
     // Disable when completed
     return isDeposited;
   }, [
-    amount,
-    userBalance,
-    depositCapacity,
-    allowanceChecking,
+    eligible,
     approveTx.txState,
     stakeTx.txState,
     approveTx.txHash,

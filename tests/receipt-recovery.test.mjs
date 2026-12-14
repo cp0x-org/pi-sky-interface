@@ -24,8 +24,7 @@ const compile = (path, mocks) => {
   )(
     out,
     (n) =>
-      mocks[n] ??
-      (n.startsWith('utils/') ? compile(n, mocks) : n === './allowanceEvidence' ? compile('utils/allowanceEvidence', mocks) : require(n))
+      mocks[n] ?? (n.startsWith('utils/') ? compile(n, mocks) : n.startsWith('./') ? compile('utils/' + n.slice(2), mocks) : require(n))
   );
   return out;
 };
@@ -161,6 +160,9 @@ function scenario(t, { immediate = false, cancel = false, code = '0x', kind = 'd
     queryClient.clear();
   });
   const signing = { current: false };
+  let dependencies,
+    dispose,
+    eligible = true;
   const mocks = {
     react: {
       useState: () => [
@@ -170,7 +172,13 @@ function scenario(t, { immediate = false, cancel = false, code = '0x', kind = 'd
         }
       ],
       useEffect: () => {},
-      useLayoutEffect: () => {},
+      useLayoutEffect: (mount, next) => {
+        if (!dependencies || next.some((v, i) => dependencies[i] !== v)) {
+          dispose?.();
+          dispose = mount();
+          dependencies = next;
+        }
+      },
       useRef: () => signing
     },
     '@tanstack/react-query': { useQuery },
@@ -181,7 +189,7 @@ function scenario(t, { immediate = false, cancel = false, code = '0x', kind = 'd
     wagmi: { useConfig: () => ({}), useAccount: () => account, usePublicClient: () => client, useWriteContract: () => writer }
   };
   const { useAllowanceTransaction } = compile('hooks/useAllowanceTransaction', mocks);
-  const read = () => useAllowanceTransaction('fixture', 1, true);
+  const read = () => useAllowanceTransaction('fixture', 1, true, eligible);
   const submit = () => read().writeContract({ address: spender, functionName: kind, args: names[kind] });
   void Promise.resolve(submit()).then(read);
   read();
@@ -194,6 +202,10 @@ function scenario(t, { immediate = false, cancel = false, code = '0x', kind = 'd
     account,
     queryClient,
     writer,
+    setEligibility: (value) => {
+      eligible = value;
+      read();
+    },
     submit,
     notices,
     setStatus: (value) => {
@@ -577,28 +589,114 @@ test('Safe cancellation requires the original hash and a canonical nonce transit
   await assert.rejects(verify());
 });
 
-test('a delegated nonce consumed without the original call needs the full canonical block', async (t) => {
+for (const code of ['0x', marker])
+  test(
+    'a ' + (code === '0x' ? 'first' : 'existing') + ' delegated nonce consumed without the original call needs the full canonical block',
+    async (t) => {
+      t.mock.timers.enable({ apis: ['setTimeout'] });
+      const s = scenario(t, { code });
+      await timeout(t, s);
+      s.replace();
+      const parent = '0x' + 'e'.repeat(64);
+      s.client.getBlock = async () => ({
+        number: 20n,
+        hash: blockHash,
+        parentHash: parent,
+        transactions: [{ ...s.tx, from: executor, transactionIndex: 0 }]
+      });
+      s.client.request = async ({ method, params }) => {
+        assert.equal(method, 'eth_getTransactionCount');
+        assert.equal(params[1].requireCanonical, true);
+        return params[1].blockHash === parent ? '0x3' : '0x4';
+      };
+      s.client.getBlockTransactionCount = async () => 2;
+      await s.read().checkReceipt();
+      assert.equal(s.read().txState, 'submitted');
+      s.client.getBlockTransactionCount = async () => 1;
+      await s.read().checkReceipt();
+      assert.equal(s.read().txState, 'error');
+      assert.equal(s.counts().writes, 1);
+    }
+  );
+
+test('retain a valid direct lookup delivered after the observation has expired', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
+  const s = scenario(t);
+  const lookup = s.client.getTransactionReceipt;
+  let finish;
+  s.client.getTransaction = () =>
+    new Promise((done) => {
+      finish = done;
+    });
+  s.client.getTransactionReceipt = () => new Promise(() => {});
+  await tick();
+  t.mock.timers.tick(61_000);
+  await tick();
+  assert.equal(typeof s.read().checkReceipt, 'function');
+  finish(s.source);
+  await tick();
+  assert.equal(s.read().txState, 'submitted');
+  assert.equal(s.counts().refreshes, 0);
+  assert.equal(s.counts().observed, 0);
+  s.replace();
+  s.client.getTransaction = async () => {
+    throw Error('dropped');
+  };
+  s.client.getTransactionReceipt = lookup;
+  void s.read().checkReceipt();
+  await tick();
+  assert.equal(s.read().txState, 'confirmed');
+  assert.equal(s.counts().writes, 1);
+});
+
+test('a block with conflicting position or chain cannot confirm the submission', async (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const s = scenario(t, { code: marker });
-  await timeout(t, s);
-  s.replace();
-  const parent = '0x' + 'e'.repeat(64);
-  s.client.getBlock = async () => ({
-    number: 20n,
-    hash: blockHash,
-    parentHash: parent,
-    transactions: [{ ...s.tx, from: executor, transactionIndex: 0 }]
+  s.client.getTransaction = async () => ({ ...s.source, chainId: 1 });
+  s.client.getTransactionReceipt = async () => ({
+    ...s.receipt,
+    logs: [{ ...product('deposit'), transactionIndex: 3 }],
+    transactionHash: hash,
+    transactionIndex: 0
   });
-  s.client.request = async ({ method, params }) => {
-    assert.equal(method, 'eth_getTransactionCount');
-    assert.equal(params[1].requireCanonical, true);
-    return params[1].blockHash === parent ? '0x3' : '0x4';
-  };
-  s.client.getBlockTransactionCount = async () => 2;
+  s.client.getBlock = async () => ({ number: 20n, hash: blockHash, transactions: [{ ...s.tx, hash, transactionIndex: 0 }] });
+  await tick();
+  assert.equal(s.read().txState, 'submitted');
+  s.client.getTransactionReceipt = async () => ({ ...s.receipt, logs: [product('deposit')], transactionHash: hash });
+  s.client.getBlock = async () => ({ number: 20n, hash: blockHash, transactions: [{ ...s.tx, hash, chainId: 8453 }] });
   await s.read().checkReceipt();
   assert.equal(s.read().txState, 'submitted');
-  s.client.getBlockTransactionCount = async () => 1;
-  await s.read().checkReceipt();
-  assert.equal(s.read().txState, 'error');
-  assert.equal(s.counts().writes, 1);
+});
+
+test('the installed Coinbase SDK distinguishes a counterfactual wallet from its direct signer', async () => {
+  const { pathToFileURL } = await import('node:url');
+  const deps = createRequire(createRequire(require.resolve('wagmi/connectors')).resolve('@wagmi/connectors'));
+  const sdk = pathToFileURL(deps.resolve('@coinbase/wallet-sdk'));
+  const { SCWSigner } = await import(new URL('./sign/scw/SCWSigner.js', sdk));
+  const { WalletLinkSigner } = await import(new URL('./sign/walletlink/WalletLinkSigner.js', sdk));
+  const check = async (signer) => {
+    const provider = { isCoinbaseWallet: true, signer };
+    const connector = { id: 'coinbaseWalletSDK', type: 'coinbaseWallet', getProvider: async () => provider };
+    const client = { getChainId: async () => 1, request: async () => '0x' };
+    return compile('utils/allowanceEvidence', {}).submissionMode(client, { chainId: 1, owner: owner }, connector);
+  };
+  assert.equal(await check(Object.create(WalletLinkSigner.prototype)), 'direct');
+  await assert.rejects(check(Object.create(SCWSigner.prototype)));
+});
+
+test('an invalidated action cannot ask for a signature even if it becomes eligible again', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const s = scenario(t);
+  let finish;
+  s.client.request = async () =>
+    new Promise((done) => {
+      finish = done;
+    });
+  await tick();
+  s.setEligibility(false);
+  s.setEligibility(true);
+  finish('0x');
+  await tick();
+  assert.equal(s.counts().writes, 0);
+  assert.equal(s.read().txState, 'idle');
 });

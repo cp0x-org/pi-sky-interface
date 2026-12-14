@@ -1,3 +1,4 @@
+import { checkChain, checkPosition, counterfactual, orderedEvents, verifyLogIdentity } from './walletIdentity';
 import {
   decodeEventLog,
   encodeFunctionData,
@@ -105,7 +106,11 @@ export async function submissionMode(client: PublicClient, scope: Wallet, connec
     if (code === '0x') throw Error('Safe is not deployed on this network.');
     return 'safe' as const;
   }
-  if (code !== '0x' && !/^0xef0100[0-9a-f]{40}$/i.test(code)) throw new UnsupportedWallet('Unsupported contract wallet.');
+  if (
+    (code === '0x' && (await readWithTimeout(() => counterfactual(connector)))) ||
+    (code !== '0x' && !/^0xef0100[0-9a-f]{40}$/i.test(code))
+  )
+    throw new UnsupportedWallet('Unsupported contract wallet.');
   return code === '0x' ? ('direct' as const) : ('delegated' as const);
 }
 
@@ -221,11 +226,17 @@ async function cancellation(client: PublicClient, scope: Wallet, id: Hash) {
   for (const row of logs) {
     const event = safeEvent(row, address);
     if (!event) continue;
+    const position = block.transactions.findIndex((tx) => equal(tx.hash, row.transactionHash));
+    const execution = block.transactions[position];
+    checkChain(scope.chainId, execution);
+    checkPosition(execution, row, { transactionIndex: position });
     if (
       row.removed ||
       row.blockNumber !== at ||
       !equal(row.blockHash, block.hash) ||
-      !block.transactions.some((tx) => tx.hash === row.transactionHash && tx.blockNumber === at && tx.blockHash === block.hash) ||
+      !execution ||
+      execution.blockNumber !== at ||
+      !equal(execution.blockHash, block.hash) ||
       equal(event.id, id) ||
       ids.has(event.id.toLowerCase())
     )
@@ -258,15 +269,6 @@ export async function nonceBlock(tip: bigint, consumed: (height: bigint) => Prom
     else low = mid + 1n;
   }
   return low;
-}
-
-function orderedEvents(logs: TransactionReceipt['logs'], complete = false) {
-  let previous = -1;
-  for (const row of logs) {
-    if (!Number.isSafeInteger(row.logIndex) || row.logIndex <= previous || (complete && previous >= 0 && row.logIndex !== previous + 1))
-      throw Error('Conflicting log order.');
-    previous = row.logIndex;
-  }
 }
 
 const approval = parseAbiItem('event Approval(address indexed owner,address indexed spender,uint256 value)');
@@ -310,20 +312,6 @@ export function exactlyOne(logs: TransactionReceipt['logs'], binding: Wallet, cl
   return logs.filter((row) => productEvent(row, binding, claim)).length === 1;
 }
 
-export function verifyLogIdentity(receipt: TransactionReceipt) {
-  if (!Array.isArray(receipt.logs)) throw Error('Missing receipt logs.');
-  orderedEvents(receipt.logs, true);
-  for (const row of receipt.logs) {
-    if (
-      row.removed ||
-      !equal(row.transactionHash, receipt.transactionHash) ||
-      row.blockNumber !== receipt.blockNumber ||
-      !equal(row.blockHash, receipt.blockHash)
-    )
-      throw Error('Conflicting event identity.');
-  }
-}
-
 export async function verifyReceipt(client: PublicClient, receipt: TransactionReceipt, chainId: number) {
   if (!hash(receipt.blockHash) || !hash(receipt.transactionHash) || typeof receipt.blockNumber !== 'bigint' || receipt.blockNumber < 0n)
     throw Error('Missing mined block.');
@@ -343,7 +331,9 @@ export async function verifyReceipt(client: PublicClient, receipt: TransactionRe
     (await client.getChainId()) !== chainId
   )
     throw Error('Conflicting mined transaction.');
-  verifyLogIdentity(receipt);
+  checkChain(chainId, tx, receipt);
+  checkPosition(tx, receipt, { transactionIndex: block.transactions.indexOf(tx) });
+  verifyLogIdentity(receipt, tx);
   return tx;
 }
 

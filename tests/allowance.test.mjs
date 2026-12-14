@@ -206,7 +206,7 @@ test('a completed operation belongs to its exact submission while the original n
   const read = (who = owner, amount = 10n, dest = spender, settled = true) => {
     account.address = who;
     const identity = [account.chainId, who, token, dest, amount].join(':');
-    return api.useAllowanceTransaction(identity, account.chainId, settled);
+    return api.useAllowanceTransaction(identity, account.chainId, settled, true);
   };
   await read().writeContract({ address: spender, functionName: 'deposit' });
   assert.equal(sent.account, owner);
@@ -280,7 +280,8 @@ async function trackedAction() {
     'require',
     ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText
   )(api, (n) => mocks[n] ?? require(n));
-  const read = () => api.useAllowanceTransaction([account.chainId, account.address, token, spender, 10n].join(':'), account.chainId, true);
+  const read = () =>
+    api.useAllowanceTransaction([account.chainId, account.address, token, spender, 10n].join(':'), account.chainId, true, true);
   const write = () => read().writeContract({ address: spender, functionName: 'deposit' });
   await write();
   read();

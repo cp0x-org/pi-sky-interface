@@ -1,3 +1,4 @@
+import { checkChain, checkPosition, verifyLogIdentity } from './walletIdentity';
 import { waitForTransactionReceipt } from 'viem/actions';
 import type { Hash, PublicClient, Transaction, TransactionReceipt } from 'viem';
 import {
@@ -5,7 +6,6 @@ import {
   nonceBlock,
   nonceTaken,
   readSafeExecution,
-  verifyLogIdentity,
   verifyReceipt,
   verifySponsored,
   type Connector,
@@ -93,11 +93,12 @@ async function consumedBlock(client: PublicClient, before: Transaction) {
   });
 }
 
-async function transactionAt(client: PublicClient, before: Transaction, height: bigint, delegated = false) {
+async function transactionAt(client: PublicClient, before: Transaction, height: bigint, chainId: number, allowInvalidation = false) {
   const block = await client.getBlock({ blockNumber: height, includeTransactions: true });
+  if (allowInvalidation) for (const tx of block.transactions) checkChain(chainId, tx);
   const matches = block.transactions.filter((tx) => same(tx.from, before.from) && tx.nonce === before.nonce);
   if (
-    delegated &&
+    allowInvalidation &&
     matches.length === 0 &&
     block.number === height &&
     (await nonceTaken(client, before.from, before.nonce, before.hash, block))
@@ -112,7 +113,10 @@ async function transactionAt(client: PublicClient, before: Transaction, height: 
     !validHash(tx.hash)
   )
     throw Error('No unique transaction for the submitted nonce');
-  return tx;
+  checkChain(chainId, tx);
+  const transactionIndex = block.transactions.indexOf(tx);
+  checkPosition(tx, { transactionIndex });
+  return { ...tx, transactionIndex };
 }
 
 function sameTransaction(tx: Transaction, other: Transaction) {
@@ -146,7 +150,8 @@ export function observer(binding: Wallet, mode: Mode, claim: SafeIntent) {
           (receipt.status !== 'success' && receipt.status !== 'reverted')
         )
           throw Error('Incomplete receipt');
-        verifyLogIdentity(receipt);
+        checkChain(chainId, tx, receipt);
+        verifyLogIdentity(receipt, tx);
         if (receipt.status === 'reverted' && receipt.logs.length) throw Error('Conflicting revert evidence');
         const exact = same(receipt.transactionHash, hash);
         const sender = same(receipt.from, owner);
@@ -161,6 +166,7 @@ export function observer(binding: Wallet, mode: Mode, claim: SafeIntent) {
             if (!tx || !original || tx.nonce !== original.nonce || !same(tx.from, owner)) throw Error('Unbound replacement');
             replaced = !sameCall(original, tx);
           } else if (original) {
+            checkPosition(original, receipt);
             if (!sameDestination(original, receipt) || (tx && !sameTransaction(original, tx))) throw Error('Conflicting original call');
           }
           if (!replaced) {
@@ -179,7 +185,7 @@ export function observer(binding: Wallet, mode: Mode, claim: SafeIntent) {
         if (!same(hash, asked)) throw Error('Unexpected transaction lookup');
         if (original || sponsor) return (original ?? sponsor)!;
         const tx = await client.getTransaction({ hash });
-        remaining();
+        checkChain(chainId, tx);
         if (
           !same(tx.hash, hash) ||
           !validDestination(tx.from) ||
@@ -191,8 +197,11 @@ export function observer(binding: Wallet, mode: Mode, claim: SafeIntent) {
           !/^0x([0-9a-f]{2})*$/i.test(tx.input)
         )
           throw Error('Missing original transaction evidence');
-        if (same(tx.from, owner)) original = tx;
+        // A read started before expiry may still return proof. Store it
+        // once for this operation. Only a live attempt can keep polling.
+        if (same(tx.from, owner)) original ??= tx;
         else sponsor = tx;
+        remaining();
         return tx;
       };
       // Capture the original even if the receipt endpoint stalls. Conversely,
@@ -204,7 +213,7 @@ export function observer(binding: Wallet, mode: Mode, claim: SafeIntent) {
       if (original) {
         const height = await consumedBlock(client, original).catch(() => undefined);
         if (height !== undefined) {
-          const tx = await transactionAt(client, original, height, mode === 'delegated');
+          const tx = await transactionAt(client, original, height, chainId, true);
           if (!tx) {
             await onNetwork();
             return { originalHash: hash, status: 'cancelled' };
@@ -216,7 +225,7 @@ export function observer(binding: Wallet, mode: Mode, claim: SafeIntent) {
       const mined = await waitForTransactionReceipt(reader, { hash, timeout: remaining() });
       if (same(mined.transactionHash, hash)) return result(mined);
       if (!original || sponsor) throw Error('Missing replacement proof');
-      const replacement = await transactionAt(client, original, mined.blockNumber);
+      const replacement = await transactionAt(client, original, mined.blockNumber, chainId);
       if (!replacement) throw Error('Missing replacement transaction');
       return result(mined, replacement);
     });

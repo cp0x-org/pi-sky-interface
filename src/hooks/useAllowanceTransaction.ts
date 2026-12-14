@@ -19,7 +19,7 @@ type Submission = {
 
 // Keep the observation on its original chain. A different draft must
 // neither consume its success nor overwrite an unresolved mutation.
-export function useAllowanceTransaction(scopeKey: string, chainId: number, inputSettled: boolean) {
+export function useAllowanceTransaction(scopeKey: string, chainId: number, inputSettled: boolean, eligible: boolean) {
   const account = useAccount();
   const config = useConfig();
   const intl = useIntl();
@@ -38,7 +38,7 @@ export function useAllowanceTransaction(scopeKey: string, chainId: number, input
     () => () => {
       signing.current = null;
     },
-    [scopeKey, account.connector, account.address, chainId, account.chainId, inputSettled]
+    [scopeKey, account.connector, account.address, chainId, account.chainId, inputSettled, eligible]
   );
 
   // The existing cache callback refreshes balances and allowances exactly
@@ -76,7 +76,7 @@ export function useAllowanceTransaction(scopeKey: string, chainId: number, input
       : undefined;
 
   async function writeContract(request: Parameters<typeof writer.writeContract>[0]) {
-    if (!account.address || account.chainId !== chainId || !inputSettled || signing.current || pending) return;
+    if (!account.address || account.chainId !== chainId || !inputSettled || !eligible || signing.current || pending) return;
     const owner = account.address;
     const prompt = Symbol();
     signing.current = prompt;
