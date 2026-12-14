@@ -9,6 +9,7 @@
   "main": "./dist/index.js",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "typesVersions": {"*": {"vite": ["./dist/vite.d.ts"], "mui": ["./dist/mui.d.ts"], "rainbowkit": ["./dist/rainbowkit.d.ts"]}},
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -21,6 +22,10 @@
     "./rainbowkit": {
       "types": "./dist/rainbowkit.d.ts",
       "import": "./dist/rainbowkit.js"
+    },
+    "./vite": {
+      "types": "./dist/vite.d.ts",
+      "import": "./dist/vite.js"
     },
     "./style.css": "./dist/style.css"
   },

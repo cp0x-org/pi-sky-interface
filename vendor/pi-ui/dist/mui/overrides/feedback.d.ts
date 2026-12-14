@@ -24,6 +24,9 @@ export declare const feedback: {
                 "&.MuiChip-clickable:hover, &.MuiChip-deletable:hover": {
                     backgroundColor: "#2a2a37";
                 };
+                "&.MuiChip-colorDefault.MuiChip-clickable:hover, &.MuiChip-colorDefault.MuiChip-deletable:hover": {
+                    color: "#c9c9d6";
+                };
                 "&.Mui-focusVisible, &:active": {
                     boxShadow: string;
                 };

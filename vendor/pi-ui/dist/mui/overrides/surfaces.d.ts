@@ -72,13 +72,16 @@ export declare const surfaces: {
         styleOverrides: {
             root: {
                 "&:not(.MuiTableRow-head, .MuiTableRow-footer):hover": {
-                    backgroundColor: "#2a2a37";
+                    backgroundColor: "#24242f";
+                };
+                "&.MuiTableRow-hover:hover": {
+                    backgroundColor: "#24242f";
                 };
                 "&.Mui-selected, &.Mui-selected:hover": {
                     backgroundColor: "#0d2a34";
                 };
                 "&:last-child > .MuiTableCell-body, &:last-child > .MuiTableCell-footer": {
-                    borderBottom: number;
+                    borderBottomColor: string;
                 };
             };
         };

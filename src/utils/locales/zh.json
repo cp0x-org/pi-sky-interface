@@ -9,6 +9,7 @@
   "nav.stake": "质押",
   "nav.expert": "专家模式",
   "nav.mainSections": "主要板块",
+  "nav.siteLinks": "站点链接",
 
   "menu.title": "菜单",
   "menu.open": "打开菜单",
@@ -30,6 +31,8 @@
   "common.show": "显示：",
   "common.copied": "已复制！",
   "common.copyAddress": "复制地址",
+  "common.copyAddressAria": "复制地址 {address}",
+  "common.addressCopyFailed": "复制地址失败",
   "common.unknownError": "未知错误",
 
   "form.enterAmountPlaceholder": "请输入金额",
