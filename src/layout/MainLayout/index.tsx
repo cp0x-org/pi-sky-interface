@@ -1,6 +1,9 @@
 import { useEffect, type MouseEvent } from 'react';
 import { matchPath, Outlet, useHref, useLocation, useNavigate } from 'react-router-dom';
 import { AppShell } from '@cp0x/pi-ui';
+// The top menu of cp0x.com, the same in every cp0x interface: registers <cp0x-site-menu>.
+import '@cp0x/site-menu';
+import type {} from '@cp0x/site-menu/react';
 
 // third party
 import { useIntl } from 'react-intl';
@@ -12,7 +15,6 @@ import Box from '@mui/material/Box';
 
 // project imports
 import { donate, footerLinks, socials } from './Footer';
-import { menuItems } from './Header/MenuItems';
 import ConnectButtonCustom from 'components/ConnectButtonCustom';
 import LanguageSwitcher from 'components/LanguageSwitcher';
 import Loader from 'ui-component/Loader';
@@ -106,12 +108,6 @@ export default function MainLayout() {
     navigate(`/${tabs[newValue].path}`);
   };
 
-  const nav = menuItems.map(({ titleId, href, opensInNewTab }) => ({
-    label: intl.formatMessage({ id: titleId }),
-    href: href === '/' ? homeHref : href,
-    newTab: opensInNewTab === true
-  }));
-
   const handleShellClick = (event: MouseEvent<HTMLDivElement>) => {
     if (!(event.target instanceof Element)) return;
     const link = event.target.closest<HTMLAnchorElement>('a[href]');
@@ -141,7 +137,8 @@ export default function MainLayout() {
       <AppShell
         product="Sky"
         homeHref={homeHref}
-        nav={nav}
+        // The short header: cp0x, Permissionless Interfaces and More leave room for the interface's own controls.
+        menu={<cp0x-site-menu locale={intl.locale} compact />}
         labels={{
           menu: intl.formatMessage({ id: 'menu.open' }),
           closeMenu: intl.formatMessage({ id: 'menu.close' }),

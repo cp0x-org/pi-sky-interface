@@ -1,6 +1,6 @@
 /**
- * The only text primitive (apps/mobile/components/Text.tsx): the wallet's type
- * scale as classes, so a screen names a variant instead of sizes. Colour is a
+ * The only text primitive: the type scale as classes, so a screen names a
+ * variant instead of sizes. Colour is a
  * token variable (default ink); `selectable` keeps addresses and review values
  * copyable while rows and buttons stay unselectable.
  */

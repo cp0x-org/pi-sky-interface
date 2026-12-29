@@ -1,6 +1,5 @@
 /**
- * Loading placeholders that keep the shape of what is coming — never an empty
- * slab (apps/mobile/components/Skeleton.tsx).
+ * Loading placeholders that keep the shape of what is coming — never an empty slab.
  */
 import type { ReviewSkeletonProps, SkeletonProps } from "../contracts.js";
 /** One breathing bar; decorative, the surrounding status text names the wait. */

@@ -32,7 +32,7 @@ export interface AmountInputProps extends Omit<InputHTMLAttributes<HTMLInputElem
 export declare function AmountInput({ invalid, className, placeholder, style, ...rest }: AmountInputProps): import("react").JSX.Element;
 /**
  * Font size and tracking of the pay and receive amounts by length: ≤ 10 chars 25 px,
- * ≤ 14 → 21 px, else 18 px; tracking −0.8 → −0.6 (ui-port.md §5.3).
+ * ≤ 14 → 21 px, else 18 px; tracking −0.8 → −0.6.
  */
 export declare function amountFontSize(text: string): {
     size: number;

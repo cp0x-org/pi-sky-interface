@@ -6,6 +6,7 @@
   "dependencies": {
     "@auth0/auth0-react": "2.3.0",
     "@cp0x/pi-ui": "file:vendor/pi-ui",
+    "@cp0x/site-menu": "github:cp0x-org/cp0x-site-menu#v0.2.0",
     "@emotion/cache": "11.14.0",
     "@emotion/react": "11.14.0",
     "@emotion/styled": "11.14.0",
