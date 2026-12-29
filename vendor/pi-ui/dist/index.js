@@ -9,23 +9,23 @@ function y(...e) {
 	return e.filter(Boolean).join(" ");
 }
 var b = {
-	text: "_text_18owq_2",
-	balance: "_balance_18owq_8",
-	balanceCents: "_balanceCents_18owq_13",
-	hero: "_hero_18owq_18",
-	title: "_title_18owq_24",
-	amount: "_amount_18owq_29",
-	listTitle: "_listTitle_18owq_34",
-	body: "_body_18owq_39",
-	bodyStrong: "_bodyStrong_18owq_44",
-	small: "_small_18owq_49",
-	meta: "_meta_18owq_54",
-	caps: "_caps_18owq_59",
-	tag: "_tag_18owq_65",
-	tabular: "_tabular_18owq_72",
-	lines1: "_lines1_18owq_77",
-	lines2: "_lines2_18owq_86",
-	selectable: "_selectable_18owq_95"
+	text: "_text_ej84c_2",
+	balance: "_balance_ej84c_8",
+	balanceCents: "_balanceCents_ej84c_13",
+	hero: "_hero_ej84c_18",
+	title: "_title_ej84c_24",
+	amount: "_amount_ej84c_29",
+	listTitle: "_listTitle_ej84c_34",
+	body: "_body_ej84c_39",
+	bodyStrong: "_bodyStrong_ej84c_44",
+	small: "_small_ej84c_49",
+	meta: "_meta_ej84c_54",
+	caps: "_caps_ej84c_59",
+	tag: "_tag_ej84c_65",
+	tabular: "_tabular_ej84c_72",
+	lines1: "_lines1_ej84c_77",
+	lines2: "_lines2_ej84c_86",
+	selectable: "_selectable_ej84c_95"
 }, ee = {
 	balance: b.balance,
 	balanceCents: b.balanceCents,
@@ -361,19 +361,19 @@ function ce({ vertical: e, inset: t, className: n, style: r }) {
 	});
 }
 var k = {
-	field: "_field_1fqpf_3",
-	frame: "_frame_1fqpf_10",
-	address: "_address_1fqpf_28",
-	withTrailing: "_withTrailing_1fqpf_32",
-	valid: "_valid_1fqpf_36",
-	invalid: "_invalid_1fqpf_40",
-	input: "_input_1fqpf_44",
-	leading: "_leading_1fqpf_70",
-	trailing: "_trailing_1fqpf_71",
-	amount: "_amount_1fqpf_80",
-	amountInvalid: "_amountInvalid_1fqpf_104",
-	amountText: "_amountText_1fqpf_109",
-	amountEmpty: "_amountEmpty_1fqpf_124"
+	field: "_field_b8xl1_3",
+	frame: "_frame_b8xl1_10",
+	address: "_address_b8xl1_28",
+	withTrailing: "_withTrailing_b8xl1_32",
+	valid: "_valid_b8xl1_36",
+	invalid: "_invalid_b8xl1_40",
+	input: "_input_b8xl1_44",
+	leading: "_leading_b8xl1_70",
+	trailing: "_trailing_b8xl1_71",
+	amount: "_amount_b8xl1_80",
+	amountInvalid: "_amountInvalid_b8xl1_104",
+	amountText: "_amountText_b8xl1_109",
+	amountEmpty: "_amountEmpty_b8xl1_124"
 }, le = {
 	neutral: void 0,
 	valid: k.valid,
@@ -478,8 +478,8 @@ function pe({ value: e, className: t, ...n }) {
 	});
 }
 var me = {
-	track: "_track_36j7c_2",
-	knob: "_knob_36j7c_24"
+	track: "_track_1ps3u_2",
+	knob: "_knob_1ps3u_24"
 };
 // src/ui/Switch.tsx
 function he({ checked: e, onChange: t, disabled: n, ...r }) {
@@ -685,23 +685,23 @@ function U() {
 	return h(xe, H, () => "desktop");
 }
 var W = { srOnly: "_srOnly_1i8rd_2" }, G = {
-	overlay: "_overlay_w07kx_3",
-	dialog: "_dialog_w07kx_10",
-	drawer: "_drawer_w07kx_26",
-	body: "_body_w07kx_37",
-	flush: "_flush_w07kx_45",
-	dialogFull: "_dialogFull_w07kx_54",
-	dialogIn: "_dialogIn_w07kx_1",
-	dialogOut: "_dialogOut_w07kx_1",
-	drawerIn: "_drawerIn_w07kx_1",
-	drawerOut: "_drawerOut_w07kx_1",
-	fadeIn: "_fadeIn_w07kx_1",
-	fadeOut: "_fadeOut_w07kx_1",
-	bottom: "_bottom_w07kx_111",
-	full: "_full_w07kx_125",
-	tall: "_tall_w07kx_128",
-	half: "_half_w07kx_131",
-	grabber: "_grabber_w07kx_135"
+	overlay: "_overlay_1io6x_3",
+	dialog: "_dialog_1io6x_10",
+	drawer: "_drawer_1io6x_26",
+	body: "_body_1io6x_37",
+	flush: "_flush_1io6x_45",
+	dialogFull: "_dialogFull_1io6x_54",
+	dialogIn: "_dialogIn_1io6x_1",
+	dialogOut: "_dialogOut_1io6x_1",
+	drawerIn: "_drawerIn_1io6x_1",
+	drawerOut: "_drawerOut_1io6x_1",
+	fadeIn: "_fadeIn_1io6x_1",
+	fadeOut: "_fadeOut_1io6x_1",
+	bottom: "_bottom_1io6x_111",
+	full: "_full_1io6x_125",
+	tall: "_tall_1io6x_128",
+	half: "_half_1io6x_131",
+	grabber: "_grabber_1io6x_135"
 };
 // src/ui/Sheet.tsx
 function Se(e, t) {
@@ -1059,9 +1059,9 @@ function Re(e, t = {}) {
 function ze(e) {
 	J.some((t) => t.id === e) && Le(J.filter((t) => t.id !== e));
 }
-var Be = (e) => (Y.add(e), () => Y.delete(e)), X = () => J;
-function Ve() {
-	let e = h(Be, X, X);
+var Be = (e) => (Y.add(e), () => Y.delete(e)), Ve = () => J;
+function He() {
+	let e = h(Be, Ve, Ve);
 	return /* @__PURE__ */ c("div", {
 		className: q.region,
 		role: "status",
@@ -1076,7 +1076,7 @@ function Ve() {
 	});
 }
 // src/shell/Cp0xLogo.tsx
-function He() {
+function Ue() {
 	return /* @__PURE__ */ l("svg", {
 		width: 1386 / 26,
 		height: "22",
@@ -1104,31 +1104,47 @@ function He() {
 		]
 	});
 }
+var X = {
+	shell: "_shell_r88kq_1",
+	header: "_header_r88kq_10",
+	brand: "_brand_r88kq_48",
+	wordmark: "_wordmark_r88kq_55",
+	product: "_product_r88kq_59",
+	desktopNav: "_desktopNav_r88kq_69",
+	navLink: "_navLink_r88kq_75",
+	group: "_group_r88kq_91",
+	groupTrigger: "_groupTrigger_r88kq_95",
+	chevron: "_chevron_r88kq_112",
+	footer: "_footer_r88kq_129",
+	address: "_address_r88kq_130",
+	actions: "_actions_r88kq_135",
+	mobileNav: "_mobileNav_r88kq_143",
+	menu: "_menu_r88kq_147",
+	groupMenu: "_groupMenu_r88kq_182",
+	richLink: "_richLink_r88kq_200",
+	itemIcon: "_itemIcon_r88kq_208",
+	itemIconImage: "_itemIconImage_r88kq_225",
+	itemText: "_itemText_r88kq_237",
+	itemTitle: "_itemTitle_r88kq_244",
+	itemDescription: "_itemDescription_r88kq_251",
+	groupItems: "_groupItems_r88kq_269",
+	main: "_main_r88kq_273",
+	footerRow: "_footerRow_r88kq_286",
+	footerItem: "_footerItem_r88kq_295",
+	separator: "_separator_r88kq_306",
+	socials: "_socials_r88kq_311",
+	copied: "_copied_r88kq_340",
+	donation: "_donation_r88kq_347",
+	copyFailed: "_copyFailed_r88kq_357"
+};
+// src/shell/AppShell.tsx
+function We(e) {
+	return "items" in e;
+}
 var Z = {
-	shell: "_shell_fcpzg_1",
-	header: "_header_fcpzg_10",
-	brand: "_brand_fcpzg_46",
-	wordmark: "_wordmark_fcpzg_53",
-	product: "_product_fcpzg_57",
-	desktopNav: "_desktopNav_fcpzg_67",
-	navLink: "_navLink_fcpzg_73",
-	footer: "_footer_fcpzg_90",
-	address: "_address_fcpzg_91",
-	actions: "_actions_fcpzg_96",
-	mobileNav: "_mobileNav_fcpzg_104",
-	menu: "_menu_fcpzg_108",
-	main: "_main_fcpzg_141",
-	footerRow: "_footerRow_fcpzg_154",
-	footerItem: "_footerItem_fcpzg_163",
-	separator: "_separator_fcpzg_174",
-	socials: "_socials_fcpzg_179",
-	copied: "_copied_fcpzg_208",
-	donation: "_donation_fcpzg_215",
-	copyFailed: "_copyFailed_fcpzg_225"
-}, Q = {
 	target: "_blank",
 	rel: "noopener noreferrer"
-}, Ue = {
+}, Ge = {
 	menu: "Menu",
 	closeMenu: "Close menu",
 	nav: "Primary",
@@ -1136,62 +1152,169 @@ var Z = {
 	copyFailed: "Copy failed: select the address and copy it",
 	copyAddress: (e) => `Copy ${e} address`
 };
-function We({ nav: e, labels: t, onSelect: n }) {
-	return e.map(({ label: e, href: r, active: i, newTab: a }) => /* @__PURE__ */ c("a", {
-		className: Z.navLink,
-		href: r,
-		...a ? Q : {},
-		"aria-label": a && t.newTab ? t.newTab(e) : void 0,
-		"aria-current": i ? "page" : void 0,
-		onClick: n,
-		children: e
-	}, `${r}:${e}`));
+function Ke({ icon: e, label: t }) {
+	let [n, r] = m(!1), i = e !== void 0 && !n;
+	return /* @__PURE__ */ c("span", {
+		className: y(X.itemIcon, i && X.itemIconImage),
+		"aria-hidden": "true",
+		children: i ? /* @__PURE__ */ c("img", {
+			src: e,
+			alt: "",
+			loading: "lazy",
+			decoding: "async",
+			onError: () => r(!0)
+		}) : (t.replace(/^\./, "").trim()[0] ?? "?").toUpperCase()
+	});
 }
-function Ge({ nav: e, labels: t }) {
-	let [n, r] = m(!1), i = d(), a = p(null), o = p(null);
-	return u(() => {
-		if (!n) return;
-		function e(e) {
-			e.key !== "Escape" || e.defaultPrevented || (r(!1), a.current?.focus());
+function Q({ nav: e, labels: t, onSelect: n }) {
+	return e.map(({ label: e, href: r, active: i, newTab: a, icon: o, description: u }) => {
+		let d = o !== void 0 || u !== void 0;
+		return /* @__PURE__ */ c("a", {
+			className: y(X.navLink, d && X.richLink),
+			href: r,
+			...a ? Z : {},
+			"aria-label": a && t.newTab ? t.newTab(e) : void 0,
+			"aria-current": i ? "page" : void 0,
+			onClick: n,
+			children: d ? /* @__PURE__ */ l(s, { children: [/* @__PURE__ */ c(Ke, {
+				icon: o,
+				label: e
+			}), /* @__PURE__ */ l("span", {
+				className: X.itemText,
+				children: [/* @__PURE__ */ c("span", {
+					className: X.itemTitle,
+					children: e
+				}), u && /* @__PURE__ */ c("span", {
+					className: X.itemDescription,
+					children: u
+				})]
+			})] }) : e
+		}, `${r}:${e}`);
+	});
+}
+function qe(e, t, n, r) {
+	u(() => {
+		if (!e) return;
+		let i = (e) => e instanceof Node && (r.current?.contains(e) || n.current?.contains(e));
+		function a(e) {
+			e.key !== "Escape" || e.defaultPrevented || (e.preventDefault(), t(), n.current?.focus());
 		}
-		function t(e) {
-			let t = e.target;
-			!t || o.current?.contains(t) || a.current?.contains(t) || r(!1);
+		function o(e) {
+			e.target && !i(e.target) && t();
 		}
-		function i(e) {
-			let t = e.target;
-			!t || o.current?.contains(t) || a.current?.contains(t) || r(!1);
+		function s(e) {
+			e.target && !i(e.target) && t();
 		}
-		return window.addEventListener("keydown", e), document.addEventListener("focusin", i), document.addEventListener("pointerdown", t), () => {
-			window.removeEventListener("keydown", e), document.removeEventListener("focusin", i), document.removeEventListener("pointerdown", t);
+		return window.addEventListener("keydown", a), document.addEventListener("focusin", s), document.addEventListener("pointerdown", o), () => {
+			window.removeEventListener("keydown", a), document.removeEventListener("focusin", s), document.removeEventListener("pointerdown", o);
 		};
-	}, [n]), /* @__PURE__ */ l("div", {
-		className: Z.mobileNav,
-		children: [/* @__PURE__ */ c(D, {
-			icon: "menu",
-			size: 40,
-			"aria-label": n ? t.closeMenu : t.menu,
+	}, [e]);
+}
+var Je = 150;
+function Ye({ group: e, labels: t }) {
+	let [n, r] = m(!1), i = d(), a = p(null), o = p(null), s = p(null), f = p(null);
+	qe(n, () => r(!1), a, o);
+	function h() {
+		s.current !== null && clearTimeout(s.current), s.current = null;
+	}
+	return u(() => h, []), /* @__PURE__ */ l("div", {
+		className: X.group,
+		onPointerEnter: (e) => {
+			e.pointerType === "mouse" && (h(), r(!0));
+		},
+		onPointerLeave: (e) => {
+			e.pointerType === "mouse" && (h(), s.current = setTimeout(() => r(!1), Je));
+		},
+		children: [/* @__PURE__ */ l("button", {
+			ref: a,
+			type: "button",
+			className: y(X.navLink, X.groupTrigger),
 			"aria-expanded": n,
 			"aria-controls": i,
-			onClick: (e) => {
-				a.current = e.currentTarget, r((e) => !e);
-			}
-		}), /* @__PURE__ */ c("nav", {
+			onPointerDown: (e) => {
+				f.current = e.pointerType;
+			},
+			onClick: () => {
+				let e = f.current === "mouse";
+				f.current = null, h(), r((t) => e || !t);
+			},
+			children: [e.label, /* @__PURE__ */ c(w, {
+				name: "chevronDown",
+				size: 14,
+				className: X.chevron
+			})]
+		}), /* @__PURE__ */ c("div", {
 			ref: o,
 			id: i,
-			className: Z.menu,
-			"aria-label": t.nav,
+			className: y(X.menu, X.groupMenu),
 			hidden: !n,
-			children: /* @__PURE__ */ c(We, {
-				nav: e,
+			children: /* @__PURE__ */ c(Q, {
+				nav: e.items,
 				labels: t,
 				onSelect: () => r(!1)
 			})
 		})]
 	});
 }
-var Ke = 1500, $ = 4e3;
-function qe({ label: e, address: t, labels: n }) {
+function Xe({ group: e, labels: t, open: n, onToggle: r, onSelect: i }) {
+	let a = d();
+	return /* @__PURE__ */ l(s, { children: [/* @__PURE__ */ l("button", {
+		type: "button",
+		className: y(X.navLink, X.groupTrigger),
+		"aria-expanded": n,
+		"aria-controls": a,
+		onClick: r,
+		children: [e.label, /* @__PURE__ */ c(w, {
+			name: "chevronDown",
+			size: 14,
+			className: X.chevron
+		})]
+	}), /* @__PURE__ */ c("div", {
+		id: a,
+		className: X.groupItems,
+		hidden: !n,
+		children: /* @__PURE__ */ c(Q, {
+			nav: e.items,
+			labels: t,
+			onSelect: i
+		})
+	})] });
+}
+function Ze({ nav: e, labels: t }) {
+	let [n, r] = m(!1), [i, a] = m(null), o = d(), s = p(null), u = p(null);
+	return qe(n, () => r(!1), s, u), /* @__PURE__ */ l("div", {
+		className: X.mobileNav,
+		children: [/* @__PURE__ */ c(D, {
+			icon: "menu",
+			size: 40,
+			"aria-label": n ? t.closeMenu : t.menu,
+			"aria-expanded": n,
+			"aria-controls": o,
+			onClick: (e) => {
+				s.current = e.currentTarget, r((e) => !e);
+			}
+		}), /* @__PURE__ */ c("nav", {
+			ref: u,
+			id: o,
+			className: X.menu,
+			"aria-label": t.nav,
+			hidden: !n,
+			children: e.map((e) => We(e) ? /* @__PURE__ */ c(Xe, {
+				group: e,
+				labels: t,
+				open: i === e.label,
+				onToggle: () => a((t) => t === e.label ? null : e.label),
+				onSelect: () => r(!1)
+			}, `group:${e.label}`) : /* @__PURE__ */ c(Q, {
+				nav: [e],
+				labels: t,
+				onSelect: () => r(!1)
+			}, `${e.href}:${e.label}`))
+		})]
+	});
+}
+var Qe = 1500, $ = 4e3;
+function $e({ label: e, address: t, labels: n }) {
 	let [r, i] = m(null), a = p(null);
 	u(() => {
 		if (r === null) return;
@@ -1221,66 +1344,66 @@ function qe({ label: e, address: t, labels: n }) {
 			}
 			i({
 				status: "copied",
-				until: Date.now() + Ke
+				until: Date.now() + Qe
 			});
 		}
 	}
 	let d = r === null ? "" : r.status === "copied" ? n.copied : n.copyFailed;
 	return /* @__PURE__ */ l("span", {
-		className: Z.donation,
+		className: X.donation,
 		children: [
 			e,
 			" ",
 			/* @__PURE__ */ c("button", {
 				ref: a,
 				type: "button",
-				className: Z.address,
+				className: X.address,
 				title: n.copyAddress(e),
 				onClick: s,
 				children: t
 			}),
 			/* @__PURE__ */ c("span", {
-				className: y(Z.copied, r?.status === "failed" && Z.copyFailed),
+				className: y(X.copied, r?.status === "failed" && X.copyFailed),
 				role: "status",
 				children: d
 			})
 		]
 	});
 }
-function Je({ footerLinks: e = [], donate: t = [], socials: n = [], labels: r }) {
+function et({ footerLinks: e = [], donate: t = [], socials: n = [], labels: r }) {
 	let i = /* @__PURE__ */ c("span", {
-		className: Z.separator,
+		className: X.separator,
 		"aria-hidden": "true",
 		children: " · "
 	});
 	return /* @__PURE__ */ c("footer", {
-		className: Z.footer,
+		className: X.footer,
 		children: /* @__PURE__ */ l("div", {
-			className: Z.footerRow,
+			className: X.footerRow,
 			children: [
 				e.map(({ label: a, href: o, newTab: s }, u) => /* @__PURE__ */ l("span", {
-					className: Z.footerItem,
+					className: X.footerItem,
 					children: [/* @__PURE__ */ c("a", {
 						href: o,
-						...s ? Q : {},
+						...s ? Z : {},
 						"aria-label": s && r.newTab ? r.newTab(a) : void 0,
 						children: a
 					}), (u < e.length - 1 || t.length > 0 || n.length > 0) && i]
 				}, `link:${o}:${a}`)),
 				t.map(({ label: e, address: a }, o) => /* @__PURE__ */ l("span", {
-					className: Z.footerItem,
-					children: [/* @__PURE__ */ c(qe, {
+					className: X.footerItem,
+					children: [/* @__PURE__ */ c($e, {
 						label: e,
 						address: a,
 						labels: r
 					}), (o < t.length - 1 || n.length > 0) && i]
 				}, `donate:${e}:${a}`)),
 				n.length > 0 && /* @__PURE__ */ c("span", {
-					className: Z.socials,
+					className: X.socials,
 					children: n.map(({ label: e, href: t, icon: n }) => /* @__PURE__ */ c("a", {
 						href: t,
 						"aria-label": r.newTab ? r.newTab(e) : e,
-						...Q,
+						...Z,
 						children: n
 					}, `${t}:${e}`))
 				})
@@ -1288,60 +1411,357 @@ function Je({ footerLinks: e = [], donate: t = [], socials: n = [], labels: r })
 		})
 	});
 }
-function Ye({ product: e, homeHref: t = "/", nav: n, actions: r, footerLinks: i, donate: a, socials: o, labels: s = Ue, children: d }) {
-	let f = U() !== "desktop", m = p(null), h = p(null);
+function tt({ product: e, homeHref: t = "/", nav: n = [], menu: r, actions: i, footerLinks: a, donate: o, socials: s, labels: d = Ge, children: f }) {
+	let m = U() !== "desktop", h = p(null), g = p(null);
 	return u(() => {
-		let e = m.current, t = h.current;
+		let e = h.current, t = g.current;
 		if (!e || !t || typeof ResizeObserver > "u") return;
 		let n = () => e.style.setProperty("--pi-shell-header-h", t.offsetHeight + "px"), r = new ResizeObserver(n);
 		return r.observe(t), n(), () => r.disconnect();
 	}, []), /* @__PURE__ */ l("div", {
-		ref: m,
-		className: Z.shell,
+		ref: h,
+		className: X.shell,
 		children: [
 			/* @__PURE__ */ l("header", {
-				ref: h,
-				className: Z.header,
+				ref: g,
+				className: X.header,
 				children: [
 					/* @__PURE__ */ l("div", {
-						className: Z.brand,
+						className: X.brand,
 						children: [/* @__PURE__ */ c("a", {
-							className: Z.wordmark,
+							className: X.wordmark,
 							href: t,
-							children: /* @__PURE__ */ c(He, {})
+							children: /* @__PURE__ */ c(Ue, {})
 						}), /* @__PURE__ */ c("span", {
-							className: Z.product,
+							className: X.product,
 							children: e
 						})]
 					}),
-					!f && /* @__PURE__ */ c("nav", {
-						className: Z.desktopNav,
-						"aria-label": s.nav,
-						children: /* @__PURE__ */ c(We, {
-							nav: n,
-							labels: s
-						})
+					r,
+					r === void 0 && !m && /* @__PURE__ */ c("nav", {
+						className: X.desktopNav,
+						"aria-label": d.nav,
+						children: n.map((e) => We(e) ? /* @__PURE__ */ c(Ye, {
+							group: e,
+							labels: d
+						}, `group:${e.label}`) : /* @__PURE__ */ c(Q, {
+							nav: [e],
+							labels: d
+						}, `${e.href}:${e.label}`))
 					}),
 					/* @__PURE__ */ l("div", {
-						className: Z.actions,
-						children: [r, f && /* @__PURE__ */ c(Ge, {
+						className: X.actions,
+						children: [i, r === void 0 && m && /* @__PURE__ */ c(Ze, {
 							nav: n,
-							labels: s
+							labels: d
 						})]
 					})
 				]
 			}),
 			/* @__PURE__ */ c("main", {
-				className: Z.main,
-				children: d
+				className: X.main,
+				children: f
 			}),
-			/* @__PURE__ */ c(Je, {
-				footerLinks: i,
-				donate: a,
-				socials: o,
-				labels: s
+			/* @__PURE__ */ c(et, {
+				footerLinks: a,
+				donate: o,
+				socials: s,
+				labels: d
 			})
 		]
 	});
 }
-export { de as AmountInput, pe as AmountText, Ye as AppShell, be as Badge, ie as Button, oe as Card, Ne as Chip, Fe as CopyButton, ce as Divider, Ae as Facts, ue as Field, se as Glass, te as ICON_NAMES, w as Icon, D as IconButton, ae as LinkButton, ge as ReviewSkeleton, we as Sheet, Oe as SheetHeader, M as Skeleton, T as Spinner, he as Switch, R as Tag, x as Text, ke as Tiles, Ve as Toaster, I as Tooltip, je as TxReviewCard, A as amountFontSize, o as colors, H as currentBreakpoint, ze as dismissToast, n as fontWeights, i as radius, t as shadow, e as sheetBackground, Re as showToast, r as space, a as type, U as useBreakpoint };
+// src/shell/cp0xNav.ts
+var nt = "https://cp0x.com/uploads/icons/", rt = [
+	{
+		label: "Permissionless",
+		items: [
+			{
+				label: "Aave",
+				icon: "aave.svg",
+				href: "https://aave.cp0x.com"
+			},
+			{
+				label: "Morpho",
+				icon: "morpho.svg",
+				href: "https://morpho.cp0x.com"
+			},
+			{
+				label: "Euler",
+				icon: "euler.svg",
+				href: "https://euler.cp0x.com"
+			},
+			{
+				label: "Uniswap",
+				icon: "uniswap.svg",
+				href: "https://uniswap.cp0x.com"
+			},
+			{
+				label: "Spark",
+				icon: "spark.svg",
+				href: "https://spark.cp0x.com"
+			},
+			{
+				label: {
+					en: "All interfaces",
+					ru: "Все интерфейсы",
+					zh: "全部接口"
+				},
+				description: {
+					en: "10+ more protocols",
+					ru: "ещё 10+ протоколов",
+					zh: "还有 10+ 个协议"
+				},
+				icon: "pi.svg",
+				href: "https://pi.cp0x.com"
+			}
+		]
+	},
+	{
+		label: {
+			en: "Tools",
+			ru: "Инструменты",
+			zh: "工具"
+		},
+		items: [
+			{
+				label: "Wrap",
+				description: {
+					en: "Wrap and unwrap native tokens into their wrapped versions",
+					ru: "Преобразование собственных токенов блокчейна в их обернутые версии",
+					zh: "将原生区块链代币转换为包装代币"
+				},
+				icon: "wrap.png",
+				href: "https://wrap.cp0x.com"
+			},
+			{
+				label: "Akash Console",
+				description: {
+					en: "Deploy and manage decentralized cloud infrastructure on Akash Network",
+					ru: "Развертывайте и управляйте децентрализованной инфраструктурой облака на сети Akash",
+					zh: "在 Akash 网络上部署和管理去中心化的云计算基础设施"
+				},
+				icon: "akash.svg",
+				href: "https://akash.cp0x.com"
+			},
+			{
+				label: "HL Recovery",
+				description: {
+					en: "Get your assets out of Hyperliquid.",
+					ru: "Получите свои активы из Hyperliquid.",
+					zh: "从 Hyperliquid 获取您的资产。"
+				},
+				icon: "hlrecovery.gif",
+				href: "https://hlrecovery.cp0x.com"
+			},
+			{
+				label: ".gwei",
+				description: {
+					en: ".gwei is an ownerless namespace on Ethereum",
+					ru: ".gwei - это бесхозный пространства на Ethereum",
+					zh: ".gwei - 以太坊上的无主命名空间"
+				},
+				icon: "gwei.svg",
+				href: "https://gwei.cp0x.com"
+			},
+			{
+				label: "Swap",
+				description: {
+					en: "Swap tokens across chains with the best available routes",
+					ru: "Обмен токенов между сетями по лучшим доступным маршрутам",
+					zh: "跨链兑换代币，选择最佳可用路径"
+				},
+				icon: "swap.svg",
+				href: "https://swap.cp0x.com"
+			}
+		]
+	},
+	{
+		label: "Dashboards",
+		items: [
+			{
+				label: "Perp DEX Vaults",
+				description: {
+					en: "Curated DeFi vaults and yields",
+					ru: "Курируемые DeFi-волты и доходности",
+					zh: "精选 DeFi 金库与收益"
+				},
+				icon: "vaults.svg",
+				href: "https://cp0x.com/perp-dex-vaults"
+			},
+			{
+				label: "x402",
+				description: "Facilitators verify and settle x402 payments and index paid services.",
+				icon: "x402.svg",
+				href: "https://x402.cp0x.com"
+			},
+			{
+				label: "RWA Explorer",
+				description: {
+					en: "Explore tokenized stocks and compare their DeFi opportunities",
+					ru: "Исследуйте токенизированные акции и сравните их DeFi возможности",
+					zh: "探索代币化股票并比较它们的 DeFi 机会"
+				},
+				icon: "rwa.svg",
+				href: "https://rwa.cp0x.com"
+			},
+			{
+				label: "Restricted",
+				description: {
+					en: "Track and analyze how DeFi and Web3 interfaces restrict user access",
+					ru: "Отслеживайте и анализируйте, как DeFi и Web3 интерфейсы ограничивают доступ пользователей",
+					zh: "跟踪和分析 DeFi 和 Web3 接口如何限制用户访问"
+				},
+				icon: "restricted.svg",
+				href: "https://restricted.cp0x.com"
+			},
+			{
+				label: "DAO",
+				description: {
+					en: "cp0x governance activity across 20+ DAOs",
+					ru: "Активность cp0x в управлении 20+ DAO",
+					zh: "cp0x 在 20+ 个 DAO 中的治理活动"
+				},
+				icon: "dao.svg",
+				href: "https://dao.cp0x.com"
+			},
+			{
+				label: "DeFi DNA",
+				description: {
+					en: "DeFi risk feeds side by side, verbatim",
+					ru: "DeFi risk-фиды бок о бок, как опубликовано",
+					zh: "并排对照 DeFi 风险数据源原文"
+				},
+				icon: "defi-dna.svg",
+				href: "https://defidna.io"
+			}
+		]
+	},
+	{
+		label: "Explore cp0x",
+		items: [
+			{
+				label: "cp0x",
+				description: {
+					en: "Liquidity hub: deals, community, education",
+					ru: "Хаб ликвидности: сделки, комьюнити, обучение",
+					zh: "流动性中心：交易、社区与教育"
+				},
+				icon: "about.svg",
+				href: "https://cp0x.com"
+			},
+			{
+				label: "Learn",
+				description: {
+					en: "Articles, knowledge maps and emulators",
+					ru: "Статьи, карта знаний и эмуляторы",
+					zh: "文章、知识地图与交互模拟器"
+				},
+				icon: "learn.svg",
+				href: "https://learn.cp0x.com"
+			},
+			{
+				label: {
+					en: "Loyalty",
+					ru: "Loyalty",
+					zh: "忠诚度"
+				},
+				description: {
+					en: "Loyalty program and ranks",
+					ru: "Программа лояльности и звания",
+					zh: "忠诚度计划与等级"
+				},
+				icon: "loyalty.svg",
+				href: "https://cp0x.com/loyalty"
+			},
+			{
+				label: {
+					en: "Docs",
+					ru: "Документация",
+					zh: "文档"
+				},
+				description: {
+					en: "Guides, reports and documentation",
+					ru: "Гайды, отчёты и документация",
+					zh: "指南、报告与文档"
+				},
+				icon: "docs.svg",
+				href: "https://cp0x.com/docs"
+			},
+			{
+				label: {
+					en: "Blog",
+					ru: "Блог",
+					zh: "博客"
+				},
+				description: {
+					en: "News, research and updates",
+					ru: "Новости, исследования и апдейты",
+					zh: "新闻、研究与动态"
+				},
+				icon: "blog.svg",
+				href: "https://cp0x.com/blog"
+			},
+			{
+				label: {
+					en: "About",
+					ru: "О нас",
+					zh: "关于我们"
+				},
+				description: {
+					en: "Who we are and what we build",
+					ru: "Кто мы и что делаем",
+					zh: "我们是谁以及我们在做什么"
+				},
+				icon: "about.svg",
+				href: "https://cp0x.com/about"
+			},
+			{
+				label: {
+					en: "Media Kit",
+					ru: "Media Kit",
+					zh: "媒体工具包"
+				},
+				description: {
+					en: "Logos and brand assets",
+					ru: "Логотипы и бренд-материалы",
+					zh: "标志与品牌素材"
+				},
+				icon: "media-kit.svg",
+				href: "https://cp0x.com/about#media-kit"
+			},
+			{
+				label: {
+					en: "Our bot",
+					ru: "Наш бот",
+					zh: "我们的机器人"
+				},
+				description: {
+					en: "Deals, OTC and vault tracking",
+					ru: "Сделки, OTC и трекинг волтов",
+					zh: "交易、OTC 与金库追踪"
+				},
+				icon: "telegram.svg",
+				href: "https://t.me/cp0x_v2_bot"
+			}
+		]
+	}
+];
+function it(e) {
+	let t = e?.toLowerCase().split(/[-_]/)[0];
+	return t === "ru" || t === "zh" ? t : "en";
+}
+function at(e) {
+	let t = it(e), n = (e) => typeof e == "string" ? e : e[t];
+	return rt.map(({ label: e, items: t }) => ({
+		label: n(e),
+		items: t.map(({ label: e, description: t, icon: r, href: i }) => ({
+			label: n(e),
+			href: i,
+			newTab: !0,
+			icon: nt + r,
+			...t === void 0 ? {} : { description: n(t) }
+		}))
+	}));
+}
+export { de as AmountInput, pe as AmountText, tt as AppShell, be as Badge, ie as Button, oe as Card, Ne as Chip, Fe as CopyButton, ce as Divider, Ae as Facts, ue as Field, se as Glass, te as ICON_NAMES, w as Icon, D as IconButton, ae as LinkButton, ge as ReviewSkeleton, we as Sheet, Oe as SheetHeader, M as Skeleton, T as Spinner, he as Switch, R as Tag, x as Text, ke as Tiles, He as Toaster, I as Tooltip, je as TxReviewCard, A as amountFontSize, o as colors, at as cp0xNav, H as currentBreakpoint, ze as dismissToast, n as fontWeights, i as radius, t as shadow, e as sheetBackground, Re as showToast, r as space, a as type, U as useBreakpoint };

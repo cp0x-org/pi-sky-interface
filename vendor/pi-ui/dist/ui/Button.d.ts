@@ -1,12 +1,12 @@
 /**
- * The wallet's buttons (apps/mobile/components/Button.tsx). Loading keeps the
+ * Buttons, in three kinds: primary, secondary and ghost. Loading keeps the
  * title (no jump, no empty button) and puts a spinner where the icon was; a
  * loading button is also disabled, so a double click cannot fire twice. A
  * LinkButton is a real link in a button's exact look (an explorer page).
  */
 import type { AnchorHTMLAttributes } from "react";
 import type { ButtonKind, ButtonProps, IconButtonProps, IconName } from "../contracts.js";
-/** Button props plus the mobile `iconPosition` (default right, as on the phone). */
+/** Button props plus `iconPosition` (default right). */
 export interface ButtonExtraProps extends ButtonProps {
     iconPosition?: "left" | "right";
 }

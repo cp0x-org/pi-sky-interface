@@ -1,12 +1,12 @@
 /**
- * Design tokens from the cp0x Wallet handoff (README "Design tokens").
+ * Design tokens of the package.
  * Dark theme only. No borders: surfaces are separated by fill + shadow.
  *
- * Copied from apps/mobile/theme/tokens.ts (756b115) for code that needs a value
- * in JS (the gallery, tests); styles use the same values as CSS variables
- * (tokens.css), and tests/ui/tokens.test.ts keeps the two equal.
+ * A copy for code that needs a value in JS (the gallery, tests); styles use
+ * the same values as CSS variables (tokens.css), and tests/ui/tokens.test.ts
+ * keeps the two equal.
  */
-/** The web sheet fill: the mobile Android value (iOS's `transparent` exists only for Liquid Glass). */
+/** The sheet fill: #16161f, kept opaque on every platform so a sheet never shows the page through it. */
 export declare const sheetBackground = "#16161f";
 export declare const colors: {
     readonly bg: "#16161f";
@@ -52,7 +52,7 @@ export declare const space: {
     /** Scroll padding under the floating tab bar. */
     readonly tabBarInset: 96;
 };
-/** "Levitation" shadows — RN 0.76+ boxShadow takes the CSS syntax incl. inset. */
+/** "Levitation" shadows: CSS box-shadow syntax, including inset. */
 export declare const shadow: {
     readonly card: "0 18px 36px -16px rgba(0,0,0,.75), 0 4px 10px -4px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.045)";
     readonly button: "0 10px 22px -10px rgba(0,0,0,.7), 0 2px 6px -2px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.05)";
@@ -61,10 +61,10 @@ export declare const shadow: {
     readonly sheet: "0 30px 60px -20px rgba(0,0,0,.85), 0 8px 20px -8px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.06)";
     readonly menu: "0 18px 40px rgba(0,0,0,.55)";
 };
-/** Mobile ships one family per weight; the web has one family "Cp0xGrotesk" with these four weights (fonts.css). */
+/** One family "Cp0xGrotesk" with these four weights (fonts.css). */
 export declare const fontWeights: readonly [400, 500, 600, 700];
 export type FontWeight = (typeof fontWeights)[number];
-/** Type scale (pt = CSS px) from the handoff. */
+/** Type scale in px. */
 export declare const type: {
     readonly balance: {
         readonly size: 37;

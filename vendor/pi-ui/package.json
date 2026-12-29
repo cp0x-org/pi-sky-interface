@@ -9,7 +9,7 @@
   "main": "./dist/index.js",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
-  "typesVersions": {"*": {"vite": ["./dist/vite.d.ts"], "mui": ["./dist/mui.d.ts"], "rainbowkit": ["./dist/rainbowkit.d.ts"]}},
+  "typesVersions": {"*": {"vite": ["./dist/vite.d.ts"], "mui": ["./dist/mui.d.ts"], "rainbowkit": ["./dist/rainbowkit.d.ts"], "tokens": ["./dist/tokens.d.ts"]}},
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -27,7 +27,12 @@
       "types": "./dist/vite.d.ts",
       "import": "./dist/vite.js"
     },
-    "./style.css": "./dist/style.css"
+    "./tokens": {
+      "types": "./dist/tokens.d.ts",
+      "import": "./dist/tokens.js"
+    },
+    "./style.css": "./dist/style.css",
+    "./fonts.css": "./dist/fonts.css"
   },
   "scripts": {
     "build": "vite build && tsc -p tsconfig.build.json",

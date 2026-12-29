@@ -1,9 +1,9 @@
 /** Props and shared types of the React primitives. */
 import type { ButtonHTMLAttributes, CSSProperties, HTMLAttributes, InputHTMLAttributes, ReactNode } from "react";
-/** The wallet's type scale (theme/tokens.ts `type`). */
+/** The type scale of the text primitive (theme/tokens.ts `type`). */
 export type TextVariant = "balance" | "balanceCents" | "hero" | "title" | "amount" | "listTitle" | "body" | "bodyStrong" | "small" | "meta" | "caps" | "tag";
 export type FontWeight = 400 | 500 | 600 | 700;
-/** Viewport classes of layout "version B": phone < 640 ≤ tablet < 1024 ≤ desktop. */
+/** Viewport classes: phone < 640 ≤ tablet < 1024 ≤ desktop. */
 export type Breakpoint = "phone" | "tablet" | "desktop";
 export interface TextProps extends HTMLAttributes<HTMLElement> {
     variant?: TextVariant;
@@ -13,11 +13,11 @@ export interface TextProps extends HTMLAttributes<HTMLElement> {
     tabular?: boolean;
     /** 1 = one line with ellipsis; 2 = clamp to two lines. */
     lines?: 1 | 2;
-    /** Addresses, review values, error texts stay selectable (mobile `selectable`). */
+    /** Addresses, review values and error texts stay selectable; rows and buttons do not. */
     selectable?: boolean;
     as?: "span" | "p" | "div" | "h1" | "h2" | "h3" | "label" | "strong";
 }
-/** Icon names from the mobile set and the web interfaces. */
+/** Icon names used across the interfaces. */
 export type IconName = "arrowRight" | "back" | "chevronDown" | "chevronRight" | "close" | "check" | "search" | "scan" | "scanLine" | "gear" | "send" | "receive" | "swap" | "flip" | "plus" | "external" | "refresh" | "copy" | "share" | "import" | "lock" | "cloud" | "eye" | "wallet" | "deals" | "hubs" | "explore" | "profile" | "activity" | "info" | "power" | "allChains" | "menu";
 export interface IconProps {
     name: IconName;
@@ -117,7 +117,7 @@ export interface Fact {
     k: string;
     v: ReactNode;
 }
-/** One TxReviewCard row (mobile components/TxReviewCard.tsx ReviewRow, plus the web's compact review: D34). */
+/** One transaction-review row: a key, its value, and optional sub-line, note, tip, badge or trailing action. */
 export interface ReviewRow {
     k: string;
     v: string;
